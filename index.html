@@ -1717,6 +1717,7 @@ function nucleo2(u){
     const isentoAdv = (f.credorTipo==="indenizacao" && src.credorTipo==="advogado") || (f.verbaIsenta && src.verbaIsenta==="advogado");
     if(DOC_SRC(src.irOficio) && f.irOficio.trim()!=="" && !isNaN(iOf)) C.ir = m2c(c(iOf), iOf>0 ? "CONFIRMADO_DOCUMENTO" : "ZERO_EXPRESSO", fonteTxt(src.irOficio), iOf>0 ? "" : "Retenção zero no documento: não prova isenção legal.");
     else if(isentoAdv) C.ir = m2c(0, "NAO_INCIDE", "natureza confirmada pelo advogado", u.irRegra);
+    else if(!FEDERAL(f.ente) && leitura.semIncidencia) C.ir = m2c(0, "ZERO_EXPRESSO", "cálculo da contadoria (CUC): verba sem incidência", "Classificação do cálculo oficial; não é declaração de isenção legal.");
     else if(u.irPendente) C.ir = m2c(null, "PENDENTE", "—", u.irNota);
     else if(u.nm>0 && u.ir===0 && u.irObj && u.irObj.faixa==="isento") C.ir = m2c(0, "CALCULADO_ZERO", `RRA ${u.nm} meses pela tabela`, "Base mensal na faixa isenta.");
     else C.ir = m2c(c(u.ir), "ESTIMADO", "calculado pela Mesa (regra não aprovada)", u.irNota);
@@ -1768,8 +1769,7 @@ function nucleo2(u){
   if(!u.T.valor && !(u.mod==="Precatório" && leitura.precExpedido)) pend.push("Teto da RPV indefinido: " + (u.T.aviso || "lei local não confirmada."));
   const avisos = [];
   if(TA.revisao_transicao){ const b = c(u.bruto), lo = Math.min(TA.teto_defensavel, TA.teto_questionado), hi = Math.max(TA.teto_defensavel, TA.teto_questionado);
-    if(b!=null && b>lo && b<=hi) pend.push(TA.motivos.join(" ") + " O valor fica entre os dois tetos: a modalidade depende da regra aplicada.");
-    else avisos.push(TA.motivos.join(" ") + " A modalidade é a mesma pelas duas leis."); }
+    avisos.push(TA.motivos.join(" ") + (b!=null && b>lo && b<=hi ? " O valor fica entre os dois tetos: pelo Tema 792 vale o teto do trânsito; há risco de o ente ou o juízo aplicar a lei nova." : " A modalidade é a mesma pelas duas leis.")); }
   const juridico = imp.length ? "IMPEDIDO" : pend.length ? "PENDENTE" : "APTO";
   // aprovação vinculada a hash: processo, beneficiário, documentos, dados, regras, cálculo e deságio
   const dados = {processo:f.processo, credor:f.credor, ente:f.ente, ficha:f, src, campos:Object.fromEntries(Object.entries(C).map(([k,v])=>[k,[v.valor,v.estado]])),
@@ -1998,6 +1998,7 @@ function calc(){
     if(lq && lq.valor!=null) ultimo.base = M2.reais(lq.valor);
     ultimo.precoAutorizado = g2.preco_autorizado!=null;
     ultimo.preco = g2.preco_autorizado!=null ? M2.reais(g2.preco_autorizado) : g2.preco_simulado!=null ? M2.reais(g2.preco_simulado) : null;
+    (ultimo.snap.avisos||[]).forEach(m=>{ if(!ultimo.R.some(r=>r[1]===m)) ultimo.R.push(["MÉDIO", m]); });
     const cP = ultimo.snap.campos.prev, cI = ultimo.snap.campos.ir;
     if(cP && cP.valor==null && !ultimo.prevSemLei){ ultimo.prevNota = "PENDENTE"; ultimo.prevRegra = (cP.nota || "Sem valor no documento.") + " A Mesa não troca o valor do documento por estimativa."; }
     if(cI && cI.valor==null && !ultimo.irPendente){ ultimo.irNota = "PENDENTE"; ultimo.irRegra = (cI.nota || "Sem valor no documento.") + " A Mesa não troca o valor do documento por estimativa."; } }
