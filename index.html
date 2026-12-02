@@ -221,6 +221,7 @@ footer{color:var(--muted);font-size:11.5px;padding-block:22px 30px}
         <option value="ativo">Servidor ativo, entrou no serviço público até 06/07/2017</option>
         <option value="ativo17">Servidor ativo, entrou depois de 06/07/2017</option>
         <option value="aposentado">Servidor aposentado ou pensionista</option>
+            <option value="temporario">Contratado temporário / só comissionado (RGPS)</option>
         <option value="particular">Não é servidor público</option>
         <option value="naosei">Não sei (usar o mais conservador)</option>
       </select></div>
@@ -294,6 +295,7 @@ footer{color:var(--muted);font-size:11.5px;padding-block:22px 30px}
             <option value="ativo">Servidor ativo (ingresso até 06/07/2017)</option>
             <option value="ativo17">Servidor ativo (ingresso após 06/07/2017)</option>
             <option value="aposentado">Servidor aposentado ou pensionista</option>
+            <option value="temporario">Contratado temporário / só comissionado (RGPS)</option>
             <option value="beneficio">Segurado do INSS (benefício)</option>
             <option value="particular">Não servidor, verba tributável</option>
             <option value="indenizacao">Indenização (danos morais, isenta)</option>
@@ -901,6 +903,7 @@ const ENTES = {estado:"Estado de Goiás", goiania:"Município de Goiânia", apar
 const CREDOR = {ativo:"Servidor ativo (ingresso até 06/07/2017)", ativo17:"Servidor ativo (ingresso após 06/07/2017)", aposentado:"Servidor aposentado ou pensionista", beneficio:"Segurado do INSS (benefício)", loas:"LOAS / BPC (benefício assistencial)", particular:"Não servidor, verba tributável", indenizacao:"Indenização isenta", restituicao:"Restituição de desconto/tributo (sem IR e sem previdência)"};
 const FEDERAL = e => e==="inss" || e==="uniao";
 const SERVIDOR = c => c==="ativo" || c==="ativo17" || c==="aposentado";
+const TEMPORARIO = c => c==="temporario";
 
 /* ==================== BASE DE CONHECIMENTO LEGAL ====================
    Motor de regras: mapeia padrões de verbas para tratamento tributário.
@@ -1152,17 +1155,27 @@ const PREV_LEI = {
             [200008,201001,11,"LC 29/2000, art. 31 (D.O. 18/04/2000; exigível após 90 dias, §2º); Lei 13.903/2001, art. 95"],
             [201002,201303,11,"LC 77/2010, art. 23, I (redação original)"],
             [201304,201703,13.25,"LC 100/2012, arts. 1º e 2º (efeitos a partir de 01/04/2013)"],
-            [201704,999912,14.25,"LC 126/2016, arts. 2º e 6º, I (90 dias após 29/12/2016); LC 161/2020, art. 18, I"]],
+            [201704,202012,14.25,"LC 77/2010, art. 23, I, red. LC 126/2016 (arts. 2º e 6º, I; 90 dias após 29/12/2016); base dividida pela LC 137/2017 (art. 23, I, a e b)"],
+            [202101,999912,14.25,"LC 161/2020, art. 18, I (revogou a LC 77/2010)"]],
     apos: [[0,200404,0,"não havia contribuição de aposentado/pensionista antes da LC 46/2004"],
            [200405,201001,11,"LC 46/2004, art. 1º, parágrafo único, I (D.O. 27/01/2004; cobrança após 90 dias, art. 5º)"]],
     avisoApos: k => k>=200405 && k<=201001 ? "A LC 46/2004 previa limite de 50% do teto do RGPS para quem já recebia o benefício em 2004; a Mesa usa o teto inteiro (o STF derrubou o limite de 50% da EC 41/2003 nas ADIs 3.105 e 3.128). Conferir." : "",
     piso: k => k<=202012 ? {v:tetoRGPS(k), t:"teto do RGPS (LC 46/2004; LC 77/2010, art. 23, II)"} : k<=202112 ? {v:smK(k), t:"1 salário mínimo (LC 161/2020, art. 18, §2º, redação original)"} : {v:Math.max(3000, smK(k)), t:"maior entre R$ 3.000 e 1 SM (LC 161/2020, art. 18, §2º, red. LC 168/2021)"},
-    teto17: "LC 77/2010, art. 23, I, b (LC 137/2017); LC 161/2020, art. 18, §1º, II" },
+    teto17: "LC 77/2010, art. 23, I, b (LC 137/2017); LC 161/2020, art. 18, §1º, II",
+    base:"Base (LC 161/2020, art. 19): excluídos diárias, ajuda de custo, indenização de transporte, salário-família, auxílio-alimentação, auxílio-creche, local de trabalho, cargo em comissão/função de confiança, abono de permanência, 1/3 de férias e verbas indenizatórias. Incidência sobre o bruto inteiro é só aproximação." },
   goiania: { nome:"GoiâniaPrev",
-    ativo: [[0,201809,null,"anterior à LC 312/2018 (Lei 8.095/2002 não está no projeto)"],
+    // Histórico conferido no SILEG em 02/12/2026. O art. 22 da Lei 8.095/2002 (9,5% na redação original; 11% pela Lei 8.347/2005)
+    // foi REVOGADO pela LC 312/2018, art. 168, II: não usar redação revogada como vigente.
+    ativo: [[0,200602,null,"Lei 8.095/2002, art. 22, redação original (9,5%): data de exigibilidade ainda não conferida"],
+            [200603,201809,11,"Lei 8.095/2002, art. 22, red. Lei 8.347/2005 (publicada em 01/12/2005; aumento exigível após 90 dias, CF art. 195, §6º); mantida pela Lei 9.484/2014; revogado pela LC 312/2018, art. 168, II"],
             [201810,202104,11,"LC 312/2018, art. 78, redação original (DOM nº 6906, de 28/09/2018)"],
-            [202105,999912,14,"LC 312/2018, art. 78, red. LC 336/2021 (DOM 29/01/2021; cobrança após 90 dias, CF art. 195, §6º)"]],
-    piso: k => ({v:tetoRGPS(k), t:"teto do RGPS (LC 312/2018, art. 81)"}), aviso:"Aposentado com doença incapacitante: incide só acima do dobro do teto do RGPS (LC 312/2018, art. 81, parágrafo único)." },
+            [202105,999912,14,"LC 312/2018, art. 78, red. LC 336/2021 (DOM 7475, de 29/01/2021; cobrança após 90 dias, CF art. 195, §6º — a partir de 05/2021, conforme histórico do GoiâniaPrev)"]],
+    apos: [[0,201809,null,"aposentado/pensionista antes da LC 312/2018: redação da Lei 8.095/2002 não conferida"],
+           [201810,202104,11,"LC 312/2018, art. 81, redação original (11% sobre o que excede o teto do RGPS; texto original ainda não conferido)"],
+           [202105,999912,14,"LC 312/2018, art. 81, red. LC 336/2021 (14% sobre o que excede o teto do RGPS)"]],
+    piso: k => ({v:tetoRGPS(k), t:"teto do RGPS (LC 312/2018, art. 81)"}),
+    aviso:"Aposentado/pensionista com doença incapacitante atestada pela Junta Médica do Município: incide só acima do DOBRO do teto do RGPS (LC 312/2018, art. 81, §1º, red. LC 378/2024). Conferir.",
+    base:"Base (LC 312/2018, art. 94): excluídos salário-família, diárias, ajuda de custo, indenização de transporte, serviço extraordinário, cargo em comissão/função gratificada, adicional noturno, local de trabalho, adicional de férias, auxílio-alimentação, jeton de conselho, abono de permanência e outras verbas indenizatórias/transitórias. Incidência sobre o bruto inteiro é só aproximação." },
   aparecida: { nome:"AparecidaPrev",
     ativo: [[0,200506,11,"LC 007/2002 (regime anterior)"],
             [200507,202103,11,"LC 010/2005, art. 80, I (redação original)"],
@@ -1208,6 +1221,7 @@ function regraPrev(ente, tipo, bruto, nm, comps, dataPag){
   const al = [...new Set([...usadas.keys()].map(c=>+c.split("|")[0]))];
   r.aliqTxt = al.map(a=>pct(a)).join(" / ");
   if(L.aviso && (tipo==="aposentado" || f_ehRV(ente))) r.avisos.push(L.aviso);
+  if(L.base) r.avisos.push(L.base);
   if(tipo==="ativo17" && ente!=="estado") r.avisos.push("Ingresso após o regime complementar: a lei municipal pode limitar a base ao teto do RGPS. Conferir.");
   if(tipo==="aposentado" || tipo==="ativo17") r.avisos.push("Cálculo por média mensal (crédito ÷ meses), com correção e juros incluídos: aproximação.");
   return r;
@@ -1427,6 +1441,25 @@ const MESA2 = (function(){
     for(let i=0;i<T.aliqs.length;i++){ const teto = i<L.length ? L[i] : Infinity; if(base>ant){ const faixa = Math.min(base, teto) - ant; ir += faixa*T.aliqs[i]/10000; aliq = T.aliqs[i]; } ant = teto; }
     return {ir: Math.max(0, Math.floor(ir + 1e-6)), mensal: Math.round(base/n), aliq, fonte:T.fonte, validada:T.validada};
   }
+  /* Cenários do RRA (autorizados por Paulo em 02/12/2026):
+     A  = simulador oficial da Receita (tabela mensal × meses, sem redução).
+     B  = com a redução da Lei 15.270/2025 (IN 1.500, art. 37, red. IN 2.299/2025: "observada a tabela de redução constante do Anexo X";
+          Anexo X: até R$ 5.000,00 redução até R$ 312,89 (imposto zero); de R$ 5.000,01 a R$ 7.350,00 redução de
+          R$ 978,62 − 0,133145 × rendimento mensal). Como a fórmula da tabela acumulada (Anexo IV, red. IN 2.299/2025) ainda
+          não foi lida, a Mesa NÃO presume que a faixa de R$ 5.000 se multiplica pelos meses: calcula as duas leituras possíveis
+          (B-mensal: redução pela média mensal × meses; B-única: redução uma vez sobre o total) e só considera o IR firme quando
+          A, B-mensal e B-única coincidem. Se divergirem: mostra todos, o impacto, e o caso fica AMARELO. */
+  function reducaoAnexoX(rend, imp){ // centavos
+    if(!(imp>0)) return 0; if(rend<=500000) return Math.min(imp, 31289);
+    if(rend<=735000) return Math.max(0, Math.min(imp, Math.floor(97862 - 0.133145*rend + 1e-6))); return 0; }
+  function irCenarios(base, n, ano){
+    const t = irTabela(base, n, ano); if(!t) return null;
+    const A = t.ir; const m = base/n; const impM = A/n;
+    const Bmes = Math.max(0, A - Math.floor(reducaoAnexoX(m, impM)*n + 1e-6));
+    const Buni = Math.max(0, A - reducaoAnexoX(base, A));
+    const vals = [A,Bmes,Buni]; const iguais = vals.every(v=>v===A);
+    return {ano, A, Bmes, Buni, iguais, impacto: Math.max(...vals) - Math.min(...vals), mensal: Math.round(m), tabela:`tabela de ${ano}`,
+      fonteA:"A — simulador oficial RRA da Receita (sem redução)", fonteB:"B — IN 1.500, art. 37 (red. IN 2.299/2025) + Anexo X (Lei 15.270/2025); fórmula acumulada do Anexo IV ainda não conferida"}; }
   const NATUREZA = {
     danos_morais: {classe:"INDENIZATORIA", naoIncide:true, fundamento:"Súmula 498/STJ (indenização por dano moral), com natureza comprovada no título"},
     salario: {classe:"REMUNERATORIA"}, salarial:{classe:"REMUNERATORIA"}, data_base:{classe:"REMUNERATORIA"}, horas_extras:{classe:"REMUNERATORIA"},
@@ -1459,7 +1492,9 @@ const MESA2 = (function(){
     if(!p.ano_pagamento){ r.motivos.push("Ano do pagamento não definido: não aplicar a tabela de outro ano."); return r; }
     const t = irTabela(base, p.meses_rra, p.ano_pagamento);
     if(!t){ r.motivos.push(`Tabela de ${p.ano_pagamento} não cadastrada.`); return r; }
-    r.mensal = t.mensal; r.fonte = t.fonte;
+    r.mensal = t.mensal; r.fonte = t.fonte; r.ano_tabela = p.ano_pagamento; r.cenarios = irCenarios(base, p.meses_rra, p.ano_pagamento);
+    if(r.cenarios && !r.cenarios.iguais){ r.valor = t.ir; r.estado = "DIVERGENTE"; r.gate = "PENDENTE";
+      r.motivos.push(`Cenários divergem: A (simulador) ${fmt(r.cenarios.A)}; B com redução, leitura mensal ${fmt(r.cenarios.Bmes)}, leitura única ${fmt(r.cenarios.Buni)}. Impacto até ${fmt(r.cenarios.impacto)}. Nenhum desconto maior é aplicado automaticamente ao cedente.`); return r; }
     if(t.ir===0){ r.valor = 0; r.estado = "CALCULADO_ZERO"; r.gate = "OK"; r.motivos.push(`Base mensal ${fmt(t.mensal)} na faixa isenta da tabela; um redutor só poderia diminuir o imposto.`); return r; }
     if(t.validada && p.regra_ir_rra_aprovada){ r.valor = t.ir; r.estado = "CALCULADO_POSITIVO"; r.gate = "OK";
       r.motivos.push(`RRA pela tabela × ${p.meses_rra} meses, como o simulador oficial da Receita (sem redução da Lei 15.270/2025): ${fmt(t.ir)}. A IN 1.500, art. 37, fala em "observada a tabela de redução": se a fonte pagadora aplicar a redução, o IR real será menor.`); return r; }
@@ -1695,7 +1730,7 @@ const MESA2 = (function(){
   }
 
   return {VERSAO, REGRAS, TOL, ROTULO, DOC_OK, cent, reais, fmt, comp, sha256, canon, hashDe, regraAtiva, regrasAtivas, proporAlteracao, statusFonte,
-    conciliar, resolverLiquido, avaliarIR, irTabela, avaliarPrev, avaliarSaude, avaliarHonorarios, avaliarTeto, modalidade,
+    conciliar, resolverLiquido, avaliarIR, irTabela, irCenarios, reducaoAnexoX, avaliarPrev, avaliarSaude, avaliarHonorarios, avaliarTeto, modalidade,
     resolverRequisicoes, selecionarBeneficiario, contaVigente, auditarCompetencias, checarRRA, checarJuros, avaliarCessao, avaliarPagamentos,
     hashAprovacao, aprovacaoValida, gates, lerGerfin, linhas};
 })();
@@ -1750,12 +1785,16 @@ function nucleo2(u){
     else if(!FEDERAL(f.ente) && leitura.semIncidencia) C.ir = m2c(0, "ZERO_EXPRESSO", "cálculo da contadoria (CUC): verba sem incidência", "Classificação do cálculo oficial; não é declaração de isenção legal.");
     else if(u.irPendente) C.ir = m2c(null, "PENDENTE", "—", u.irNota);
     else if(!FEDERAL(f.ente) && u.nm>0 && /^RRA|recalculado|Isento pelo RRA/i.test(u.irNota||"") && !(leitura.jurosMora>0) && C.prev && M2.DOC_OK.has(C.prev.estado))
-      C.ir = m2c(c(u.ir), u.ir>0 ? "CALCULADO_POSITIVO" : "CALCULADO_ZERO", `RRA ${u.nm} meses × tabela 2026 (fórmula conferida no simulador oficial da Receita)`, "Cenário de pagamento em 2026; a tabela de 2027 ainda não foi considerada. O simulador não aplica a redução da Lei 15.270 ao RRA; se a fonte pagadora aplicar, o IR real será menor.");
+    { const cen = MESA2.irCenarios(c(Math.max(0,(u.irObj&&u.irObj.base)||0)), Math.max(1,u.nm), 2026); u.irCen = cen;
+      const notaAno = "Tabela de 2026 usada como referência estimativa (pagamento previsto em ano posterior usa a lei vigente até sair a nova tabela; ao mudar a lei, reprocessar os pendentes).";
+      if(cen && !cen.iguais){ C.ir = m2c(c(u.ir), "DIVERGENTE", "RRA "+u.nm+" meses × tabela 2026 — cenários A × B", `A (simulador oficial, sem redução): ${M2.fmt(cen.A)}. B (com redução da Lei 15.270): leitura mensal ${M2.fmt(cen.Bmes)}; leitura única ${M2.fmt(cen.Buni)}. Impacto até ${M2.fmt(cen.impacto)} no líquido. ${notaAno}`);
+        pend.push(`IR: cenários A × B divergem (A ${M2.fmt(cen.A)}; B ${M2.fmt(Math.min(cen.Bmes,cen.Buni))} a ${M2.fmt(Math.max(cen.Bmes,cen.Buni))}). Impacto até ${M2.fmt(cen.impacto)}. Revisão do advogado.`); }
+      else C.ir = m2c(c(u.ir), u.ir>0 ? "CALCULADO_POSITIVO" : "CALCULADO_ZERO", `RRA ${u.nm} meses × tabela 2026 — cenários A e B coincidem`, (u.ir>0 ? "" : "IR calculado em zero pela tabela; não é isenção legal. ") + `A = B = ${M2.fmt(c(u.ir))}. ${notaAno}`); }
     else if(u.nm>0 && u.ir===0 && u.irObj && u.irObj.faixa==="isento") C.ir = m2c(0, "CALCULADO_ZERO", `RRA ${u.nm} meses pela tabela`, "Base mensal na faixa isenta.");
     else C.ir = m2c(c(u.ir), "ESTIMADO", "calculado pela Mesa (regra não aprovada)", u.irNota);
     const oOf = num(f.outras);
     if(f.outras.trim()!=="" && !isNaN(oOf)) C.saude = m2c(c(oOf), DOC_SRC(src.outras) ? (oOf>0 ? "CONFIRMADO_DOCUMENTO" : "ZERO_EXPRESSO") : "INFORMADO", fonteTxt(src.outras));
-    else if(!SERVIDOR(f.credorTipo)) C.saude = m2c(0, servDoc ? "NAO_APLICAVEL_COM_FUNDAMENTO" : "ESTIMADO", servDoc ? "credor não é servidor" : "classificação do credor pela leitura automática");
+    else if(!SERVIDOR(f.credorTipo) && !TEMPORARIO(f.credorTipo)) C.saude = m2c(0, servDoc ? "NAO_APLICAVEL_COM_FUNDAMENTO" : "ESTIMADO", servDoc ? "credor não é servidor" : "classificação do credor pela leitura automática");
     else if(src.bruto==="oficio" && leitura.consistencia===true && u.liqTrib!=null) C.saude = m2c(0, "ZERO_CONCILIADO", fonteTxt("oficio"), "O ofício fecha (bruto − deduções = líquido) sem retenção de saúde.");
     else C.saude = m2c(null, "PENDENTE", "—", "Adesão e retenção de plano de saúde não comprovadas (Tema 55/STF): nenhum percentual presumido.");
     const hv = num(f.honVal);
@@ -1902,7 +1941,8 @@ function calc(){
 
   const prevOf = num(f.prevOficio);
   let prev = 0, prevNota = "", prevRegra = "", prevCorrigida = false, prevSemLei = false;
-  if(!SERVIDOR(f.credorTipo)){ prevNota = "Não incide"; prevRegra = f.credorTipo==="beneficio" ? "Benefício do RGPS pago pelo INSS: não há contribuição." : f.credorTipo==="loas" ? "Benefício assistencial (LOAS/BPC): não há contribuição previdenciária." : f.credorTipo==="restituicao" ? "Restituição de valores descontados indevidamente: não é remuneração nova, então não há contribuição previdenciária." : "Credor não é servidor público: não há contribuição."; }
+  if(TEMPORARIO(f.credorTipo)){ prevNota = "PENDENTE: RGPS"; prevSemLei = true; prevRegra = "Contratado temporário ou ocupante só de cargo em comissão: vinculado ao RGPS (CF, art. 40, §13), não ao RPPS. A contribuição segue as alíquotas progressivas do RGPS por competência (EC 103/2019, art. 28; Lei 8.212/91), limitadas ao teto; a tabela histórica não está cadastrada. Usar o valor do ofício/cálculo oficial."; }
+  else if(!SERVIDOR(f.credorTipo)){ prevNota = "Não incide"; prevRegra = f.credorTipo==="beneficio" ? "Benefício do RGPS pago pelo INSS: não há contribuição." : f.credorTipo==="loas" ? "Benefício assistencial (LOAS/BPC): não há contribuição previdenciária." : f.credorTipo==="restituicao" ? "Restituição de valores descontados indevidamente: não é remuneração nova, então não há contribuição previdenciária." : "Credor não é servidor público: não há contribuição."; }
   else if(verbaIsenta || (regraLegalDetectada && regraLegalDetectada.prevIsento)){
     prevNota = "Não incide (verba isenta)";
     if(regraLegalDetectada && regraLegalDetectada.prevFund) prevRegra = regraLegalDetectada.prevFund;
@@ -1943,7 +1983,7 @@ function calc(){
   else if(fed){
     // Res. CJF 983/2026 (DOU 20/03/2026): IR retido em nome do CEDENTE com os dados da requisição (art. 32, parágrafo único);
     // a cessão só alcança o valor líquido, depois da provisão do IR (art. 22). A regra antiga de 3% sobre a cessão (Res. 458/2017, art. 29) saiu.
-    const ehRRA = f.credorTipo==="beneficio" || SERVIDOR(f.credorTipo);
+    const ehRRA = f.credorTipo==="beneficio" || SERVIDOR(f.credorTipo) || TEMPORARIO(f.credorTipo);
     const ced = "IR retido em nome do autor (cedente), com os dados da requisição, mesmo depois da cessão (Res. CJF 983/2026, art. 32, parágrafo único). A cessão só alcança o valor líquido, depois do IR (art. 22), então o IR reduz o que o comprador recebe. ";
     const simplesNota = f.simples ? "A compradora ser do Simples não dispensa mais a retenção: ela é feita em nome do cedente. " : "";
     if(f.ente==="inss" && leitura.beneficioIsento){ irNota = "Isento"; irRegra = `${ced}O ${leitura.beneficioIsento} é tratado como isento: o banco dispensa a retenção mediante declaração (art. 34, §5º). ${simplesNota}`; }
