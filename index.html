@@ -1246,8 +1246,11 @@ function teto(ente, t, exp){
   return r;
 }
 function irRRA(base, nm){
+  // Mesma fórmula do simulador oficial RRA da Receita (limites × meses, faixa a faixa, truncado nos centavos)
   const n = Math.max(1, nm||1); const m = base>0 ? base/n : 0;
-  for(const [lim,a,d] of IR_FAIXAS){ if(m <= lim) return {ir: Math.max(0, m*a-d)*n, mensal:m, faixa: a ? (a*100).toLocaleString("pt-BR")+"%" : "isento", base}; }
+  const t = MESA2.irTabela(MESA2.cent(Math.max(0,base)), n, 2026);
+  const fx = IR_FAIXAS.find(([lim])=>m<=lim) || IR_FAIXAS[IR_FAIXAS.length-1];
+  return {ir: t ? t.ir/100 : 0, mensal:m, faixa: fx[1] ? (fx[1]*100).toLocaleString("pt-BR")+"%" : "isento", base};
 }
 
 /* ================= Utilidades ================= */
@@ -1293,7 +1296,7 @@ const MESA2 = (function(){
   const ROTULO = {
     CONFIRMADO_DOCUMENTO:"confirmado no documento", ZERO_EXPRESSO:"zero expresso no documento", ZERO_CONCILIADO:"zero conciliado (campo em branco; totais fecham)",
     ZERO_COMPROVADO:"zero comprovado nos autos", NAO_INCIDE:"não incide (natureza comprovada)", NAO_APLICAVEL_COM_FUNDAMENTO:"não aplicável, com fundamento",
-    CALCULADO_DOCUMENTAL:"calculado com valores do documento", CALCULADO_ZERO:"calculado: zero", ESTIMADO:"estimativa (regra não aprovada)",
+    CALCULADO_DOCUMENTAL:"calculado com valores do documento", CALCULADO_ZERO:"calculado: zero", CALCULADO_POSITIVO:"calculado por regra validada", ESTIMADO:"estimativa (regra não aprovada)",
     PENDENTE:"pendente", DIVERGENTE:"divergente", VALIDADO_ADVOGADO:"informação validada pelo advogado", INFORMADO:"informado, sem documento", NAO_DISCRIMINADO:"não discriminado no documento", NAO_IDENTIFICADO:"não identificado"
   };
 
@@ -1414,10 +1417,15 @@ const MESA2 = (function(){
   }
 
   /* ---------- IR (modo P0: documental primeiro; cálculo legal só gera zero calculado ou estimativa) ---------- */
-  const IR_TAB = {2026: {fonte:"tabela mensal 2026 (02_ESPECIFICACAO §3; regra IR04 em RASCUNHO)", faixas:[[242880,0,0],[282665,750,18216],[375105,1500,39416],[466468,2250,67549],[Infinity,2750,90873]]}};
+  // Tabela mensal 2026 (IN RFB 1.500, Anexo II, red. IN 2.299/2025). RRA: limites × número de meses, imposto faixa a faixa
+  // e truncado nos centavos, como o simulador oficial da Receita (www27.receita.fazenda.gov.br/simulador-irpf-rra),
+  // conferido em 02/12/2026: 60.000/12 = 5.595,34; 48.000/12 = 2.694,14; 5.000/1 = 466,27. O simulador NÃO aplica a redução da Lei 15.270/2025 ao RRA.
+  const IR_TAB = {2026: {fonte:"tabela mensal 2026 × meses, conferida no simulador oficial RRA da Receita em 02/12/2026", validada:true, limites:[242880,282665,375105,466468], aliqs:[0,750,1500,2250,2750]}};
   function irTabela(base, n, ano){
-    const T = IR_TAB[ano]; if(!T) return null;
-    for(const [lim,aliq,ded] of T.faixas){ if(base <= lim*n) return {ir: Math.max(0, Math.round(base*aliq/10000 - n*ded)), mensal: Math.round(base/n), aliq, fonte:T.fonte}; }
+    const T = IR_TAB[ano]; if(!T || !(n>0)) return null;
+    const L = T.limites.map(x=>x*n); let ir = 0, ant = 0, aliq = 0;
+    for(let i=0;i<T.aliqs.length;i++){ const teto = i<L.length ? L[i] : Infinity; if(base>ant){ const faixa = Math.min(base, teto) - ant; ir += faixa*T.aliqs[i]/10000; aliq = T.aliqs[i]; } ant = teto; }
+    return {ir: Math.max(0, Math.floor(ir + 1e-6)), mensal: Math.round(base/n), aliq, fonte:T.fonte, validada:T.validada};
   }
   const NATUREZA = {
     danos_morais: {classe:"INDENIZATORIA", naoIncide:true, fundamento:"Súmula 498/STJ (indenização por dano moral), com natureza comprovada no título"},
@@ -1453,8 +1461,10 @@ const MESA2 = (function(){
     if(!t){ r.motivos.push(`Tabela de ${p.ano_pagamento} não cadastrada.`); return r; }
     r.mensal = t.mensal; r.fonte = t.fonte;
     if(t.ir===0){ r.valor = 0; r.estado = "CALCULADO_ZERO"; r.gate = "OK"; r.motivos.push(`Base mensal ${fmt(t.mensal)} na faixa isenta da tabela; um redutor só poderia diminuir o imposto.`); return r; }
+    if(t.validada && p.regra_ir_rra_aprovada){ r.valor = t.ir; r.estado = "CALCULADO_POSITIVO"; r.gate = "OK";
+      r.motivos.push(`RRA pela tabela × ${p.meses_rra} meses, como o simulador oficial da Receita (sem redução da Lei 15.270/2025): ${fmt(t.ir)}. A IN 1.500, art. 37, fala em "observada a tabela de redução": se a fonte pagadora aplicar a redução, o IR real será menor.`); return r; }
     r.estimativa = t.ir; r.estado = "ESTIMADO";
-    r.motivos.push(`Estimativa pela tabela sem redutor da Lei 15.270/2025 (fórmula para RRA não validada; regra IR03 em RASCUNHO): ${fmt(t.ir)}. Não usada como imposto real.`);
+    r.motivos.push(`Estimativa pela tabela, conforme o simulador oficial da Receita (sem redução da Lei 15.270/2025): ${fmt(t.ir)}. Regra ainda não aprovada para uso como imposto real.`);
     return r;
   }
 
@@ -1739,6 +1749,8 @@ function nucleo2(u){
     else if(isentoAdv) C.ir = m2c(0, "NAO_INCIDE", "natureza confirmada pelo advogado", u.irRegra);
     else if(!FEDERAL(f.ente) && leitura.semIncidencia) C.ir = m2c(0, "ZERO_EXPRESSO", "cálculo da contadoria (CUC): verba sem incidência", "Classificação do cálculo oficial; não é declaração de isenção legal.");
     else if(u.irPendente) C.ir = m2c(null, "PENDENTE", "—", u.irNota);
+    else if(!FEDERAL(f.ente) && u.nm>0 && /^RRA|recalculado|Isento pelo RRA/i.test(u.irNota||"") && !(leitura.jurosMora>0) && C.prev && M2.DOC_OK.has(C.prev.estado))
+      C.ir = m2c(c(u.ir), u.ir>0 ? "CALCULADO_POSITIVO" : "CALCULADO_ZERO", `RRA ${u.nm} meses × tabela 2026 (fórmula conferida no simulador oficial da Receita)`, "Cenário de pagamento em 2026; a tabela de 2027 ainda não foi considerada. O simulador não aplica a redução da Lei 15.270 ao RRA; se a fonte pagadora aplicar, o IR real será menor.");
     else if(u.nm>0 && u.ir===0 && u.irObj && u.irObj.faixa==="isento") C.ir = m2c(0, "CALCULADO_ZERO", `RRA ${u.nm} meses pela tabela`, "Base mensal na faixa isenta.");
     else C.ir = m2c(c(u.ir), "ESTIMADO", "calculado pela Mesa (regra não aprovada)", u.irNota);
     const oOf = num(f.outras);
@@ -1757,7 +1769,7 @@ function nucleo2(u){
       C.liquido = m2c(lt, "CONFIRMADO_DOCUMENTO", (leitura.estruturado ? fonteTxt("oficio") : "líquido da contadoria") + (u.honCli>0 ? " − honorários informados" : ""));
       if(liqRec!=null){ const ok = Math.abs(liqRec-lt) <= M2.TOL; eqs.push({nome:"bruto − retenções − honorários = líquido do documento", esperado:liqRec, encontrado:lt, diferenca:lt-liqRec, ok});
         if(!ok){ C.liquido.estado = "DIVERGENTE"; pendLiq = (`Líquido do documento (${M2.fmt(lt)}) difere do líquido com as rubricas da ficha (${M2.fmt(liqRec)}) em ${M2.fmt(Math.abs(lt-liqRec))}. O menor não é usado como verdade.`); } }
-    } else C.liquido = m2c(liqRec, liqRec==null ? "PENDENTE" : [C.bruto,...ded,C.honorarios].every(x=>M2.DOC_OK.has(x.estado)) ? "CALCULADO_DOCUMENTAL" : "ESTIMADO", "bruto − retenções − honorários", liqRec==null ? "Falta rubrica para o líquido." : "");
+    } else C.liquido = m2c(liqRec, liqRec==null ? "PENDENTE" : [C.bruto,...ded,C.honorarios].every(x=>M2.DOC_OK.has(x.estado)) ? "CALCULADO_DOCUMENTAL" : [C.bruto,...ded,C.honorarios].every(x=>M2.DOC_OK.has(x.estado)||["CALCULADO_ZERO","CALCULADO_POSITIVO","VALIDADO_ADVOGADO"].includes(x.estado)) ? "CALCULADO_POSITIVO" : "ESTIMADO", "bruto − retenções − honorários", liqRec==null ? "Falta rubrica para o líquido." : "");
   }
   // informação validada pelo advogado: estado próprio, nunca confundido com documento oficial
   const VAL = validacoes2();
@@ -1769,11 +1781,12 @@ function nucleo2(u){
   if(pendLiq) pend.push(pendLiq);
   // gate financeiro: A = documental conciliado; B = com informação validada pelo advogado (registrada); C = resto
   const falhas = [];
-  for(const k of ["bruto","prev","ir","saude","honorarios","liquido"]){ const x = C[k]; if(!x || !(M2.DOC_OK.has(x.estado) || x.estado==="VALIDADO_ADVOGADO")) falhas.push(`${{bruto:"Bruto",prev:"Previdência",ir:"IR",saude:"Saúde",honorarios:"Honorários",liquido:"Líquido"}[k]}: ${x ? (M2.ROTULO[x.estado]||x.estado) : "pendente"}`); }
+  const REGRA_OK = new Set(["VALIDADO_ADVOGADO","CALCULADO_ZERO","CALCULADO_POSITIVO"]);
+  for(const k of ["bruto","prev","ir","saude","honorarios","liquido"]){ const x = C[k]; if(!x || !(M2.DOC_OK.has(x.estado) || REGRA_OK.has(x.estado))) falhas.push(`${{bruto:"Bruto",prev:"Previdência",ir:"IR",saude:"Saúde",honorarios:"Honorários",liquido:"Líquido"}[k]}: ${x ? (M2.ROTULO[x.estado]||x.estado) : "pendente"}`); }
   if(leitura.consistencia===false && !conc) falhas.push("Ofício não fecha (bruto − deduções ≠ líquido).");
   if(conc && conc.falhas) conc.falhas.filter(x=>!/^[a-z_]+: /.test(x)).forEach(x=>{ if(!falhas.includes(x)) falhas.push(x); });
   VAL.falhas.forEach(x=>falhas.push(x)); VAL.divergencias.forEach(x=>falhas.push("Divergência não resolvida — "+x));
-  const financeiro = falhas.length ? "C" : Object.values(C).some(x=>x && x.estado==="VALIDADO_ADVOGADO") || VAL.itens.length ? "B" : "A";
+  const financeiro = falhas.length ? "C" : Object.values(C).some(x=>x && REGRA_OK.has(x.estado)) || VAL.itens.length ? "B" : "A";
   // gate jurídico
   const TT = leitura.titulo || {};
   if(flagsLidos.cessionario) imp.push(`Crédito já cedido a ${flagsLidos.cessionario}: não há objeto para nova compra do originário.`);
