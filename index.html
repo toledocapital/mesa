@@ -354,6 +354,13 @@ footer{color:var(--muted);font-size:11.5px;padding-block:22px 30px}
       </div>
       <h3 class="eyebrow" style="margin-top:18px">Riscos jurídicos</h3>
       <ul class="risks" id="risks"></ul>
+      <div id="m2Section" hidden style="margin-top:18px">
+        <h3 class="eyebrow">Origem e estado de cada valor (Mesa 2.0)</h3>
+        <div id="m2Gates" style="padding:4px 0 8px"></div>
+        <div style="overflow-x:auto"><table class="sum m2tab"><thead><tr><th style="text-align:left">Rubrica</th><th style="text-align:right">Valor</th><th style="text-align:left">Estado</th><th style="text-align:left">Fonte</th></tr></thead><tbody id="m2Tab"></tbody></table></div>
+        <ul id="m2Det" style="font-size:13px;margin:8px 0 0 18px"></ul>
+        <small id="m2Hash" style="display:block;opacity:.7;margin-top:6px;word-break:break-all"></small>
+      </div>
       <div id="confSection" hidden style="margin-top:18px">
         <h3 class="eyebrow">Conferência automática de valores</h3>
         <div id="confResumo" style="font-weight:600;padding:6px 0"></div>
@@ -1227,7 +1234,7 @@ function teto(ente, t, exp){
       r.valor = Math.max(fx[1], piso); r.norma = (fx[2].startsWith("red.") ? "Lei 5.907/2011, art. 2º, " : "") + fx[2] + ": R$ " + fx[1].toLocaleString("pt-BR",{minimumFractionDigits:2});
       r.aviso = "Datas de vigência pela data da lei, quando a lei manda vigorar na publicação: conferir a publicação." + (piso > fx[1] ? ` O valor da lei fica abaixo do maior benefício do RGPS (R$ ${piso.toLocaleString("pt-BR",{minimumFractionDigits:2})}), que é o piso do art. 100, §4º, da CF: a Mesa usou o piso.` : ""); }
   } else if(FEDERAL(ente)){ r.sm_n=60; r.norma="Lei 10.259/2001, art. 17, §1º"; }
-  else if(ente==="outro"){ r.sm_n=30; r.norma="ADCT, art. 87"; r.aviso="Conferir se o município tem lei própria de teto."; }
+  else if(ente==="outro"){ r.aviso="Teto não cadastrado para este município: conferir a lei local. O ADCT, art. 87 (30 SM) só vale se comprovada a ausência de lei própria."; }
   else { r.aviso="Teto deste município não cadastrado."; }
   if(r.sm_n && r.valor===null) r.valor = r.sm_n*sm;
   return r;
@@ -1263,6 +1270,531 @@ function getFicha(){ const o = {}; FIELDS.forEach(k=>o[k]=$(k).value); CHECKS.fo
 
 /* ================= Cálculo ================= */
 let ultimo = null;
+/* ================= Mesa 2.0 — núcleo P0 (funções puras, valores em centavos) =================
+   Regras deste bloco:
+   - Dinheiro em centavos inteiros. Desconhecido é null, nunca 0.
+   - Cada campo tem valor e estado independentes; zero oficial não é isenção.
+   - Nenhuma regra jurídica do banco de regras está ativa (todas RASCUNHO): cálculos legais só produzem
+     estimativa ou zero calculado, e nunca liberam o gate financeiro A.
+   - Sem exceções por nome, CPF, número de processo ou valor. */
+const MESA2 = (function(){
+  const VERSAO = "2.0-P0-teste-2026-12-02";
+  const TOL = 1; // tolerância de conciliação: 1 centavo
+  const REGRAS = /*REGRAS_COMPACTO*/{"release":"draft-2026-11-29","sha256":"d7d9e489a8588e191f3e392a3ebc89f961d554b4ca36bf85e959b8872ec7f026","regras":[["IR01",1,"IR","Todos","Lei 7.713/1988","RASCUNHO",false],["IR02",1,"IR","Todos","IN RFB 1.500/2014 consolidada","RASCUNHO",false],["IR03",1,"IR","Todos","Lei 15.270/2025 e IN RFB 2.299/2025","RASCUNHO",false],["IR04",1,"IR","Todos","Tabela IRPF 2026","RASCUNHO",false],["IR05",1,"IR","Todos","Simulador oficial RRA","RASCUNHO",false],["IR06",1,"IR","Todos","STF Tema 808","RASCUNHO",false],["IR07",1,"IR","Todos","STJ Súmulas 125, 136, 498","RASCUNHO",false],["F01",1,"IR","Federal","Lei 10.833/2003","RASCUNHO",false],["F02",1,"Pagamento","Federal","Res CJF 983/2026","RASCUNHO",false],["F03",1,"Previdência","Federal","Lei 10.887/2004 e EC 103/2019","RASCUNHO",false],["F04",1,"Teto","Federal","Lei 10.259/2001","RASCUNHO",false],["G01",1,"Previdência","Goiás","LC 77/2010","RASCUNHO",false],["G02",1,"Previdência","Goiás","LC 100/2012","RASCUNHO",false],["G03",1,"Previdência","Goiás","LC 137/2017","RASCUNHO",false],["G04",1,"Previdência","Goiás","LC 161/2020","RASCUNHO",false],["G05",1,"Previdência","Goiás","LC 168/2021","RASCUNHO",false],["G06",1,"Saúde","Goiás","Lei 21.880/2023","RASCUNHO",false],["G07",1,"Teto","Goiás","Lei 17.034/2010","RASCUNHO",false],["G08",1,"Teto","Goiás","Lei 21.923/2023","RASCUNHO",false],["G09",1,"Teto","Goiás","Lei 23.848/2025","RASCUNHO",false],["M01",1,"Previdência","Goiânia","LC 312/2018","RASCUNHO",false],["M02",1,"Previdência","Goiânia","LC 336/2021","RASCUNHO",false],["M03",1,"Previdência","Goiânia","LC 378/2024","RASCUNHO",false],["M04",1,"Saúde","Goiânia","Lei 8.095/2002","RASCUNHO",false],["M05",1,"Teto","Goiânia","ADCT 87 / lei local","RASCUNHO",false],["A01",1,"Previdência","Aparecida","LC 10/2005 e LC 14/2006, 123/2016","RASCUNHO",false],["A02",1,"Previdência","Aparecida","LC 191/2021; 219/2023; 234/2024; 243/2025","RASCUNHO",false],["A03",1,"Teto","Aparecida","Lei 2.560/2006 (referência a conferir)","RASCUNHO",false],["N01",1,"Teto","Anápolis","Lei 4.542/2026","RASCUNHO",false],["N02",1,"Previdência","Anápolis","LC 457/2020 e alterações","RASCUNHO",false],["R01",1,"Teto","Rio Verde","Lei 5.907/2011","RASCUNHO",false],["R02",1,"Teto","Rio Verde","Leis 6.633/2016 e 7.458/2023","RASCUNHO",false],["R03",1,"Previdência","Rio Verde","Lei 182/2020 e custeio","RASCUNHO",false],["GE01",1,"Teto","Goianésia","Lei 3.972/2023","RASCUNHO",false],["GE02",1,"Previdência/saúde","Goianésia","Normas locais","RASCUNHO",false],["V01",1,"Previdência","Valparaíso","Lei 981/2013 e alterações","RASCUNHO",false],["V02",1,"Previdência","Valparaíso","Reforma posterior","RASCUNHO",false],["V03",1,"Teto/saúde","Valparaíso","Normas locais","RASCUNHO",false],["VP01",1,"Teto/previdência/saúde","Vila Propício","Normas locais","RASCUNHO",false],["GEN01",1,"Teto e cessão","Todos","CF e ADCT","RASCUNHO",false],["GEN02",1,"Previdência","Todos","STF Tema 163","RASCUNHO",false],["GEN03",1,"Saúde","Todos","STF Tema 55","RASCUNHO",false],["GEN04",1,"Teto","Todos","STF Tema 792","RASCUNHO",false],["GEN05",1,"Cessão","Todos","CNJ 705/2026","RASCUNHO",false],["GEN06",1,"Pagamento","Todos","CNJ 303/2019","RASCUNHO",false],["GEN07",1,"Honorários","Todos","Lei 8.906/1994 e CPC","RASCUNHO",false],["GEN08",1,"Cessão","Todos","CC e CPC","RASCUNHO",false],["GEN09",1,"Atualização","Todos","EC 113/2021 e EC 136/2025","RASCUNHO",false]]}/*FIM*/;
+
+  // Estados que contam como certeza documental (gate financeiro A)
+  const DOC_OK = new Set(["CONFIRMADO_DOCUMENTO","ZERO_EXPRESSO","ZERO_CONCILIADO","ZERO_COMPROVADO","NAO_APLICAVEL_COM_FUNDAMENTO","CALCULADO_DOCUMENTAL"]);
+  const ROTULO = {
+    CONFIRMADO_DOCUMENTO:"confirmado no documento", ZERO_EXPRESSO:"zero expresso no documento", ZERO_CONCILIADO:"zero conciliado (campo em branco; totais fecham)",
+    ZERO_COMPROVADO:"zero comprovado nos autos", NAO_INCIDE:"não incide (natureza comprovada)", NAO_APLICAVEL_COM_FUNDAMENTO:"não aplicável, com fundamento",
+    CALCULADO_DOCUMENTAL:"calculado com valores do documento", CALCULADO_ZERO:"calculado: zero", ESTIMADO:"estimativa (regra não aprovada)",
+    PENDENTE:"pendente", DIVERGENTE:"divergente", INFORMADO:"informado, sem documento", NAO_DISCRIMINADO:"não discriminado no documento", NAO_IDENTIFICADO:"não identificado"
+  };
+
+  /* ---------- utilidades ---------- */
+  function numBR(s){ if(s==null) return NaN; s = String(s).trim().replace(/[R$\s]/g,""); if(!s) return NaN;
+    if(/,\d{1,2}$/.test(s)) s = s.replace(/\./g,"").replace(",","."); else if(/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,""); return Number(s); }
+  function cent(v){ if(v===null || v===undefined || v==="") return null; if(typeof v==="string") v = numBR(v); if(typeof v!=="number" || !isFinite(v)) return null; return Math.round(v*100); }
+  function reais(c){ return c==null ? null : c/100; }
+  function fmt(c){ return c==null ? "—" : (c/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}); }
+  function campo(valor, estado, extra){ return Object.assign({valor: valor==null ? null : valor, estado}, extra||{}); }
+  const docOk = c => !!c && DOC_OK.has(c.estado);
+  function comp(s){ // "2024-03" | "03/2024" | 202403 → 202403
+    if(s==null) return null; if(typeof s==="number") return s; let m = String(s).match(/^(\d{4})-(\d{2})/); if(m) return +m[1]*100 + +m[2];
+    m = String(s).match(/^(\d{1,2})\/(\d{4})$/); if(m) return +m[2]*100 + +m[1]; return null; }
+  const kTxt = k => k==null ? "—" : String(k%100).padStart(2,"0")+"/"+Math.floor(k/100);
+
+  /* ---------- SHA-256 síncrono (aprovação vinculada a hash) ---------- */
+  function sha256(str){
+    const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    const bytes = new TextEncoder().encode(str); const l = bytes.length; const nb = ((l + 9 + 63) >> 6) << 6;
+    const m = new Uint8Array(nb); m.set(bytes); m[l] = 0x80; const bits = l*8; const dv = new DataView(m.buffer);
+    dv.setUint32(nb-4, bits >>> 0); dv.setUint32(nb-8, Math.floor(bits/4294967296));
+    let h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]; const w = new Uint32Array(64);
+    const r = (x,n) => (x>>>n)|(x<<(32-n));
+    for(let o=0;o<nb;o+=64){
+      for(let i=0;i<16;i++) w[i] = dv.getUint32(o+i*4);
+      for(let i=16;i<64;i++){ const s0 = r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3), s1 = r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10); w[i] = (w[i-16]+s0+w[i-7]+s1)>>>0; }
+      let [a,b,c,d,e,f,g,hh] = h;
+      for(let i=0;i<64;i++){ const S1 = r(e,6)^r(e,11)^r(e,25), ch = (e&f)^(~e&g), t1 = (hh+S1+ch+K[i]+w[i])>>>0, S0 = r(a,2)^r(a,13)^r(a,22), mj = (a&b)^(a&c)^(b&c), t2 = (S0+mj)>>>0;
+        hh=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0; }
+      h = [h[0]+a,h[1]+b,h[2]+c,h[3]+d,h[4]+e,h[5]+f,h[6]+g,h[7]+hh].map(x=>x>>>0);
+    }
+    return h.map(x=>x.toString(16).padStart(8,"0")).join("");
+  }
+  function canon(v){ // JSON com chaves ordenadas: mesmo conteúdo → mesmo hash
+    if(v===undefined) return "null"; if(v===null || typeof v!=="object") return JSON.stringify(v);
+    if(Array.isArray(v)) return "["+v.map(canon).join(",")+"]";
+    return "{"+Object.keys(v).sort().filter(k=>v[k]!==undefined && typeof v[k]!=="function").map(k=>JSON.stringify(k)+":"+canon(v[k])).join(",")+"}";
+  }
+  const hashDe = obj => sha256(canon(obj));
+
+  /* ---------- banco de regras (todas desabilitadas até aprovação) ---------- */
+  function regraAtiva(id){ const r = REGRAS.regras.find(x=>x[0]===id); return !!r && r[5]==="APROVADA" && r[6]===true; }
+  function regrasAtivas(){ return REGRAS.regras.filter(x=>x[5]==="APROVADA" && x[6]===true).map(x=>x[0]); }
+  function proporAlteracao(atual, proposta){ // lei nova detectada: nunca ativa sozinha
+    if(proposta && proposta.aprovada===true && proposta.validada===true) return {regra_ativa: proposta.valor, afetados:"RECALCULAR", ativar:true, alerta:true};
+    return {regra_ativa: atual, afetados:"REVISAO", ativar:false, alerta:true};
+  }
+  function statusFonte(f){ // monitoramento legislativo
+    if(!f || f.fonte_status!=="OK") return {status: (f&&f.fonte_status)||"DESCONHECIDO", alerta:true, ultimo_sucesso:(f&&f.ultimo_sucesso)||null, mensagem:"Fonte legislativa indisponível: a Mesa mantém as regras vigentes e não presume ausência de mudança."};
+    return {status:"OK", alerta:false, ultimo_sucesso:f.ultimo_sucesso||null};
+  }
+
+  /* ---------- conciliação documental ---------- */
+  function conciliar(d){
+    d = d || {}; const est = d.estados || {}; const out = {campos:{}, equacoes:[], motivos:[], erro:null, composicao:"COMPLETA"};
+    const C = out.campos, eq = (nome, esperado, encontrado) => { const dif = encontrado - esperado; const ok = Math.abs(dif) <= TOL; out.equacoes.push({nome, esperado, encontrado, diferenca:dif, ok}); if(!ok) out.motivos.push(`${nome}: esperado ${fmt(esperado)}, documento ${fmt(encontrado)} (diferença ${fmt(dif)}).`); return ok; };
+    for(const [k,v] of Object.entries(d)){ if(typeof v==="number" && ["bruto","prev","saude","ir","outras","total_descontos","deposito_global","honorarios","liquido_parte"].includes(k)){
+      if(!Number.isInteger(v)){ out.erro = "VALOR_INVALIDO"; out.motivos.push(`Valor de ${k} fora de centavos inteiros.`); }
+      if(v < 0){ out.erro = "VALOR_INVALIDO"; out.motivos.push(`Valor negativo em ${k}.`); } } }
+    C.bruto = d.bruto!=null ? campo(d.bruto, est.bruto || "CONFIRMADO_DOCUMENTO") : campo(null,"PENDENTE",{nota:"Bruto não localizado."});
+    const DED = ["ir","prev","saude"].concat(d.outras!==undefined ? ["outras"] : []);
+    for(const k of DED) if(d[k]!=null) C[k] = campo(d[k], est[k] || (d[k]>0 ? "CONFIRMADO_DOCUMENTO" : "ZERO_EXPRESSO"));
+    const nulos = DED.filter(k=>d[k]==null), soma = DED.reduce((a,k)=>a+(d[k]||0),0);
+    let D = null;
+    if(d.total_descontos!=null){
+      C.total_descontos = campo(d.total_descontos, "CONFIRMADO_DOCUMENTO");
+      const resto = d.total_descontos - soma;
+      if(!nulos.length){ eq("IR + previdência + saúde" + (d.outras!==undefined?" + outras":"") + " = total de descontos", soma, d.total_descontos); D = d.total_descontos; }
+      else if(nulos.length===1){ const k = nulos[0];
+        if(Math.abs(resto)<=TOL){ eq(DED.filter(x=>x!==k).join(" + ")+" (campo "+k+" em branco) = total de descontos", soma, d.total_descontos); C[k] = campo(0, "ZERO_CONCILIADO", {nota:"Campo em branco no documento; as demais rubricas somam exatamente o total de descontos. Não é declaração de isenção."}); D = d.total_descontos; }
+        else if(resto > 0){ C[k] = campo(null, "PENDENTE", {nota:`Campo em branco, mas o total de descontos indica ${fmt(resto)} não discriminados.`}); out.composicao = "PENDENTE"; D = d.total_descontos; out.motivos.push(`Composição dos descontos pendente: ${fmt(resto)} sem rubrica.`); }
+        else { C[k] = campo(null, "DIVERGENTE"); out.erro = out.erro || "DIVERGENCIA"; out.motivos.push(`As rubricas preenchidas (${fmt(soma)}) passam do total de descontos (${fmt(d.total_descontos)}).`); }
+      } else { nulos.forEach(k=>{ C[k] = campo(null, "PENDENTE", {nota:"Mais de um campo em branco: o total não permite individualizar."}); }); out.composicao = "PENDENTE"; D = d.total_descontos; out.motivos.push("Mais de uma rubrica em branco: o total de descontos não permite individualizar IR/previdência/saúde."); }
+    } else if(nulos.length){ nulos.forEach(k=>{ C[k] = campo(null, "PENDENTE", {nota:"Rubrica não localizada no documento."}); }); out.composicao = "PENDENTE"; }
+    else D = soma;
+    if(d.bruto!=null && D!=null && D > d.bruto){ out.erro = "VALOR_INVALIDO"; out.motivos.push(`Descontos (${fmt(D)}) maiores que o bruto (${fmt(d.bruto)}).`); }
+    // honorários contratuais (reserva de terceiro), nunca deduzidos duas vezes
+    const honEst = d.honorarios_estado || (d.honorario_ja_excluido ? "NAO_APLICAVEL_COM_FUNDAMENTO" : d.honorarios==null ? "PENDENTE" : d.honorarios>0 ? "CONFIRMADO_DOCUMENTO" : "ZERO_EXPRESSO");
+    C.honorarios = campo(d.honorarios!=null ? d.honorarios : null, honEst, d.honorario_ja_excluido ? {nota:"Honorários já fora do bruto: não deduzir de novo."} : {});
+    const honDed = d.honorario_ja_excluido ? 0 : (d.honorarios!=null ? d.honorarios : null);
+    let global = null;
+    if(d.deposito_global!=null){ C.deposito_global = campo(d.deposito_global, "CONFIRMADO_DOCUMENTO"); global = d.deposito_global; if(d.bruto!=null && D!=null) eq("bruto − descontos = total a depositar", d.bruto - D, d.deposito_global); }
+    else if(d.bruto!=null && D!=null) global = d.bruto - D;
+    const liqCalc = global!=null && honDed!=null ? global - honDed : null;
+    if(d.liquido_parte!=null){
+      if(liqCalc!=null) eq(d.honorario_ja_excluido ? "total a depositar = líquido da parte" : "total a depositar − honorários = líquido da parte", liqCalc, d.liquido_parte);
+      C.liquido = campo(d.liquido_parte, out.equacoes.every(e=>e.ok) ? "CONFIRMADO_DOCUMENTO" : "DIVERGENTE", {nota:"Parcela líquida do documento oficial."});
+    } else if(liqCalc!=null){
+      const todosDoc = DED.every(k=>docOk(C[k])) && docOk(C.bruto) && (d.honorario_ja_excluido || docOk(C.honorarios));
+      C.liquido = campo(liqCalc, todosDoc && out.composicao==="COMPLETA" ? "CALCULADO_DOCUMENTAL" : "ESTIMADO", {nota:"Bruto − descontos − honorários, com os valores do documento."});
+    } else C.liquido = campo(null, "PENDENTE", {nota: honDed==null ? "Honorários contratuais não informados nem afastados." : "Faltam rubricas para o líquido."});
+    // gate financeiro: A somente documental conciliado; B exige regra aprovada (nenhuma está); senão C
+    const falhas = [];
+    if(out.erro) falhas.push(out.erro);
+    if(out.equacoes.some(e=>!e.ok)) falhas.push("equação não fecha");
+    if(out.composicao!=="COMPLETA") falhas.push("composição pendente");
+    if(C.liquido.valor==null) falhas.push("líquido indeterminado");
+    if(d.condicional) falhas.push("valores em hipótese (condicional)");
+    for(const k of ["bruto",...DED,"honorarios","liquido"]) if(C[k] && !docOk(C[k])) falhas.push(`${k}: ${ROTULO[C[k].estado]||C[k].estado}`);
+    out.financeiro = falhas.length ? "C" : "A"; out.falhas = falhas;
+    return out;
+  }
+
+  // líquido oficial × recalculado: nunca escolher o menor para esconder divergência
+  function resolverLiquido(p){
+    const r = {motivos:[], alerta_extracao:false};
+    const hon = p.honorarios_ja_deduzidos ? 0 : (p.honorarios||0);
+    r.liquido_base = p.liquido_oficial!=null ? p.liquido_oficial - hon : (p.liquido_recalculado!=null ? p.liquido_recalculado : null);
+    r.origem = p.liquido_oficial!=null ? "documento oficial" : "recálculo";
+    if(p.prev_lido!=null && p.prev_oficial!=null && p.prev_lido!==p.prev_oficial){ r.alerta_extracao = true; r.motivos.push(`Previdência lida (${fmt(p.prev_lido)}) diferente da que o documento oficial implica (${fmt(p.prev_oficial)}): erro provável de leitura.`); }
+    r.financeiro = "A";
+    if(p.liquido_oficial!=null && p.liquido_recalculado!=null && Math.abs(r.liquido_base - p.liquido_recalculado) > TOL && !p.explicacao){
+      r.financeiro = "C"; r.divergencia = r.liquido_base - p.liquido_recalculado;
+      r.motivos.push(`Líquido oficial (${fmt(r.liquido_base)}) e recalculado (${fmt(p.liquido_recalculado)}) divergem em ${fmt(Math.abs(r.divergencia))} sem explicação: bloqueia preço (o menor dos dois não é usado como verdade).`); }
+    if(r.alerta_extracao) r.financeiro = "C";
+    return r;
+  }
+
+  /* ---------- IR (modo P0: documental primeiro; cálculo legal só gera zero calculado ou estimativa) ---------- */
+  const IR_TAB = {2026: {fonte:"tabela mensal 2026 (02_ESPECIFICACAO §3; regra IR04 em RASCUNHO)", faixas:[[242880,0,0],[282665,750,18216],[375105,1500,39416],[466468,2250,67549],[Infinity,2750,90873]]}};
+  function irTabela(base, n, ano){
+    const T = IR_TAB[ano]; if(!T) return null;
+    for(const [lim,aliq,ded] of T.faixas){ if(base <= lim*n) return {ir: Math.max(0, Math.round(base*aliq/10000 - n*ded)), mensal: Math.round(base/n), aliq, fonte:T.fonte}; }
+  }
+  const NATUREZA = {
+    danos_morais: {classe:"INDENIZATORIA", naoIncide:true, fundamento:"Súmula 498/STJ (indenização por dano moral), com natureza comprovada no título"},
+    salario: {classe:"REMUNERATORIA"}, salarial:{classe:"REMUNERATORIA"}, data_base:{classe:"REMUNERATORIA"}, horas_extras:{classe:"REMUNERATORIA"},
+    aposentadoria_comum:{classe:"BENEFICIO_RGPS"}, bpc:{classe:"ASSISTENCIAL"}, loas:{classe:"ASSISTENCIAL"}
+  };
+  function avaliarIR(p){
+    p = p || {}; const nat = String(p.natureza || (p.beneficio||"")).toLowerCase(); const N = NATUREZA[nat] || {classe: nat ? nat.toUpperCase() : "DESCONHECIDA"};
+    const r = {valor:null, estado:"PENDENTE", natureza:N.classe, isencao_confirmada:false, regra_3pct_automatica:false, gate:"PENDENTE", motivos:[]};
+    if(p.ir_oficial!=null){ // retenção documental sempre preservada
+      r.valor = p.ir_oficial; r.estado = p.ir_oficial_estado || (p.ir_oficial>0 ? "CONFIRMADO_DOCUMENTO" : "ZERO_EXPRESSO"); r.gate = "OK";
+      r.ir_documental = p.ir_oficial;
+      if(p.ir_oficial===0) r.motivos.push("IR zero no documento oficial: retenção zero, não prova de isenção legal.");
+      if(p.regra_oficial_divergente){ r.gate = "PENDENTE"; r.motivos.push("Retenção oficial difere da regra jurídica aplicável: manter o valor documental e encaminhar ao advogado."); }
+      return r; }
+    if(p.ir_isento===true){ r.valor = 0; r.estado = "NAO_INCIDE"; r.isencao_confirmada = true; r.gate = "OK"; r.motivos.push("Isenção confirmada pelo advogado."); return r; }
+    if(N.naoIncide && p.prova===true){ r.valor = 0; r.estado = "NAO_INCIDE"; r.isencao_confirmada = true; r.fundamento = N.fundamento; r.gate = "OK"; return r; }
+    if(N.classe==="ASSISTENCIAL"){ r.motivos.push("Benefício assistencial: não é indenização; sem isenção universal presumida. Pendente de enquadramento ou retenção documental."); return r; }
+    if(p.federal && p.cessao && p.dispensa_confirmada===true){ r.valor = 0; r.estado = "NAO_APLICAVEL_COM_FUNDAMENTO"; r.ir_cedente = 0; r.gate = "OK"; r.reserva_separada = p.reserva_comercial!=null ? p.reserva_comercial : null; r.motivos.push("Dispensa de retenção confirmada: IR do cedente zero. A reserva comercial do comprador é separada e não é imposto do cedente."); return r; }
+    if((p.federal || p.ente==="INSS") && p.fonte_pagadora==null && (p.tribunal||"").toUpperCase()==="TJGO"){ r.motivos.push("INSS no TJGO sem fonte pagadora identificada: sem retenção automática de 3%."); return r; }
+    if(p.molestia_grave && (p.ativo || N.classe==="REMUNERATORIA")) r.motivos.push("Moléstia grave não isenta remuneração de servidor ativo (só aposentadoria, reforma e pensão).");
+    // bases: só parcelas tributáveis; exercício corrente segregado do RRA
+    let base = p.base_ir!=null ? p.base_ir : p.principal_tributavel!=null ? p.principal_tributavel : null;
+    if(p.base_anos_anteriores!=null || p.base_ano_corrente!=null){ r.segregar_regimes = true; base = p.base_anos_anteriores!=null ? p.base_anos_anteriores : null; r.base_ano_corrente = p.base_ano_corrente!=null ? p.base_ano_corrente : null;
+      if(r.base_ano_corrente) r.motivos.push("Parcelas do ano do pagamento seguem regime próprio (fora do RRA); cálculo pendente de regra aprovada."); }
+    for(const k of Object.keys(p)) if(/^base_\d{4}$/.test(k)){ const ano = +k.slice(5); if(p.ano_pagamento && ano===p.ano_pagamento){ r.segregar_regimes = true; r.base_ano_corrente = p[k]; } else { base = (base||0) + p[k]; } }
+    r.base_rra_antes_deducoes = base;
+    if(N.classe==="BENEFICIO_RGPS" && !(p.meses_rra>0)){ r.depende = "RRA"; r.motivos.push("Benefício do RGPS é tributável pelo RRA: depende do número de meses e da base."); return r; }
+    if(!(p.meses_rra>0)){ r.motivos.push("Número de meses do RRA desconhecido: a Mesa não calcula como 1 mês."); return r; }
+    if(base==null){ r.motivos.push("Base tributável não segregada."); return r; }
+    if(!p.ano_pagamento){ r.motivos.push("Ano do pagamento não definido: não aplicar a tabela de outro ano."); return r; }
+    const t = irTabela(base, p.meses_rra, p.ano_pagamento);
+    if(!t){ r.motivos.push(`Tabela de ${p.ano_pagamento} não cadastrada.`); return r; }
+    r.mensal = t.mensal; r.fonte = t.fonte;
+    if(t.ir===0){ r.valor = 0; r.estado = "CALCULADO_ZERO"; r.gate = "OK"; r.motivos.push(`Base mensal ${fmt(t.mensal)} na faixa isenta da tabela; um redutor só poderia diminuir o imposto.`); return r; }
+    r.estimativa = t.ir; r.estado = "ESTIMADO";
+    r.motivos.push(`Estimativa pela tabela sem redutor da Lei 15.270/2025 (fórmula para RRA não validada; regra IR03 em RASCUNHO): ${fmt(t.ir)}. Não usada como imposto real.`);
+    return r;
+  }
+
+  /* ---------- previdência e saúde ---------- */
+  function avaliarPrev(p){
+    p = p || {}; const r = {valor:null, estado:"PENDENTE", motor:null, aplicar_tema163_automaticamente:false, motivos:[]};
+    if(p.prev_oficial!=null){ r.valor = p.prev_oficial; r.estado = p.prev_oficial>0 ? "CONFIRMADO_DOCUMENTO" : "ZERO_EXPRESSO"; r.motivos.push("Previdência do documento oficial (independe do IR)."); return r; }
+    if(p.segurado!=null || p.patronal!=null){ r.valor = p.segurado!=null ? p.segurado : null; r.estado = p.segurado!=null ? "CONFIRMADO_DOCUMENTO" : "PENDENTE"; r.prev_dedutivel = r.valor; r.motivos.push("Contribuição patronal não é desconto do credor."); return r; }
+    const ente = String(p.ente||"").toUpperCase(), reg = String(p.regime||"").toUpperCase(), nat = String(p.natureza||"").toLowerCase();
+    if((ente==="INSS" || reg==="RGPS") && /aposentadoria|pens[aã]o|aux[ií]lio|benef/.test(nat)){ r.valor = 0; r.estado = "NAO_APLICAVEL_COM_FUNDAMENTO"; r.motor = "RGPS"; r.motivos.push("Benefício do RGPS não sofre contribuição do segurado sobre o próprio benefício."); return r; }
+    if(reg==="RGPS"){ r.motor = "RGPS"; r.motivos.push("Vínculo no RGPS: regras do RPPS (Tema 163/STF) não se aplicam automaticamente; base e faixas do RGPS por competência pendentes."); return r; }
+    if(Array.isArray(p.parcelas) && p.parcelas.length && p.parcelas.every(x=>x.base!=null && x.aliquota_bp!=null)){
+      r.valor = p.parcelas.reduce((a,x)=>a+Math.round(x.base*x.aliquota_bp/10000),0); r.estado = "ESTIMADO"; r.motor = "RPPS_COMPETENCIA";
+      r.motivos.push("Soma por competência com as alíquotas informadas; regra do ente ainda não aprovada no banco de regras."); return r; }
+    if(p.base_original!=null && p.limite!=null && p.diferenca!=null && p.aliquota_bp!=null){
+      const C = x => Math.round(Math.max(0, x - p.limite) * p.aliquota_bp / 10000);
+      r.valor = C(p.base_original + p.diferenca) - C(p.base_original); r.prev_adicional = r.valor; r.estado = "ESTIMADO"; r.motor = "RPPS_INATIVO";
+      r.motivos.push("Inativo: contribuição adicional = C(provento + diferença) − C(provento original)."); return r; }
+    r.motivos.push(p.ente ? "Sem norma aprovada nem valor oficial para a previdência deste ente/vínculo." : "Ente/vínculo não identificado.");
+    return r;
+  }
+  function avaliarSaude(p){
+    p = p || {}; const r = {valor:null, estado:"PENDENTE", aplicar_4pct:false, motivos:[]};
+    if(p.saude_estado==="ZERO_COMPROVADO"){ r.valor = 0; r.estado = "ZERO_COMPROVADO"; r.motivos.push("Ausência de desconto comprovada nos autos (ex.: descredenciamento)."); return r; }
+    if(p.saude!=null){ r.valor = p.saude; r.estado = p.saude_estado || (p.saude>0 ? "CONFIRMADO_DOCUMENTO" : "ZERO_EXPRESSO"); return r; }
+    r.motivos.push("Assistência à saúde é facultativa (Tema 55/STF): adesão, base e retenção desconhecidas. Nenhum percentual presumido.");
+    return r;
+  }
+  function avaliarHonorarios(p){
+    p = p || {}; const r = {estado:"PENDENTE", valor:null, preco_aprovado:false, motivos:[]};
+    if(p.valor!=null && p.fonte==="documento"){ r.valor = p.valor; r.estado = "CONFIRMADO_DOCUMENTO"; r.preco_aprovado = null; return r; }
+    if(p.contrato){ r.estado = "CONFIRMADO_DOCUMENTO"; r.valor = p.valor!=null ? p.valor : null; r.preco_aprovado = null; return r; }
+    if(p.reserva_percentual!=null) r.motivos.push(`Reserva de ${p.reserva_percentual}% autorizada sob condição: não prova contrato.`);
+    else r.motivos.push("Honorários contratuais sem contrato ou destaque documental.");
+    return r;
+  }
+
+  /* ---------- teto e modalidade (usa a tabela de tetos da própria Mesa) ---------- */
+  function avaliarTeto(p, tetoFn){
+    const r = {teto:null, gate:"OK", revisao_transicao:false, motivos:[]};
+    if(!tetoFn || !p.transito){ r.gate = "PENDENTE"; r.motivos.push("Sem data de trânsito ou tabela de teto."); return r; }
+    const exp = p.expedicao || null;
+    const Tt = tetoFn(p.ente, p.transito, exp || p.transito);
+    if(Tt.valor==null){ r.gate = "PENDENTE"; r.motivos.push(Tt.aviso || "Teto não cadastrado: lei local não confirmada; ADCT 87 não é presumido."); return r; }
+    r.teto = cent(Tt.valor); r.norma = Tt.norma; r.teto_defensavel = r.teto;
+    if(exp){ const Te = tetoFn(p.ente, exp, exp);
+      if(Te.valor!=null && cent(Te.valor)!==r.teto){ r.revisao_transicao = true; r.teto_questionado = cent(Te.valor); r.norma_questionada = Te.norma;
+        r.motivos.push(`Lei do teto mudou entre o trânsito e a expedição: pelo trânsito (Tema 792) ${fmt(r.teto)}; pela lei vigente na expedição ${fmt(r.teto_questionado)}. Conferir a regra de transição.`); } }
+    if(p.impugnacao_pendente){ r.gate = "PENDENTE"; r.motivos.push("Impugnação/reconsideração sobre o teto pendente de decisão."); }
+    return r;
+  }
+  function modalidade(p){ // modalidade expressa prevalece; checagem normativa separada
+    const r = {modalidade: p.modalidade_oficial || null, converter_automaticamente:false, motivos:[]};
+    if(p.modalidade_oficial && p.teto!=null && p.bruto!=null){ const cabe = p.bruto <= p.teto;
+      if(p.modalidade_oficial==="PRECATORIO" && cabe) r.motivos.push("Valor abaixo do teto, mas a requisição vigente é precatório: conversão só por decisão judicial.");
+      if(p.modalidade_oficial==="RPV" && !cabe) r.motivos.push("RPV acima do teto: conferir renúncia ou lei aplicável."); }
+    if(!r.modalidade && p.teto!=null && p.bruto!=null) { r.modalidade = p.bruto <= p.teto ? "RPV" : "PRECATORIO"; r.estimada = true; }
+    return r;
+  }
+
+  /* ---------- requisições, contas e beneficiários ---------- */
+  function resolverRequisicoes(reqs, alvo){
+    reqs = (reqs||[]).filter(x=>!alvo || !x.beneficiario || x.beneficiario===alvo);
+    const r = {vigentes:[], excluidas:[], gate:"OK", motivos:[]};
+    const ids = new Set(reqs.map(x=>String(x.id)));
+    for(const q of reqs){
+      const v = q.bruto!=null ? q.bruto : q.valor;
+      if(q.status==="cancelado" || q.status==="substituido"){ r.excluidas.push({id:q.id, motivo:q.status}); continue; }
+      if(q.duplicada_de!=null && ids.has(String(q.duplicada_de))){ r.excluidas.push({id:q.id, motivo:"duplicata de "+q.duplicada_de}); if(q.cancelamento_solicitado && q.status!=="cancelado"){ r.gate = "PENDENTE"; r.motivos.push(`Requisição ${q.id} duplicada da ${q.duplicada_de}: cancelamento pedido e ainda não confirmado.`); } continue; }
+      r.vigentes.push(Object.assign({}, q, {bruto:v}));
+    }
+    r.bruto_total = r.vigentes.reduce((a,x)=>a+(x.bruto||0),0);
+    r.total_sem_duplicata = r.bruto_total;
+    if(r.vigentes.length===1){ r.requisitorio = r.vigentes[0].id; r.bruto = r.vigentes[0].bruto; }
+    const soma = k => r.vigentes.every(x=>x[k]!=null) ? r.vigentes.reduce((a,x)=>a+x[k],0) : null;
+    r.herdeiros_total = soma("herdeiro"); r.honorarios_total = soma("honorarios");
+    const mods = [...new Set(r.vigentes.map(x=>x.modalidade).filter(Boolean))]; if(mods.length===1) r.modalidade = mods[0];
+    return r;
+  }
+  function selecionarBeneficiario(lista, alvo){ const b = (lista||[]).filter(x=>x.id===alvo); return b.length===1 ? b[0] : null; }
+  function contaVigente(contas, homologacao){
+    const r = {conta:null, gate:"OK", motivos:[]};
+    const ref = homologacao && homologacao.ref_mov!=null ? contas.find(c=>c.mov===homologacao.ref_mov) : null;
+    if(ref){ r.conta = ref; r.motivos.push(`Conta vigente: mov. ${ref.mov}, referida pela homologação.`); }
+    else if(contas.length===1) r.conta = contas[0];
+    else { r.gate = "PENDENTE"; r.motivos.push("Várias contas sem homologação que identifique a vigente: não escolher pela data."); }
+    r.bruto_vigente = r.conta ? r.conta.bruto : null; return r;
+  }
+
+  /* ---------- auditoria determinística de competências ---------- */
+  function auditarCompetencias(p){
+    const L = (p.linhas||[]).map((x,i)=>({i, k: comp(x.competencia || x.mes), valor: x.valor, tipo: String(x.tipo || x.rubrica || "mensal").toLowerCase()}));
+    const r = {bruto: L.reduce((a,x)=>a+(x.valor||0),0), fora:[], excesso:0, pos_obito:[], duplicadas:[], gate:"OK", motivos:[], excesso_definitivo:null};
+    const ini = comp(p.titulo_inicio), fim = comp(p.titulo_fim);
+    const mensal = x => /^mensal$|^parcela$/.test(x.tipo);
+    if(ini && fim){
+      for(const x of L) if(x.k < ini || x.k > fim){ r.fora.push(x.k); r.excesso += x.valor||0; }
+      r.subtotal_autorizado = r.bruto - r.excesso;
+      const presentes = new Set(L.filter(mensal).map(x=>x.k)); let falta = 0;
+      for(let k=ini; k<=fim; k = (k%100===12 ? k+89 : k+1)) if(!presentes.has(k)) falta++;
+      r.competencias_omitidas = falta; r.alerta_competencia_omitida = falta>0;
+      if(r.fora.length){ r.gate = "PENDENTE"; r.motivos.push(`${r.fora.length} competência(s) fora do título (${kTxt(ini)} a ${kTxt(fim)}): ${fmt(r.excesso)}. Bloqueia mesmo homologado e sem impugnação; valor oficial mantido, diferença separada.`); }
+      if(falta) r.motivos.push(`${falta} competência(s) do título ausentes da planilha: não presumir proporcionalidade.`);
+    }
+    if(p.obito){ const ko = comp(p.obito);
+      for(const x of L){ if(x.k > ko) r.pos_obito.push(x); else if(x.k===ko) r.motivos.push(`Competência do mês do óbito (${kTxt(ko)}): conferir proporcionalidade dos dias.`); }
+      r.subtotal_linhas_revisar = r.pos_obito.reduce((a,x)=>a+(x.valor||0),0);
+      r.subtotal_mensais_pos_obito = r.pos_obito.filter(mensal).reduce((a,x)=>a+(x.valor||0),0);
+      r.fora_periodo = r.pos_obito.length>0;
+      if(r.pos_obito.length){ r.gate = "PENDENTE"; r.motivos.push(`${r.pos_obito.length} linha(s) com competência posterior ao óbito/DCB (${fmt(r.subtotal_linhas_revisar)}): revisar abono proporcional e dias antes de fixar excesso.`); }
+    }
+    const vistos = {};
+    for(const x of L){ const ch = x.k+"|"+x.tipo+"|"+x.valor; if(vistos[ch]!=null) r.duplicadas.push({k:x.k, tipo:x.tipo}); else vistos[ch] = x.i; }
+    r.duplicidade = r.duplicadas.length>0;
+    if(r.duplicidade){ r.gate = "PENDENTE"; r.motivos.push("Linhas idênticas (mesma competência, rubrica e valor): conferir duplicidade; não somar automaticamente."); }
+    return r;
+  }
+  function checarRRA(p){
+    const r = {alerta_rra:false, rra_recalculado_definitivo:null, motivos:[]};
+    if(p.rra_oficial!=null && p.competencias_mensais!=null){
+      const semZero = p.competencias_mensais + Math.max(0,(p.abonos||0) - (p.abonos_zero||0));
+      if(p.rra_oficial > semZero){ r.alerta_rra = true; r.motivos.push(`RRA oficial ${p.rra_oficial} meses; competências com valor ${semZero}${p.abonos_zero?` (${p.abonos_zero} abono(s) zerado(s) não contam)`:""}. Conferir antes de usar.`); } }
+    return r;
+  }
+  function checarJuros(p){
+    const r = {alerta:null, duplicidade_confirmada:false, verificar_formula:false, gate:"OK", motivos:[]};
+    if(p.regime==="SELIC_UNICA" && p.selic_aplicada && p.juros_poupanca_aplicados_mesmo_periodo){ r.alerta = "CUMULACAO"; r.gate = "PENDENTE"; r.motivos.push("SELIC (EC 113/2021) cumulada com juros da poupança no mesmo período: indício de cumulação."); }
+    if(p.coluna_correcao!=null && p.coluna_juros!=null){ r.verificar_formula = true;
+      r.duplicidade_confirmada = p.coluna_correcao===p.coluna_juros && (p.coeficiente_correcao||1)>1 && (p.taxa_juros||0)>0 && p.mesmo_periodo===true;
+      r.motivos.push("Nomes de coluna não bastam: conferir coeficientes e fórmula efetiva."); }
+    return r;
+  }
+
+  /* ---------- cessão, pagamentos e eventos ---------- */
+  function avaliarCessao(arestas, opt){
+    opt = opt || {}; const r = {juridico:"APTO", principal_bloqueado_por_cessao:false, honorarios_originario_disponiveis:null, saldo_disponivel:null, motivos:[]};
+    for(const a of (arestas||[])){
+      const obj = String(a.objeto||"DESCONHECIDO").toUpperCase(), ced = String(a.cedente||"ORIGINARIO").toUpperCase();
+      if(/HONORARIOS/.test(obj)){ r.honorarios_originario_disponiveis = 0; r.motivos.push("Cessão só de honorários: não bloqueia o crédito principal; os honorários cedidos não estão disponíveis."); continue; }
+      if(/TOTAL/.test(obj) && ced==="ORIGINARIO"){ r.juridico = "IMPEDIDO"; r.principal_bloqueado_por_cessao = true; r.motivos.push("Cessão total do principal pelo credor originário: não há objeto para nova compra do originário."); continue; }
+      if(/PARCIAL/.test(obj)){ const s = a.saldo!=null ? a.saldo : opt.saldo; if(s==null){ if(r.juridico!=="IMPEDIDO") r.juridico = "PENDENTE"; r.motivos.push("Cessão parcial com saldo não identificado."); } else { r.saldo_disponivel = s; r.motivos.push(`Cessão parcial: saldo disponível ${fmt(s)}.`); } continue; }
+      if(r.juridico!=="IMPEDIDO") r.juridico = "PENDENTE"; r.motivos.push("Cessão nos autos com objeto não identificado: confirmar o que foi cedido.");
+    }
+    return r;
+  }
+  function avaliarPagamentos(eventos, credito){
+    credito = credito || {}; const r = {principal_pago:false, pagamento_confirmado:false, bloqueio_por_alvara:false, cessao_confirmada:false, gate:"OK", motivos:[]};
+    for(const e of (eventos||[])){
+      const tipo = String(e.tipo||"").toUpperCase(), ben = String(e.beneficiario||"").toUpperCase();
+      if(tipo==="ALVARA" && ben && ben!=="CREDOR"){ r.motivos.push(`Alvará em favor de ${ben.toLowerCase()} (${fmt(e.valor)}): não quita o principal.`); continue; }
+      if(tipo==="AGENDAMENTO"){ r.gate = "PENDENTE"; r.motivos.push("Agendamento de resgate não prova liquidação; conta de terceiro não prova cessão."); continue; }
+      if(tipo==="SEQUESTRO_DEFERIDO" || tipo==="BLOQUEIO_DEFERIDO"){ r.motivos.push("Bloqueio/sequestro deferido não comprova depósito nem pagamento."); continue; }
+      if(["COMPROVANTE_TRANSFERENCIA","LEVANTAMENTO","PAGAMENTO"].includes(tipo) && (!ben || ben==="CREDOR") && (!credito.requisicao || !e.requisicao || e.requisicao===credito.requisicao)){
+        r.principal_pago = true; r.pagamento_confirmado = true; r.gate = "IMPEDIDO"; r.motivos.push("Comprovante de pagamento do principal ao credor."); }
+    }
+    return r;
+  }
+
+  /* ---------- gates, aprovação e preço ---------- */
+  function hashAprovacao(dados){ return hashDe({versao:VERSAO, regras:REGRAS.sha256, dados}); }
+  function aprovacaoValida(aprov, hashAtual){ return !!(aprov && aprov.hash && aprov.hash===hashAtual); }
+  function gates(p){
+    const r = {financeiro: p.financeiro || "C", juridico: p.juridico || "PENDENTE", operacional:"BLOQUEADO", preco_simulado:null, preco_autorizado:null, aprovacao_valida:false, motivos:[]};
+    const des = p.desagio;
+    const desOk = typeof des==="number" && isFinite(des) && des>=0 && des<=100;
+    if(p.desagio!=null && !desOk) r.motivos.push("Deságio inválido (precisa estar entre 0% e 100%).");
+    const base = p.base;
+    if(r.financeiro!=="C" && r.juridico==="APTO" && base!=null && base>=0 && desOk) r.preco_simulado = Math.round(base*(100-des)/100);
+    r.aprovacao_valida = aprovacaoValida(p.aprovacao, p.hash);
+    if(p.aprovacao && !r.aprovacao_valida) r.motivos.push("Aprovação anterior não vale mais: dados, autos, regras ou deságio mudaram desde que foi dada.");
+    if(r.juridico==="IMPEDIDO") r.motivos.push("Jurídico IMPEDIDO: preço nulo.");
+    else if(r.juridico==="PENDENTE") r.motivos.push("Jurídico PENDENTE: preço nulo até resolver.");
+    if(r.financeiro==="C") r.motivos.push("Financeiro C (pendente, estimado ou divergente): preço nulo.");
+    if(r.preco_simulado!=null && r.aprovacao_valida && p.essenciais_ok!==false){ r.preco_autorizado = r.preco_simulado; r.operacional = "AUTORIZADO"; }
+    else if(r.preco_simulado!=null) r.operacional = "AGUARDA_AUTORIZACAO";
+    return r;
+  }
+
+  /* ---------- adaptador GERFIN (Prefeitura de Goiânia / PGM) ---------- */
+  function lerGerfin(paginas, opt){
+    opt = opt || {}; const achados = [];
+    const val = (t, re) => { const l = t.split("\n").find(x=>re.test(x)); if(!l) return {presente:false, valor:null};
+      const m = l.match(/R\$\s*([\d.]+,\d{2})/); return {presente:true, valor: m ? cent(m[1]) : null, linha:l.trim().slice(0,160)}; };
+    paginas.forEach((p,i)=>{
+      if(!/Requisi[çc][ãa]o\s+de\s+Pequeno\s+Valor\s+da\s+GERFIN/i.test(p) || !/Resumo\s+do\s+C[áa]lculo/i.test(p)) return;
+      const proc = (p.match(/Processo\s+Judicial\s*[:\-]?\s*(\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4})/i)||p.match(/(\d{7}-\d{2}\.\d{4}\.8\.09\.\d{4})/)||[])[1] || null;
+      const g = {pag:i+1, mov: opt.movOf ? opt.movOf(p) : null, processo:proc,
+        calculo:(p.match(/C[ÁA]LCULO\s+N[ºo°]\s*(\d+\/\d{4})/i)||[])[1]||null, sei:(p.match(/(\d{2}\.\d\.\d{9}-\d)/)||[])[1]||null,
+        data:(p.match(/Goi[âa]nia,\s*(\d{1,2}\s+de\s+[a-zç]+\s+de\s+\d{4})/i)||[])[1]||null,
+        periodo:(p.match(/Per[íi]odo\s*[:\-]?\s*(\d{2}\/\d{4}\s*a\s*\d{2}\/\d{4})/i)||[])[1]||null,
+        verba:(p.match(/Tipo\s+da\s+verba\s*[:\-]?\s*([^\n]{3,80})/i)||[])[1]||null,
+        mencionaCessao: /CESS[ÃA]O\s+DE\s+CR[ÉE]DITO/i.test(p)};
+      const R = {
+        bruto: val(p, /Valor\s+requisi[çc][ãa]o/i), ir: val(p, /^\s*IRRF\s+RRA/i), saude: val(p, /^\s*Imas\s+sa[úu]de/i), prev: val(p, /^\s*Previd\s*\(/i),
+        total_descontos: val(p, /^\s*Total\s+dos\s+descontos/i), somatorio: val(p, /Somat[óo]rios?\s+dos\s+descontos/i),
+        hon_contr: val(p, /^\s*Honor[áa]rios\s+Contratuais/i), hon_suc: val(p, /^\s*Honor[áa]rios\s+Sucumbenciais/i),
+        liquido_parte: val(p, /Parcela\s+l[íi]quida\s+da\s+parte/i), deposito_global: val(p, /Total\s+l[íi]quido\s+a\s+depositar/i), ordem: val(p, /Total\s+liquida[çc][ãa]o\s*\/\s*Ordem/i)};
+      g.rubricas = R;
+      // Rótulos "Total dos descontos" e "Somatórios dos descontos" são o mesmo total: não somar.
+      const td = R.total_descontos.valor!=null ? R.total_descontos.valor : R.somatorio.valor;
+      g.avisos = [];
+      if(R.total_descontos.valor!=null && R.somatorio.valor!=null && R.total_descontos.valor!==R.somatorio.valor) g.avisos.push("Total dos descontos diferente do somatório no resumo.");
+      if(R.ordem.valor!=null && R.bruto.valor!=null && R.ordem.valor!==R.bruto.valor) g.avisos.push("Total liquidação/Ordem de pagamento diferente do valor da requisição.");
+      if(R.hon_suc.valor) g.avisos.push("Há honorários sucumbenciais: crédito autônomo do advogado, fora do líquido da parte.");
+      g.entrada = {bruto: R.bruto.valor, ir: R.ir.valor, prev: R.prev.valor, saude: R.saude.valor, total_descontos: td,
+        deposito_global: R.deposito_global.valor, honorarios: R.hon_contr.valor!=null ? R.hon_contr.valor : (R.hon_contr.presente ? 0 : null), liquido_parte: R.liquido_parte.valor};
+      if(R.hon_contr.presente && R.hon_contr.valor==null) g.entrada.estados = {honorarios:"ZERO_CONCILIADO"};
+      g.conciliacao = conciliar(g.entrada);
+      achados.push(g);
+    });
+    if(!achados.length) return null;
+    const alvo = opt.processo ? achados.filter(g=>!g.processo || g.processo===opt.processo) : achados;
+    const usar = alvo.length ? alvo : achados;
+    const distintos = [...new Set(usar.map(g=>canon(g.entrada)))];
+    const vig = usar.slice().sort((a,b)=>(a.mov||0)-(b.mov||0) || a.pag-b.pag).pop();
+    return {vigente: vig, candidatos: usar.map(g=>({pag:g.pag, mov:g.mov, calculo:g.calculo, bruto:g.entrada.bruto})), versoesDiferentes: distintos.length>1,
+      aviso: distintos.length>1 ? `Há ${distintos.length} cálculos GERFIN com valores diferentes: a Mesa usou o mais recente (pág. ${vig.pag}); conferir se o anterior foi substituído.` : null};
+  }
+
+  /* ---------- snapshot único (UI, parecer PDF e dossiê) ---------- */
+  function linhas(s){
+    const L = []; const add = (rub, c, fonte) => L.push([rub, c ? fmt(c.valor) : "—", c ? (ROTULO[c.estado]||c.estado) : "pendente", fonte || (c && c.fonte) || ""]);
+    const C = s.campos || {};
+    add("Bruto requisitado", C.bruto); add("IR (retenção)", C.ir); add("Previdência", C.prev); add("Saúde", C.saude);
+    if(C.outras) add("Outras retenções", C.outras);
+    add("Honorários contratuais", C.honorarios); add("Líquido documental da parte", C.liquido);
+    return L;
+  }
+
+  return {VERSAO, REGRAS, TOL, ROTULO, DOC_OK, cent, reais, fmt, comp, sha256, canon, hashDe, regraAtiva, regrasAtivas, proporAlteracao, statusFonte,
+    conciliar, resolverLiquido, avaliarIR, irTabela, avaliarPrev, avaliarSaude, avaliarHonorarios, avaliarTeto, modalidade,
+    resolverRequisicoes, selecionarBeneficiario, contaVigente, auditarCompetencias, checarRRA, checarJuros, avaliarCessao, avaliarPagamentos,
+    hashAprovacao, aprovacaoValida, gates, lerGerfin, linhas};
+})();
+if(typeof module!=="undefined" && module.exports) module.exports = MESA2;
+
+/* ================= Mesa 2.0: snapshot único da análise (UI, parecer PDF, dossiê e fila) ================= */
+window.MESA2 = MESA2; const M2 = MESA2;
+const DOC_SRC = s => s==="oficio" || s==="autos" || s==="advogado";
+function m2c(valor, estado, fonte, nota){ return {valor: valor==null || isNaN(valor) ? null : valor, estado, fonte: fonte||"", nota: nota||""}; }
+function fonteTxt(s){
+  const d = leitura.doc || {};
+  if(s==="oficio") return (d.tipo==="GERFIN" ? "cálculo GERFIN" : "ofício requisitório") + (d.pag ? " (pág. "+d.pag+(d.mov?", mov. "+d.mov:"")+")" : "");
+  return s==="autos" ? "cálculo nos autos" : s==="advogado" ? "informado pelo advogado" : s==="manual" ? "digitado, sem documento" : s==="padrao" ? "padrão da Mesa (sem documento)" : s ? (SRC_TXT[s]||s) : "—";
+}
+function nucleo2(u){
+  const f = u.f, c = M2.cent, C = {}, imp = [], pend = [], eqs = [];
+  const G = leitura.gerfin && leitura.gerfin.vigente;
+  const editado = ["manual","advogado"].some(x=>[src.bruto,src.prevOficio,src.irOficio,src.outras,src.honVal,src.honModo].includes(x));
+  let conc = null;
+  if(G && src.bruto==="oficio" && c(u.bruto)===G.entrada.bruto && !editado){
+    conc = G.conciliacao; const fonte = `cálculo GERFIN ${G.calculo||""} (pág. ${G.pag}${G.mov?", mov. "+G.mov:""})`;
+    for(const [k,v] of Object.entries(conc.campos)) C[k] = Object.assign({}, v, {fonte});
+    if(C.ir && !C.ir.nota && C.ir.estado==="ZERO_CONCILIADO") C.ir.nota = "Campo em branco; totais fecham.";
+    eqs.push(...conc.equacoes);
+  } else {
+    C.bruto = u.bruto>0 ? m2c(c(u.bruto), src.bruto==="manual" ? "INFORMADO" : "CONFIRMADO_DOCUMENTO", fonteTxt(src.bruto)) : m2c(null,"PENDENTE","—","Valor não localizado.");
+    const servDoc = DOC_SRC(src.credorTipo);
+    const pOf = num(f.prevOficio);
+    if(DOC_SRC(src.prevOficio) && f.prevOficio.trim()!=="" && !isNaN(pOf)) C.prev = m2c(c(pOf), pOf>0 ? "CONFIRMADO_DOCUMENTO" : leitura.semIncidencia ? "NAO_APLICAVEL_COM_FUNDAMENTO" : "ZERO_EXPRESSO", fonteTxt(src.prevOficio), leitura.semIncidencia && !(pOf>0) ? "Contadoria classificou a verba como sem incidência." : "");
+    else if(u.prevSemLei) C.prev = m2c(null, "PENDENTE", "sem lei cadastrada", u.prevRegra);
+    else if(!SERVIDOR(f.credorTipo)) C.prev = m2c(0, servDoc ? "NAO_APLICAVEL_COM_FUNDAMENTO" : "ESTIMADO", servDoc ? fonteTxt(src.credorTipo) : "classificação do credor pela leitura automática", u.prevRegra);
+    else C.prev = m2c(c(u.prev), "ESTIMADO", "calculada pela Mesa (regra não aprovada no banco de regras)", u.prevNota);
+    const iOf = num(f.irOficio);
+    const isentoAdv = (f.credorTipo==="indenizacao" && src.credorTipo==="advogado") || (f.verbaIsenta && src.verbaIsenta==="advogado");
+    if(DOC_SRC(src.irOficio) && f.irOficio.trim()!=="" && !isNaN(iOf)) C.ir = m2c(c(iOf), iOf>0 ? "CONFIRMADO_DOCUMENTO" : "ZERO_EXPRESSO", fonteTxt(src.irOficio), iOf>0 ? "" : "Retenção zero no documento: não prova isenção legal.");
+    else if(isentoAdv) C.ir = m2c(0, "NAO_INCIDE", "natureza confirmada pelo advogado", u.irRegra);
+    else if(u.irPendente) C.ir = m2c(null, "PENDENTE", "—", u.irNota);
+    else if(u.nm>0 && u.ir===0 && u.irObj && u.irObj.faixa==="isento") C.ir = m2c(0, "CALCULADO_ZERO", `RRA ${u.nm} meses pela tabela`, "Base mensal na faixa isenta.");
+    else C.ir = m2c(c(u.ir), "ESTIMADO", "calculado pela Mesa (regra não aprovada)", u.irNota);
+    const oOf = num(f.outras);
+    if(f.outras.trim()!=="" && !isNaN(oOf)) C.saude = m2c(c(oOf), DOC_SRC(src.outras) ? (oOf>0 ? "CONFIRMADO_DOCUMENTO" : "ZERO_EXPRESSO") : "INFORMADO", fonteTxt(src.outras));
+    else if(!SERVIDOR(f.credorTipo)) C.saude = m2c(0, servDoc ? "NAO_APLICAVEL_COM_FUNDAMENTO" : "ESTIMADO", servDoc ? "credor não é servidor" : "classificação do credor pela leitura automática");
+    else if(src.bruto==="oficio" && leitura.consistencia===true && u.liqTrib!=null) C.saude = m2c(0, "ZERO_CONCILIADO", fonteTxt("oficio"), "O ofício fecha (bruto − deduções = líquido) sem retenção de saúde.");
+    else C.saude = m2c(null, "PENDENTE", "—", "Adesão e retenção de plano de saúde não comprovadas (Tema 55/STF): nenhum percentual presumido.");
+    const hv = num(f.honVal);
+    if(!u.semDestaque && hv>0) C.honorarios = m2c(c(u.hon), DOC_SRC(src.honVal) ? "CONFIRMADO_DOCUMENTO" : "INFORMADO", fonteTxt(src.honVal) + (u.honPct ? " ("+pct(u.honPct)+")" : ""));
+    else if(u.semDestaque && (u.honCli>0 || u.honCliRespondido)) C.honorarios = m2c(c(u.honCli), src.honCliente==="advogado" ? "CONFIRMADO_DOCUMENTO" : "INFORMADO", src.honCliente==="advogado" ? "informado pelo advogado" : "informado pelo cliente, sem contrato");
+    else C.honorarios = m2c(null, "PENDENTE", "—", "Sem destaque nos autos e sem contrato: honorários desconhecidos.");
+    const ded = [C.prev, C.ir, C.saude];
+    const liqRec = C.bruto.valor!=null && ded.every(x=>x.valor!=null) && C.honorarios.valor!=null ? C.bruto.valor - ded.reduce((a,x)=>a+x.valor,0) - C.honorarios.valor : null;
+    if(u.liqTrib!=null){
+      const lt = c(u.liqTrib);
+      C.liquido = m2c(lt, "CONFIRMADO_DOCUMENTO", (leitura.estruturado ? fonteTxt("oficio") : "líquido da contadoria") + (u.honCli>0 ? " − honorários informados" : ""));
+      if(liqRec!=null){ const ok = Math.abs(liqRec-lt) <= M2.TOL; eqs.push({nome:"bruto − retenções − honorários = líquido do documento", esperado:liqRec, encontrado:lt, diferenca:lt-liqRec, ok});
+        if(!ok){ C.liquido.estado = "DIVERGENTE"; pend.push(`Líquido do documento (${M2.fmt(lt)}) difere do líquido com as rubricas da ficha (${M2.fmt(liqRec)}) em ${M2.fmt(Math.abs(lt-liqRec))}. O menor não é usado como verdade.`); } }
+    } else C.liquido = m2c(liqRec, liqRec==null ? "PENDENTE" : [C.bruto,...ded,C.honorarios].every(x=>M2.DOC_OK.has(x.estado)) ? "CALCULADO_DOCUMENTAL" : "ESTIMADO", "bruto − retenções − honorários", liqRec==null ? "Falta rubrica para o líquido." : "");
+  }
+  // gate financeiro: A = documental conciliado; B = cálculo com regra aprovada (nenhuma aprovada); C = resto
+  const falhas = [];
+  for(const k of ["bruto","prev","ir","saude","honorarios","liquido"]){ const x = C[k]; if(!x || !M2.DOC_OK.has(x.estado)) falhas.push(`${{bruto:"Bruto",prev:"Previdência",ir:"IR",saude:"Saúde",honorarios:"Honorários",liquido:"Líquido"}[k]}: ${x ? (M2.ROTULO[x.estado]||x.estado) : "pendente"}`); }
+  if(leitura.consistencia===false && !conc) falhas.push("Ofício não fecha (bruto − deduções ≠ líquido).");
+  if(conc && conc.falhas) conc.falhas.filter(x=>!/^[a-z_]+: /.test(x)).forEach(x=>{ if(!falhas.includes(x)) falhas.push(x); });
+  const financeiro = falhas.length ? "C" : "A";
+  // gate jurídico
+  const TT = leitura.titulo || {};
+  if(flagsLidos.cessionario) imp.push(`Crédito já cedido a ${flagsLidos.cessionario}: não há objeto para nova compra do originário.`);
+  if(TT.suspensao) imp.push(`O juízo suspendeu a RPV/precatório ou o pagamento (mov. ${TT.suspensao.mov}, pág. ${TT.suspensao.pag}).`);
+  if(leitura.soHonorarios) imp.push("O cumprimento cobra só honorários: não há crédito do autor.");
+  if(flagsLidos.cessao && !flagsLidos.cessionario) pend.push(flagsLidos.cessaoSoHonorarios ? "Cessão registrada é de honorários: o principal não fica bloqueado, mas os honorários cedidos não estão disponíveis. Conferir a escritura." : "Há cessão nos autos com objeto ou saldo não confirmado.");
+  if(G && G.mencionaCessao) pend.push("O cálculo GERFIN traz \"CESSÃO DE CRÉDITO\" no campo do interessado: confirmar cedente, cessionário e saldo.");
+  if(leitura.gerfin && leitura.gerfin.versoesDiferentes) pend.push(leitura.gerfin.aviso);
+  if(flagsLidos.penhora) pend.push("Menção a penhora ou bloqueio do crédito.");
+  if(flagsLidos.obito) pend.push("Credor falecido: sucessão, habilitação e quinhões a comprovar.");
+  if(TT.disputa) pend.push(`O ente contestou os cálculos depois da homologação (mov. ${TT.disputa.mov}).`);
+  if(TT.fora && TT.fora.length) pend.push(`${TT.fora.length} competência(s) fora do período do título: bloqueia mesmo com homologação.`);
+  if(TT.reconferencia) pend.push(`O juízo mandou reconferir a conta (mov. ${TT.reconferencia.mov}).`);
+  if(leitura.pago) pend.push(`Possível pagamento ou alvará (pág. ${leitura.pago}): conferir beneficiário, finalidade e comprovante.`);
+  if(flagsLidos.impugnacao && !flagsLidos.homologado) pend.push("Impugnação ao cálculo sem homologação localizada.");
+  if(f.fase==="calculo") pend.push("Cálculo ainda não homologado.");
+  if(leitura.rpvOculta) pend.push("Requisição com acesso restrito no PDF.");
+  if(leitura.nomeDiverge) pend.push(`Nome do credor diferente entre documentos (${leitura.nomeDiverge}).`);
+  if(!CONFIAVEL(src.ente)) pend.push("Devedor não identificado com segurança.");
+  if(!FEDERAL(f.ente) && !f.transito) pend.push("Trânsito em julgado não localizado.");
+  const TA = M2.avaliarTeto({ente:f.ente, transito:f.transito, expedicao:f.expedicao}, teto);
+  if(!u.T.valor && !(u.mod==="Precatório" && leitura.precExpedido)) pend.push("Teto da RPV indefinido: " + (u.T.aviso || "lei local não confirmada."));
+  if(TA.revisao_transicao) pend.push(TA.motivos.join(" "));
+  const juridico = imp.length ? "IMPEDIDO" : pend.length ? "PENDENTE" : "APTO";
+  // aprovação vinculada a hash: processo, beneficiário, documentos, dados, regras, cálculo e deságio
+  const dados = {processo:f.processo, credor:f.credor, ente:f.ente, ficha:f, src, campos:Object.fromEntries(Object.entries(C).map(([k,v])=>[k,[v.valor,v.estado]])),
+    financeiro, juridico, autos: leitura.hashAutos || null, doc: leitura.doc ? {tipo:leitura.doc.tipo, pag:leitura.doc.pag, mov:leitura.doc.mov} : null};
+  const hash = M2.hashAprovacao(dados);
+  const desN = num(f.desagio);
+  const gates = M2.gates({financeiro, juridico, base: C.liquido ? C.liquido.valor : null, desagio: isNaN(desN) ? null : desN, aprovacao, hash, essenciais_ok: C.bruto.valor!=null});
+  return {versao:M2.VERSAO, regras:{release:M2.REGRAS.release, sha256:M2.REGRAS.sha256, ativas:M2.regrasAtivas()}, campos:C, equacoes:eqs, falhas, financeiro, juridico,
+    impedimentos:imp, pendencias:pend, teto:TA, hash, gates, geradoEm:new Date().toISOString(),
+    gerfin: G ? {pag:G.pag, mov:G.mov, calculo:G.calculo, periodo:G.periodo, verba:G.verba, avisos:G.avisos} : null};
+}
+function linhasSnap(sn){ return M2.linhas(sn); }
+// Valor exibido de uma retenção: "pendente" quando o snapshot não tem valor (nunca o número estimado pela regra antiga)
+function pendSnap(u,k){ const c = u && u.snap && u.snap.campos[k==="outras" ? "saude" : k]; return !!(c && c.valor==null) || (k==="ir" && u && u.irPendente); }
+function dv(u,k,neg){ if(pendSnap(u,k)) return "pendente"; const v = u[k]||0; return brl(neg ? -v : v); }
+function textoSnap(sn){
+  const L = [];
+  L.push(`Mesa ${sn.versao} · regras ${sn.regras.release} (sha256 ${sn.regras.sha256.slice(0,12)}…) · regras ativas: ${sn.regras.ativas.length ? sn.regras.ativas.join(", ") : "nenhuma (todas em RASCUNHO)"}`);
+  L.push(`Gate financeiro: ${sn.financeiro} · Gate jurídico: ${sn.juridico} · Operacional: ${sn.gates.operacional}`);
+  linhasSnap(sn).forEach(r=>L.push(`- ${r[0]}: ${r[1]} — ${r[2]}${r[3]?" — fonte: "+r[3]:""}`));
+  sn.equacoes.forEach(e=>L.push(`  ${e.ok?"✔":"✘"} ${e.nome}: ${M2.fmt(e.esperado)} × ${M2.fmt(e.encontrado)}`));
+  if(sn.impedimentos.length){ L.push("Impedimentos:"); sn.impedimentos.forEach(m=>L.push("  ✘ "+m)); }
+  if(sn.pendencias.length){ L.push("Pendências jurídicas:"); sn.pendencias.forEach(m=>L.push("  • "+m)); }
+  if(sn.falhas.length){ L.push("Pendências financeiras:"); sn.falhas.forEach(m=>L.push("  • "+m)); }
+  L.push(`Preço: ${sn.gates.preco_autorizado!=null ? M2.fmt(sn.gates.preco_autorizado)+" (autorizado)" : sn.gates.preco_simulado!=null ? M2.fmt(sn.gates.preco_simulado)+" (simulação, NÃO AUTORIZADO)" : "nulo"}`);
+  L.push(`Hash da análise: ${sn.hash}`);
+  return L;
+}
+
 function calc(){
   const f = getFicha();
   // Mostrar/ocultar campo de verba isenta conforme tipo de credor
@@ -1333,7 +1865,7 @@ function calc(){
   }
 
   let irComprador = 0;
-  let irObj = {ir:0, mensal:0, faixa:"isento", base:0}, irNota = "", irRegra = "", irSemConferencia = false, irCorrigido = false, irRefeito = false, irDiverge = null;
+  let irPendente = false; let irObj = {ir:0, mensal:0, faixa:"isento", base:0}, irNota = "", irRegra = "", irSemConferencia = false, irCorrigido = false, irRefeito = false, irDiverge = null;
   const irOf = num(f.irOficio);
   if(f.credorTipo==="indenizacao"){ irNota = "Isento"; irRegra = "Indenização por dano moral: não incide imposto de renda."; }
   else if(f.credorTipo==="restituicao"){ irNota = "Não incide"; irRegra = `Restituição de valores descontados indevidamente (${leitura.naturezaIsenta||"devolução de desconto/tributo"}): não é rendimento novo, então não há IR nem previdência. O próprio ofício não traz retenção.`; }
@@ -1365,8 +1897,8 @@ function calc(){
       if(f.ente==="inss" && leitura.beneficio) irRegra += `Benefício: ${leitura.beneficio} (rendimento tributável; a isenção por doença grave da Lei 7.713/88, art. 6º, XIV, só alcança aposentadoria, reforma e pensão). `;
       irRegra += simplesNota;
     }
-    else if(ehRRA){ irNota = "Conferir"; irSemConferencia = true; irRegra = `${ced}É rendimento sujeito a RRA, mas falta o número de meses: o banco retém pela tabela × meses informados na requisição (art. 34). Informe os meses. ${simplesNota}`; }
-    else { const b = Math.max(0, bruto); irObj = {ir:b*0.03, mensal:0, faixa:"3%", base:b}; irNota = "3% (Lei 10.833/2003, art. 27)"; irRegra = `${ced}Crédito federal que não é RRA: retenção de 3% sobre o valor pago, sem deduções (art. 33; Lei 10.833/2003, art. 27). Dispensada se o rendimento for isento ou não tributável, mediante declaração ao banco (art. 33, §1º). ${simplesNota}`; }
+    else if(ehRRA){ irNota = "Conferir"; irSemConferencia = true; irPendente = true; irRegra = `${ced}É rendimento sujeito a RRA, mas falta o número de meses: o banco retém pela tabela × meses informados na requisição (art. 34). Informe os meses. ${simplesNota}`; }
+    else { const b = Math.max(0, bruto); irObj = {ir:b*0.03, mensal:0, faixa:"3%", base:b}; irNota = "Estimativa 3% (Lei 10.833/2003, art. 27; regra não aprovada)"; irRegra = `${ced}Crédito federal que não é RRA: retenção de 3% sobre o valor pago, sem deduções (art. 33; Lei 10.833/2003, art. 27). Dispensada se o rendimento for isento ou não tributável, mediante declaração ao banco (art. 33, §1º). ${simplesNota}`; }
   }
   else if(!fed && nm>0){
     const jm = (leitura.jurosMora>0 && leitura.jurosMora<bruto) ? leitura.jurosMora : 0; const baseIR = Math.max(0, bruto - jm - prev);
@@ -1384,25 +1916,26 @@ function calc(){
   else if(f.irOficio.trim()!=="" && irOf===0 && !(nm>0)){ irObj = {ir:0, mensal:0, faixa:"do ofício", base:0}; irNota = "Zero no ofício, sem conferência"; irRegra = "O ofício traz IR zero, mas faltam o principal separado ou o número de meses do RRA para conferir."; irSemConferencia = true; }
   else {
     const jm = (leitura.jurosMora>0 && leitura.jurosMora<bruto) ? leitura.jurosMora : 0; const baseIR = Math.max(0, bruto - jm - prev);
-    irObj = irRRA(baseIR, nm>0 ? nm : 1);
-    irNota = nm>0 ? `RRA ${nm} meses` : "Sem meses do RRA: 1 mês";
+    if(!(nm>0)){ irObj = {ir:0, mensal:0, faixa:"pendente", base:baseIR}; irPendente = true; }
+    else irObj = irRRA(baseIR, nm);
+    irNota = nm>0 ? `RRA ${nm} meses` : "PENDENTE: faltam os meses do RRA";
     if(f.irOficio.trim()!=="" && irOf===0){ irNota = irObj.ir>0 ? "Ofício zerado: recalculado" : "Isento (zero do ofício conferido)"; if(irObj.ir>0) irCorrigido = true; }
-    irRegra = `RRA (Lei 7.713/88, art. 12-A): base de ${brl(baseIR)} (ofício${jm>0?" − juros de mora":""} − previdência), ${nm>0 ? nm+" meses" : "calculada como 1 mês por falta do número de meses (valor provisório e alto)"}, base mensal de ${brl(irObj.mensal)}, faixa ${irObj.faixa}.`;
+    irRegra = nm>0 ? `RRA (Lei 7.713/88, art. 12-A): base de ${brl(baseIR)} (ofício${jm>0?" − juros de mora":""} − previdência), ${nm} meses, base mensal de ${brl(irObj.mensal)}, faixa ${irObj.faixa}.` : `RRA (Lei 7.713/88, art. 12-A): base de ${brl(baseIR)}, mas o número de meses não foi localizado. A Mesa 2.0 não calcula como 1 mês: o IR fica pendente e o preço não é liberado.`;
   }
   const ir = irObj.ir, outras = num(f.outras) || 0;
   const liqRecalc = Math.max(0, bruto - hon - honCli - prev - ir - outras);
   const liqTribBase = (leitura.liquidoOficio!=null && src.bruto==="oficio") ? leitura.liquidoOficio : (leitura.liquidoCuc!=null && src.bruto!=="advogado" && src.bruto!=="manual" ? leitura.liquidoCuc : null);
   const liqTribRef = liqTribBase;
   const liqTrib = liqTribBase!=null ? Math.max(0, liqTribBase - honCli) : null;
-  const base = liqTrib!=null ? Math.min(liqRecalc, liqTrib) : liqRecalc;
+  const base = liqTrib!=null ? liqTrib : liqRecalc;
   const difLiq = liqTrib!=null ? liqTrib - liqRecalc : 0;
-  const divergeLiq = liqTrib!=null && Math.abs(difLiq) > Math.max(50, liqTrib*0.02);
+  const divergeLiq = liqTrib!=null && Math.abs(difLiq) > 0.01;
   const liqComDestaque = null, prevC = 0, irC = 0;
   const des = num(f.desagio); const preco = (isNaN(des) || flagsLidos.cessionario) ? null : base*(1-des/100);
 
   let mod = "Indefinida", modNota = T.aviso;
-  const tetoMax = (FEDERAL(f.ente) ? 60 : f.ente==="estado" ? 40 : 30) * smEm(exp);
-  if(bruto>0 && !T.valor && bruto > tetoMax){ mod = "Precatório"; modNota = `Acima de qualquer teto possível (${brl(tetoMax)})`; }
+  const tetoMax = (FEDERAL(f.ente) ? 60 : f.ente==="estado" ? 40 : null) * smEm(exp);
+  if(bruto>0 && !T.valor && tetoMax && bruto > tetoMax){ mod = "Precatório"; modNota = `Acima de qualquer teto possível (${brl(tetoMax)})`; }
   else if(bruto<=0){ if(leitura.precExpedido){ mod = "Precatório"; modNota = "Precatório expedido, segundo os autos"; } }
   else if(T.valor){ mod = bruto <= T.valor ? "RPV" : "Precatório"; modNota = `Teto ${T.sm_n ? T.sm_n+" SM = " : ""}${brl(T.valor)}`; }
 
@@ -1454,11 +1987,23 @@ function calc(){
   if(leitura.particularPorOficio && sServ>0) add("MÉDIO", `O ofício veio com previdência zero e IR preenchido, e a Mesa classificou como "particular" (não servidor). Porém há ${sServ} menção(ões) a termos de servidor no processo (contracheque, matrícula, cargo). CONFERIR: se for servidor, a previdência está zerada indevidamente.`);
   if(irCorrigido) add("MÉDIO", `O ofício veio com IR zero, mas o RRA dá ${brl(ir)}. Usado o valor recalculado.`);
   ultimo = {f, bruto, principal, principalInformado, hon, honPct, prev, prevNota, prevRegra, ir, irObj, irNota, irRegra, outras, base, des, preco, T, mod, modNota, R, nm, fed, liqTrib, liqRecalc, difLiq, divergeLiq, prevCorrigida, prevSemLei, irCorrigido, irSemConferencia, irRefeito, pergMeses, pergCred, irDiverge, liqTribRef, semDestaque, liqComDestaque, irComprador, prevC, irC, honCli, honCliPct, honCliRespondido};
+  ultimo.irPendente = irPendente;
+  try{ ultimo.snap = nucleo2(ultimo); }catch(e){ ultimo.snap = null; console.error(e); }
+  if(ultimo.snap){ const g2 = ultimo.snap.gates, lq = ultimo.snap.campos.liquido;
+    if(lq && lq.valor!=null) ultimo.base = M2.reais(lq.valor);
+    ultimo.precoAutorizado = g2.preco_autorizado!=null;
+    ultimo.preco = g2.preco_autorizado!=null ? M2.reais(g2.preco_autorizado) : g2.preco_simulado!=null ? M2.reais(g2.preco_simulado) : null;
+    const cP = ultimo.snap.campos.prev, cI = ultimo.snap.campos.ir;
+    if(cP && cP.valor==null && !ultimo.prevSemLei){ ultimo.prevNota = "PENDENTE"; ultimo.prevRegra = (cP.nota || "Sem valor no documento.") + " A Mesa não troca o valor do documento por estimativa."; }
+    if(cI && cI.valor==null && !ultimo.irPendente){ ultimo.irNota = "PENDENTE"; ultimo.irRegra = (cI.nota || "Sem valor no documento.") + " A Mesa não troca o valor do documento por estimativa."; } }
+  else { ultimo.preco = null; ultimo.precoAutorizado = false; }
   ultimo.gate = portao(ultimo); window.__ultimo = ultimo; window.__leitura = leitura;
   try { ultimo.conferencia = conferirValores(); } catch(e) { ultimo.conferencia = {_resumo:{texto:"Erro: "+(e&&e.message||e)}}; }
   let ver = ultimo.gate.status==="aguardar" ? "AGUARDAR" : ultimo.gate.status==="naocomprar" ? "INVIÁVEL" : ((ultimo.gate.status==="encaminhar" || R.some(r=>r[0]==="MÉDIO"||r[0]==="ALTO")) ? "VIÁVEL COM RESSALVAS" : "VIÁVEL");
   if(isOwner && $("vOverride").value && !flagsLidos.cessionario) ver = $("vOverride").value;
   if(flagsLidos.cessao && !flagsLidos.cessionario && ver==="VIÁVEL") ver = "VIÁVEL COM RESSALVAS";
+  if(ver==="VIÁVEL" && !(ultimo.snap && ultimo.snap.financeiro==="A" && ultimo.snap.juridico==="APTO")) ver = "VIÁVEL COM RESSALVAS";
+  if(ultimo.snap && ultimo.snap.juridico==="IMPEDIDO" && !(isOwner && $("vOverride").value)) ver = "INVIÁVEL";
   ultimo.ver = ver;
   render();
   return ultimo;
@@ -1644,6 +2189,8 @@ function portao(u){
   const f = u.f, M = [];
   if(isExample) return {status:"exemplo", motivos:[]};
   if(flagsLidos.cessionario) return {status:"naocomprar", motivos:[textoCessao()]};
+  const S2 = u.snap;
+  if(S2 && S2.juridico==="IMPEDIDO") return {status:"naocomprar", motivos:S2.impedimentos.slice()};
   const TT = leitura.titulo;
   if(TT && TT.suspensao) return {status:"naocomprar", motivos:[`O juízo suspendeu a RPV/precatório ou o pagamento depois da homologação (mov. ${TT.suspensao.mov}, pág. ${TT.suspensao.pag}): "${TT.suspensao.trecho.slice(0,220)}". O valor do crédito está em discussão.`]};
   if(leitura.pago) return {status:"naocomprar", motivos:[`Há sinal de que o crédito já foi pago ou levantado (pág. ${leitura.pago}). Conferir antes de qualquer contato.`]};
@@ -1657,7 +2204,8 @@ function portao(u){
   if(u.prevSemLei) return {status:"aguardar", motivos:["FALTA BASE LEGAL para calcular a previdência. " + u.prevRegra, "A Mesa não preenche alíquota sem lei. Digite a previdência que consta no ofício (campo Previdência/PSS) ou envie a lei do ente para cadastro."]};
   if(u.base<=0) return {status:"naocomprar", motivos:["Depois das deduções não sobra valor para comprar."]};
   if(leitura.pago) return {status:"naocomprar", motivos:[`Há sinal de que o crédito já foi pago ou levantado (pág. ${leitura.pago}). Conferir antes de qualquer contato.`]};
-  if(aprovacao && Math.abs((aprovacao.base||0) - u.base) < 0.01 && Math.abs((aprovacao.bruto||0) - u.bruto) < 0.01) return {status:"aprovado", motivos:[]};
+  if(S2 && S2.gates.aprovacao_valida && S2.gates.preco_autorizado!=null) return {status:"aprovado", motivos:[]};
+  if(aprovacao && !(S2 && S2.gates.aprovacao_valida)) M.push(aprovacao.hash ? "A aprovação anterior perdeu a validade: algum dado, documento, regra ou o deságio mudou depois dela. Precisa de nova aprovação." : "Aprovação dada antes da Mesa 2.0 (sem hash): precisa de nova aprovação.");
   const manuais = [...new Set(TRACKED.filter(k=>src[k]==="manual").map(k=>NOMES[k]))];
   if(manuais.length) M.push("Campos alterados à mão por quem não é advogado: " + manuais.join(", ") + ".");
   if(!CONFIAVEL(src.ente)) M.push("Não identifiquei com segurança quem é o devedor (polo passivo).");
@@ -1680,7 +2228,7 @@ function portao(u){
   if(TT && TT.reconferencia) M.push(`O juízo mandou a contadoria conferir a conta com o título depois da homologação (mov. ${TT.reconferencia.mov}).`);
   if(leitura.cucDiverge) M.push("O total do cálculo da contadoria é diferente do valor do ofício.");
   if(leitura.cucSemIR) M.push(`A contadoria apurou IR de ${brl(leitura.cucSemIR)} (RRA), mas o "valor líquido" dela não desconta esse IR. A Mesa descontou.`);
-  if(u.divergeLiq) M.push(`O líquido do tribunal (${brl(u.liqTrib)}) e o recalculado (${brl(u.liqRecalc)}) diferem em ${brl(Math.abs(u.difLiq))}. A proposta usa o menor.`);
+  if(u.divergeLiq) M.push(`O líquido do tribunal (${brl(u.liqTrib)}) e o recalculado (${brl(u.liqRecalc)}) diferem em ${brl(Math.abs(u.difLiq))}. Divergência bloqueia o preço até a conferência (a Mesa não escolhe o menor).`);
   if(u.prevCorrigida) M.push("Ofício com previdência zerada para servidor: calculada pela lei do ente. Confirmar.");
   if(u.irCorrigido) M.push("Ofício com IR zero, mas o RRA indica imposto. Confirmar.");
   if(u.irDiverge!=null) M.push(`IR do ofício (${brl(u.irDiverge)}) diferente do calculado pelo RRA com ${u.nm} meses (${brl(u.ir)}).`);
@@ -1695,8 +2243,10 @@ function portao(u){
   if(flagsLidos.escaneado) M.push("PDF escaneado, sem texto: a leitura automática não funciona.");
   const P = [];
   if(u.semDestaque && !u.honCliRespondido) P.push("Honorários: pergunte ao cliente qual porcentagem combinou com o advogado.");
-  if(u.pergMeses) M.push("A Mesa não achou no processo o número de meses do RRA (nem no ofício, nem no cálculo, nem na petição). O IR foi calculado como 1 mês, o que exagera o desconto: o Dr. Paulo define os meses.");
+  if(u.pergMeses && S2 && S2.campos.ir && S2.campos.ir.valor!=null) M.push(`IR do documento: ${M2.fmt(S2.campos.ir.valor)} (${M2.ROTULO[S2.campos.ir.estado]||S2.campos.ir.estado}). Sem os meses do RRA não dá para conferir se essa retenção está correta; a Mesa mantém o valor do documento.`);
+  else if(u.pergMeses) M.push("A Mesa não achou no processo o número de meses do RRA (nem no ofício, nem no cálculo, nem na petição). O IR ficou PENDENTE (não é calculado como 1 mês): o Dr. Paulo define os meses.");
   if(u.pergCred) P.push("Credor: informe se é servidor ativo, aposentado/pensionista ou não servidor.");
+  if(S2){ S2.pendencias.forEach(x=>{ if(!M.includes(x)) M.push(x); }); if(S2.financeiro==="C") M.push("Gate financeiro C: " + S2.falhas.join("; ") + "."); }
   if(M.length) return {status:"encaminhar", motivos: P.length ? M.concat(P.map(x=>"Também falta responder — "+x)) : M};
   if(P.length) return {status:"perguntar", motivos:P.map(x=>x+" Responda no quadro amarelo acima.")};
   return {status:"pronto", motivos:[]};
@@ -1705,31 +2255,32 @@ function portao(u){
 function render(){
   const u = ultimo; if(!u) return;
   $("kMod").textContent = u.mod; $("kTeto").textContent = u.modNota || "";
-  $("kIR").textContent = brl(u.irComprador>0 ? u.irComprador : u.ir); $("kIRs").textContent = u.irComprador>0 ? "3% federal do comprador · não deduzido" : u.irNota;
-  $("kPrev").textContent = brl(u.prev); $("kPrevs").textContent = u.prevNota;
+  $("kIR").textContent = pendSnap(u,"ir") ? "Pendente" : brl(u.irComprador>0 ? u.irComprador : u.ir); $("kIRs").textContent = u.irComprador>0 ? "3% federal do comprador · não deduzido" : u.irNota;
+  $("kPrev").textContent = pendSnap(u,"prev") ? "Pendente" : brl(u.prev); $("kPrevs").textContent = u.prevNota;
   $("verdict").className = "verdict " + (u.ver==="VIÁVEL" ? "ok" : u.ver==="INVIÁVEL" ? "bad" : "warn");
   $("vText").textContent = u.ver;
   const g = u.gate;
   const libera = isOwner || g.status==="pronto" || g.status==="aprovado";
   let h = `<tr><td>Valor do ofício (sem atualização)</td><td>${brl(u.bruto)}</td></tr>`;
-  [[`(−) Honorários contratuais${u.honPct?" ("+pct(u.honPct)+")":""}`,u.hon], ...(u.semDestaque?[[`(−) Honorários informados pelo cliente${u.honCli>0?" ("+pct(u.honCliPct)+")":u.honCliRespondido?"":" — PERGUNTAR"}`, u.honCli]]:[]),["(−) Previdência / PSS",u.prev],[u.irComprador>0 ? "Imposto de renda federal (3%) — não deduzido *" : "(−) Imposto de renda", u.irComprador>0 ? {info:u.irComprador} : u.ir],["(−) Plano de saúde, penhoras, compensações",u.outras]]
-    .forEach(r=>{ if(r[1] && r[1].info!=null){ h += `<tr><td>${esc(r[0])}</td><td>${brl(r[1].info)}</td></tr>`; return; } h += `<tr><td>${esc(r[0])}</td><td class="${r[1]?"neg":""}">${r[1]?"−"+brl(r[1]):brl(0)}</td></tr>`; });
+  [[`(−) Honorários contratuais${u.honPct?" ("+pct(u.honPct)+")":""}`,u.hon], ...(u.semDestaque?[[`(−) Honorários informados pelo cliente${u.honCli>0?" ("+pct(u.honCliPct)+")":u.honCliRespondido?"":" — PERGUNTAR"}`, u.honCli]]:[]),["(−) Previdência / PSS",pendSnap(u,"prev")?{txt:"pendente"}:u.prev],[u.irComprador>0 ? "Imposto de renda federal (3%) — não deduzido *" : "(−) Imposto de renda", u.irComprador>0 ? {info:u.irComprador} : pendSnap(u,"ir")?{txt:"pendente"}:u.ir],["(−) Plano de saúde, penhoras, compensações",pendSnap(u,"outras")?{txt:"pendente"}:u.outras]]
+    .forEach(r=>{ if(r[1] && r[1].txt){ h += `<tr><td>${esc(r[0])}</td><td>${esc(r[1].txt)}</td></tr>`; return; } if(r[1] && r[1].info!=null){ h += `<tr><td>${esc(r[0])}</td><td>${brl(r[1].info)}</td></tr>`; return; } h += `<tr><td>${esc(r[0])}</td><td class="${r[1]?"neg":""}">${r[1]?"−"+brl(r[1]):brl(0)}</td></tr>`; });
   if(u.irComprador>0) h += `<tr class="note"><td colspan="2">* IR federal: o banco retém ${brl(u.irComprador)} (3%) no pagamento, mas em nome do COMPRADOR (Res. CJF 458/2017, arts. 25 e 26). É imposto do comprador, e não do crédito do vendedor: por isso o valor aparece acima, mas não foi deduzido do líquido. PJ do lucro real/presumido abate do IRPJ; PJ do Simples não sofre a retenção.</td></tr>`;
   if(u.liqComDestaque!=null) h += `<tr class="note"><td colspan="2">Sem destaque, o tribunal retém previdência e IR sobre o valor cheio e os honorários saem depois. Se o destaque for deferido antes do pagamento, o IR deixa de incidir sobre a parte do advogado e o líquido sobe para cerca de ${brl(u.liqComDestaque)} (ganho possível, fora do preço).</td></tr>`;
   if(u.liqTrib!=null){
     h += `<tr><td>Líquido calculado pelo tribunal${leitura.estruturado?" (ofício)":" (contadoria, prévia)"}${u.honCli>0?" − honorários do cliente":""}</td><td>${brl(u.liqTrib)}</td></tr>`;
     h += `<tr><td>Líquido recalculado pela Mesa</td><td>${brl(u.liqRecalc)}</td></tr>`;
   }
-  h += `<tr class="tot"><td>Base de compra${u.liqTrib!=null?" (o menor dos dois)":""}</td><td>${brl(u.base)}</td></tr>`;
+  h += `<tr class="tot"><td>Base de compra${u.liqTrib!=null?" (líquido do documento)":""}${u.irPendente?" — antes do IR (pendente)":""}</td><td>${brl(u.base)}</td></tr>`;
   h += `<tr><td>Líquido / valor do ofício</td><td>${u.bruto ? pct(u.base/u.bruto*100) : "—"}</td></tr>`;
   if(u.preco==null && libera && !flagsLidos.cessionario) h += `<tr class="note"><td colspan="2">Preencha o deságio (campo "Deságio %") para ver o preço da proposta.</td></tr>`;
-  if(u.preco!=null) h += (libera || g.status==="exemplo") ? `<tr class="price"><td>Preço com deságio de ${pct(u.des)}</td><td>${brl(u.preco)}</td></tr>` : `<tr class="note"><td colspan="2">Preço liberado depois da conferência do advogado.</td></tr>`;
+  if(u.preco!=null && !u.precoAutorizado && g.status!=="exemplo") h += `<tr class="note"><td colspan="2">Simulação com deságio de ${pct(u.des)}: ${brl(u.preco)} — NÃO AUTORIZADO. O preço só vale depois da aprovação do Dr. Paulo, vinculada a esta análise.</td></tr>`;
+  else if(u.preco!=null) h += (libera || g.status==="exemplo") ? `<tr class="price"><td>Preço com deságio de ${pct(u.des)}</td><td>${brl(u.preco)}</td></tr>` : `<tr class="note"><td colspan="2">Preço liberado depois da conferência do advogado.</td></tr>`;
   $("sum").innerHTML = h;
   const cls = {ALTO:"bad","MÉDIO":"warn",PROCEDIMENTAL:"info",BAIXO:"ok"};
   $("risks").innerHTML = u.R.map(r=>`<li><span><span class="pill ${cls[r[0]]}">${r[0]}</span></span><span>${esc(r[1])}</span></li>`).join("");
   const S = {
     exemplo:["Exemplo","Leia um processo para começar."],
-    pronto:["Pode seguir com a proposta","Os dados vieram do ofício e dos autos e conferem entre si."],
+    pronto:["Dados conferidos: falta a autorização do Dr. Paulo","Os valores vieram de documento oficial e fecham entre si. O preço só é liberado com a aprovação vinculada a esta análise."],
     aprovado:["Aprovado pelo advogado","Pode baixar o parecer e seguir com a proposta."],
     encaminhar:["Enviar para o Dr. Paulo","Não faça proposta ainda. Toque em Enviar para o advogado."],
     naocomprar:["Não comprar","Este crédito não tem valor a adquirir nas condições lidas."],
@@ -1749,10 +2300,14 @@ function render(){
   $("askCred").hidden = true;
   $("sigTitle").textContent = S[0]; $("sigSub").textContent = S[1];
   $("sigList").innerHTML = g.motivos.map(m=>`<li>${esc(m)}</li>`).join("");
-  $("btnPdf").disabled = !(libera && (g.status!=="exemplo" || isOwner));
-  $("btnPdf").title = $("btnPdf").disabled ? "Liberado depois da conferência do advogado" : "";
+  $("btnPdf").disabled = g.status==="exemplo" && !isOwner;
+  $("btnPdf").textContent = g.status==="aprovado" ? "Baixar parecer em PDF" : "Baixar parecer preliminar (PDF)";
+  $("btnPdf").title = g.status==="aprovado" ? "" : "Parecer preliminar, com a marca NÃO AUTORIZADO";
+  $("btnProposta").disabled = !u.precoAutorizado && g.status!=="exemplo";
+  $("btnProposta").title = $("btnProposta").disabled ? "Liberada só com preço autorizado pelo advogado" : "";
+  renderM2(u);
   $("btnSend").hidden = isOwner; $("btnApprove").hidden = !isOwner; $("vOvWrap").hidden = !isOwner;
-  $("btnApprove").disabled = ["naocomprar","exemplo","aguardar"].includes(g.status);
+  $("btnApprove").disabled = ["naocomprar","exemplo","aguardar"].includes(g.status) || !(u.snap && u.snap.gates.preco_simulado!=null);
 
   // --- Conferência automática de valores ---
   const conf = u.conferencia;
@@ -1774,6 +2329,21 @@ function render(){
   } else {
     $("confSection").hidden = true;
   }
+}
+
+function renderM2(u){
+  const sn = u.snap, box = $("m2Section"); if(!box) return;
+  if(!sn || isExample){ box.hidden = true; return; }
+  box.hidden = false;
+  const cor = {A:"ok", B:"ok", C:"warn", APTO:"ok", PENDENTE:"warn", IMPEDIDO:"bad", AUTORIZADO:"ok", AGUARDA_AUTORIZACAO:"warn", BLOQUEADO:"bad"};
+  $("m2Gates").innerHTML = `<span class="pill ${cor[sn.financeiro]}">Financeiro ${sn.financeiro}</span> <span class="pill ${cor[sn.juridico]}">Jurídico ${sn.juridico}</span> <span class="pill ${cor[sn.gates.operacional]||"warn"}">Operacional: ${esc(sn.gates.operacional.replace("_"," ").toLowerCase())}</span>`;
+  $("m2Tab").innerHTML = linhasSnap(sn).map(r=>`<tr><td>${esc(r[0])}</td><td style="text-align:right;white-space:nowrap">${esc(r[1])}</td><td>${esc(r[2])}</td><td class="m2fonte">${esc(r[3])}</td></tr>`).join("");
+  const ex = [];
+  sn.equacoes.forEach(e=>ex.push(`${e.ok?"✔":"✘"} ${esc(e.nome)}: ${M2.fmt(e.esperado)} × ${M2.fmt(e.encontrado)}`));
+  sn.impedimentos.forEach(m=>ex.push("✘ "+esc(m)));
+  sn.falhas.forEach(m=>ex.push("• "+esc(m)));
+  $("m2Det").innerHTML = ex.map(x=>`<li>${x}</li>`).join("");
+  $("m2Hash").textContent = `Mesa ${sn.versao} · regras ${sn.regras.release} · regras ativas: ${sn.regras.ativas.length||"nenhuma"} · hash ${sn.hash.slice(0,16)}…`;
 }
 
 /* ================= Leitura do PDF ================= */
@@ -2225,7 +2795,17 @@ function analisarTexto(){
   const ficha = {processo:"", credor:"", juizo:"", transito:"", expedicao:"", bruto:"", principal:"", honModo:"pct", honVal:"", rra:"", irOficio:"", prevOficio:"", outras:"", obs:"", natureza:"alimentar", superpref:false, simples:$("simples").checked};
   const escaneado = paginas.reduce((a,p)=>a+p.length,0)/N < 120;
   setStatus(escaneado ? `${N} páginas, mas quase sem texto: o PDF parece escaneado.` : `${N} páginas lidas de ${nomeArquivo}.`);
-  const E = lerEstruturado(paginas); leitura.estruturado = !!E.oficio; leitura.cuc = !!E.cuc;
+  const E = lerEstruturado(paginas);
+  leitura.hashAutos = M2.sha256(paginas.join("\n"));
+  { const cn = {}; (all.match(/\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4}/g)||[]).forEach(x=>cn[x]=(cn[x]||0)+1);
+    const pr = (Object.entries(cn).sort((a,b)=>b[1]-a[1])[0]||[])[0];
+    const GF = M2.lerGerfin(paginas, {movOf, processo: pr});
+    leitura.gerfin = GF ? {vigente: GF.vigente, candidatos: GF.candidatos, versoesDiferentes: GF.versoesDiferentes, aviso: GF.aviso} : null;
+    if(GF && !E.oficio){ const g = GF.vigente, cc = g.conciliacao.campos, r$ = x => x && x.valor!=null ? M2.reais(x.valor) : null;
+      E.oficio = {bruto: M2.reais(g.entrada.bruto), prev: r$(cc.prev), ir: r$(cc.ir), saude: r$(cc.saude), honor: r$(cc.honorarios), liquido: M2.reais(g.entrada.liquido_parte), executado:"Município de Goiânia", temPrevIR:true, fonteDoc:"GERFIN"};
+      leitura.doc = {tipo:"GERFIN", pag:g.pag, mov:g.mov}; } }
+  if(E.oficio && !leitura.doc) leitura.doc = {tipo: leitura.reqTRF ? "TRF" : "OFICIO", pag:null, mov:null};
+  leitura.estruturado = !!E.oficio; leitura.cuc = !!E.cuc;
   const O = E.oficio || {}, C = E.cuc || {};
 
   // Processo
@@ -2536,8 +3116,8 @@ function gerarPDF(){
     doc.setFillColor(...cor); doc.rect(M,y,CW*0.34,14,"F"); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(7); doc.text("MODALIDADE", M+3, y+4.5); doc.setFontSize(13); doc.text(isP?"PRECATÓRIO":u.mod==="RPV"?"RPV":"INDEFINIDA", M+3, y+11);
     doc.setDrawColor(...cor); doc.setLineWidth(.5); doc.rect(M+CW*0.36,y,CW*0.64,14,"S"); doc.setTextColor(...MUT); doc.setFont("helvetica","bold"); doc.setFontSize(7); doc.text("CREDOR", M+CW*0.36+3, y+4.5); doc.setTextColor(...INK); doc.setFont("times","bold"); doc.setFontSize(11.5); doc.text(doc.splitTextToSize(f.credor||"[não identificado]", CW*0.64-6)[0], M+CW*0.36+3, y+11);
     y += 19; }
-  const selo = g.status==="aprovado" ? "CONFERIDO E APROVADO PELO ADVOGADO" : g.status==="pronto" ? "DADOS LIDOS DO OFÍCIO E DOS AUTOS — SEM PENDÊNCIAS AUTOMÁTICAS" : g.status==="naocomprar" ? "NÃO COMPRAR" : g.status==="aguardar" ? "AINDA NÃO ESTÁ NO PONTO DE COMPRA" : "PROVISÓRIO — PENDÊNCIAS DE CONFERÊNCIA";
-  doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.setTextColor(...(selo.startsWith("PROVIS") ? [160,106,18] : selo.startsWith("NÃO") ? [163,38,30] : [46,107,58])); doc.text(selo, W/2, y, {align:"center"}); y += 5;
+  const selo = g.status==="aprovado" ? "CONFERIDO E APROVADO PELO ADVOGADO" : g.status==="pronto" ? "PRELIMINAR — NÃO AUTORIZADO: DADOS CONFERIDOS, AGUARDA APROVAÇÃO DO ADVOGADO" : g.status==="naocomprar" ? "NÃO COMPRAR" : g.status==="aguardar" ? "AINDA NÃO ESTÁ NO PONTO DE COMPRA — NÃO AUTORIZADO" : "PROVISÓRIO — NÃO AUTORIZADO — PENDÊNCIAS DE CONFERÊNCIA";
+  doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.setTextColor(...((selo.startsWith("PROVIS")||selo.startsWith("PRELIM")) ? [160,106,18] : selo.startsWith("NÃO") ? [163,38,30] : [46,107,58])); doc.text(selo, W/2, y, {align:"center"}); y += 5;
 
   const vc = u.ver==="VIÁVEL" ? [46,107,58] : u.ver==="INVIÁVEL" ? [163,38,30] : [160,106,18];
   doc.setFillColor(...vc); doc.rect(M,y,CW,11,"F"); doc.setFontSize(14); doc.setTextColor(255,255,255); doc.text(u.ver, W/2, y+7.4, {align:"center"}); y += 11;
@@ -2546,6 +3126,13 @@ function gerarPDF(){
   doc.setTextColor(...INK); sl.forEach((l,ix)=>doc.text(l,M+3,y+5+ix*4.7)); y += sl.length*4.7+9;
   tabela(null, resumoRows(u), {columnStyles:{0:{cellWidth:CW*0.62},1:{halign:"right",fontStyle:"bold",textColor:NAVY}}, didParseCell: d=>{ if(d.row.raw && String(d.row.raw[0]).startsWith("Base de compra")){ d.cell.styles.fillColor=[239,230,207]; d.cell.styles.fontStyle="bold"; } }});
 
+  if(u.snap){ const sn = u.snap;
+    secao("ORIGEM E ESTADO DE CADA VALOR (MESA 2.0)");
+    tabela(["Rubrica","Valor","Estado","Fonte"], linhasSnap(sn), {columnStyles:{1:{halign:"right",cellWidth:28},2:{cellWidth:44}}});
+    kv([["Gate financeiro", sn.financeiro + (sn.financeiro==="A" ? " — documental conciliado" : " — pendente, estimado ou divergente")],["Gate jurídico", sn.juridico],["Preço", sn.gates.preco_autorizado!=null ? brl(M2.reais(sn.gates.preco_autorizado))+" (autorizado)" : sn.gates.preco_simulado!=null ? brl(M2.reais(sn.gates.preco_simulado))+" (simulação — NÃO AUTORIZADO)" : "nulo"],["Hash da análise", sn.hash.slice(0,32)+"…"]]);
+    sn.equacoes.forEach(e=>bullet(`${e.ok?"Confere":"NÃO confere"}: ${e.nome} (${M2.fmt(e.esperado)} × ${M2.fmt(e.encontrado)}).`));
+    sn.impedimentos.forEach(m=>bullet("Impedimento: "+m)); sn.falhas.forEach(m=>bullet("Pendência financeira: "+m));
+  }
   if(flagsLidos.cessao){
     secao("CESSÃO ANTERIOR — IMPEDIMENTO À AQUISIÇÃO");
     const c = flagsLidos.cessaoInfo || {};
@@ -2577,9 +3164,9 @@ function gerarPDF(){
   if(T.aviso) par("Ponto de atenção: " + T.aviso);
 
   secao("III — VALORES E DEDUÇÕES");
-  if(u.liqTrib!=null) par(`Conferência do líquido: o tribunal calculou ${brl(u.liqTrib)} e a Mesa recalculou ${brl(u.liqRecalc)}${Math.abs(u.difLiq)<0.05?" (valores iguais)":` (diferença de ${brl(Math.abs(u.difLiq))})`}. A base de compra adota o menor: ${brl(u.base)}.`);
+  if(u.liqTrib!=null) par(`Conferência do líquido: o tribunal calculou ${brl(u.liqTrib)} e a Mesa recalculou ${brl(u.liqRecalc)}${Math.abs(u.difLiq)<0.05?" (valores iguais)":` (diferença de ${brl(Math.abs(u.difLiq))}; divergência bloqueia o preço até a conferência)`}. A base de compra é o líquido do documento: ${brl(u.base)}.`);
   par("Valor de partida: o do ofício, sem atualização monetária (método de precificação da casa).");
-  tabela(["Componente","Valor"], [["Valor do ofício", brl(u.bruto)],["Principal tributável", u.principalInformado ? brl(u.principal) : "não separado — usado o valor do ofício"],[`(-) Honorários contratuais${u.honPct?" ("+pct(u.honPct)+")":""}`, brl(-u.hon)],["(-) Previdência / PSS", brl(-u.prev)],(u.irComprador>0 ? ["Imposto de renda federal (3%) - não deduzido *", brl(u.irComprador)] : ["(-) Imposto de renda", brl(-u.ir)]),["(-) Plano de saúde, penhoras, compensações", brl(-u.outras)],["Base de compra", brl(u.base)]],
+  tabela(["Componente","Valor"], [["Valor do ofício", brl(u.bruto)],["Principal tributável", u.principalInformado ? brl(u.principal) : "não separado — usado o valor do ofício"],[`(-) Honorários contratuais${u.honPct?" ("+pct(u.honPct)+")":""}`, brl(-u.hon)],["(-) Previdência / PSS", dv(u,"prev",1)],(u.irComprador>0 ? ["Imposto de renda federal (3%) - não deduzido *", brl(u.irComprador)] : ["(-) Imposto de renda", dv(u,"ir",1)]),["(-) Plano de saúde, penhoras, compensações", dv(u,"outras",1)],["Base de compra", brl(u.base)]],
     {columnStyles:{1:{halign:"right"}}, didParseCell: d=>{ if(d.section==="body" && d.row.index===6){ d.cell.styles.fillColor=[239,230,207]; d.cell.styles.fontStyle="bold"; } }});
   sub("III.1 — Imposto de renda"); par(`${u.irNota}. ${u.irRegra}`);
   sub("III.2 — Contribuição previdenciária"); par(`${u.prevNota}. ${u.prevRegra}`);
@@ -2599,7 +3186,7 @@ function gerarPDF(){
   ["Certidão de trânsito em julgado e decisão de homologação do cálculo.","Ofício requisitório ou espelho da requisição atualizado.","Contrato de honorários e declaração do patrono limitando os honorários ao destacado.","Pesquisa de penhora no rosto dos autos e de cessões anteriores, refeita antes da assinatura.","Certidões negativas do cedente, certidão de estado civil e anuência do cônjuge ou dos herdeiros.","Escritura pública de cessão com responsabilidade do cedente pela existência do crédito (CC, art. 295) e cláusula de ajuste do preço.","Comunicação da cessão ao juízo, ao tribunal e ao ente devedor."].forEach(bullet);
 
   secao("VII — CONCLUSÃO");
-  par(`O valor do ofício é de ${brl(u.bruto)}. Deduzidos honorários (${brl(u.hon)}), previdência (${brl(u.prev)}), imposto de renda (${brl(u.ir)}) e demais descontos (${brl(u.outras)}), a base de compra é de ${brl(u.base)}${u.bruto?` (${pct(u.base/u.bruto*100)} do valor do ofício)`:""}.${u.preco!=null?` Com deságio de ${pct(u.des)}, o preço de referência é de ${brl(u.preco)}.`:""}`);
+  par(`O valor do ofício é de ${brl(u.bruto)}. Deduzidos honorários (${brl(u.hon)}), previdência (${dv(u,"prev")}), imposto de renda (${dv(u,"ir")}) e demais descontos (${dv(u,"outras")}), a base de compra é de ${brl(u.base)}${u.bruto?` (${pct(u.base/u.bruto*100)} do valor do ofício)`:""}.${u.preco!=null?(u.precoAutorizado?` Com deságio de ${pct(u.des)}, o preço autorizado é de ${brl(u.preco)}.`:` Simulação com deságio de ${pct(u.des)}: ${brl(u.preco)} — NÃO AUTORIZADA.`):" Preço nulo enquanto houver pendência ou impedimento."}`);
   if(flagsLidos.cessionario) par(`Ante o exposto, opina-se pela INVIABILIDADE da aquisição, porque o crédito já foi cedido a ${flagsLidos.cessionario}${(flagsLidos.cessaoInfo||{}).movDef?`, com cessão deferida na movimentação ${flagsLidos.cessaoInfo.movDef}`:""}. É o parecer, salvo melhor juízo.`);
   else par(`Ante o exposto, opina-se pela ${u.ver==="VIÁVEL"?"VIABILIDADE":u.ver==="INVIÁVEL"?"INVIABILIDADE":"VIABILIDADE COM RESSALVAS"} da aquisição${flagsLidos.cessao?", condicionada à confirmação do saldo não cedido":""}. É o parecer, salvo melhor juízo.`);
   precisa(36); y += 4;
@@ -2621,14 +3208,14 @@ function sintese(u){
   if(flagsLidos.cessao) p.push((flagsLidos.cessionario ? `CRÉDITO JÁ CEDIDO a ${flagsLidos.cessionario}. ` : "HÁ CESSÃO DEFERIDA NOS AUTOS. ") + (flagsLidos.cessionario ? "Não há objeto para nova aquisição." : "Saldo disponível a confirmar."));
   p.push(`Crédito contra ${ENTES[f.ente]}${f.transito?`, trânsito em julgado em ${dataBR(f.transito)}`:""}, enquadrado como ${u.mod}${u.modNota?` (${u.modNota})`:""}.`);
   p.push(f.fase==="calculo" ? "Valor ainda não homologado." : f.fase==="homologado" ? "Cálculo homologado; requisição não expedida." : "Requisição expedida.");
-  p.push(`Imposto de renda de ${brl(u.ir)} (${u.irNota.toLowerCase()}) e previdência de ${brl(u.prev)} (${u.prevNota.toLowerCase()}), apurados antes do preço.`);
+  p.push(`Imposto de renda: ${dv(u,"ir")} (${u.irNota.toLowerCase()}); previdência: ${dv(u,"prev")} (${u.prevNota.toLowerCase()}); apurados antes do preço.`);
   p.push("Valores conforme os autos, sem atualização.");
   return p.join(" ");
 }
 function resumoRows(u){
-  const r = [["Valor do ofício (sem atualização)", brl(u.bruto)],[`(-) Honorários contratuais${u.honPct?" ("+pct(u.honPct)+")":""}`, brl(-u.hon)], ...(u.semDestaque?[[`(-) Honorários informados pelo cliente${u.honCli>0?" ("+pct(u.honCliPct)+")":u.honCliRespondido?"":" — PENDENTE: perguntar ao cliente"}`, brl(-u.honCli)]]:[]),(u.irComprador>0 ? ["Imposto de renda federal (3%) - não deduzido *", brl(u.irComprador)] : ["(-) Imposto de renda", brl(-u.ir)]),["(-) Previdência / PSS", brl(-u.prev)],["(-) Plano de saúde, penhoras, compensações", brl(-u.outras)], ...(u.liqTrib!=null?[["Líquido do tribunal", brl(u.liqTrib)],["Líquido recalculado", brl(u.liqRecalc)]]:[]), ["Base de compra", brl(u.base)],["Líquido / valor do ofício", u.bruto ? pct(u.base/u.bruto*100) : "—"], ...(u.liqComDestaque!=null?[["Ganho possível: líquido se o destaque for deferido antes do pagamento (fora do preço)", brl(u.liqComDestaque)]]:[])];
+  const r = [["Valor do ofício (sem atualização)", brl(u.bruto)],[`(-) Honorários contratuais${u.honPct?" ("+pct(u.honPct)+")":""}`, brl(-u.hon)], ...(u.semDestaque?[[`(-) Honorários informados pelo cliente${u.honCli>0?" ("+pct(u.honCliPct)+")":u.honCliRespondido?"":" — PENDENTE: perguntar ao cliente"}`, brl(-u.honCli)]]:[]),(u.irComprador>0 ? ["Imposto de renda federal (3%) - não deduzido *", brl(u.irComprador)] : ["(-) Imposto de renda", dv(u,"ir",1)]),["(-) Previdência / PSS", dv(u,"prev",1)],["(-) Plano de saúde, penhoras, compensações", dv(u,"outras",1)], ...(u.liqTrib!=null?[["Líquido do tribunal", brl(u.liqTrib)],["Líquido recalculado", brl(u.liqRecalc)]]:[]), ["Base de compra", brl(u.base)],["Líquido / valor do ofício", u.bruto ? pct(u.base/u.bruto*100) : "—"], ...(u.liqComDestaque!=null?[["Ganho possível: líquido se o destaque for deferido antes do pagamento (fora do preço)", brl(u.liqComDestaque)]]:[])];
   if(u.irComprador>0) r.push(["* IR federal 3%: retido em nome do comprador, não deduzido do líquido", brl(u.irComprador)]);
-  if(u.preco!=null) r.push([`Preço de referência (deságio ${pct(u.des)})`, brl(u.preco)]);
+  if(u.preco!=null) r.push([u.precoAutorizado ? `Preço autorizado (deságio ${pct(u.des)})` : `Simulação NÃO AUTORIZADA (deságio ${pct(u.des)})`, brl(u.preco)]);
   r.push(["Modalidade", u.mod + (u.modNota ? " — " + u.modNota : "")]);
   return r;
 }
@@ -2656,11 +3243,12 @@ function textoDossie(){
   L.push("Processo: "+(f.processo||"—")); L.push("Credor: "+(f.credor||"—")); L.push("Devedor: "+(ENTES[f.ente]||f.ente||"—")); L.push("Modalidade: "+(u.mod||"—")+" · Trânsito: "+(f.transito ? dataBR(f.transito) : "—"));
   L.push("Páginas lidas: "+paginas.length+(T.valorCausa?" · Valor da causa: "+brl(T.valorCausa):""));
   sep("2. Valores da Mesa");
-  L.push("Bruto: "+brl(u.bruto)+" · Previdência: "+brl(u.prev||0)+" · IR: "+brl(u.ir||0)+" · Base de compra: "+brl(u.base));
+  L.push("Bruto: "+brl(u.bruto)+" · Previdência: "+dv(u,"prev")+" · IR: "+dv(u,"ir")+" · Base de compra: "+brl(u.base));
   L.push("Sinal: "+(u.gate && u.gate.status || "—")); (u.gate && u.gate.motivos || []).forEach(m=>L.push("  - "+m));
+  if(u.snap){ sep("2a. Origem e estado de cada valor (Mesa 2.0 — mesmo resultado da tela e do parecer)"); textoSnap(u.snap).forEach(x=>L.push(x)); }
   sep("2b. Dados do ofício / contadoria");
   L.push("Principal: "+brl(u.principal||0)+" · Juros de mora: "+brl(leitura.jurosMora||0)+" · Meses RRA: "+(u.nm||"—"));
-  L.push("Previdência: "+brl(u.prev||0)+" ("+(u.prevNota||"")+") · IR: "+brl(u.ir||0)+" ("+(u.irNota||"")+")");
+  L.push("Previdência: "+dv(u,"prev")+" ("+(u.prevNota||"")+") · IR: "+dv(u,"ir")+" ("+(u.irNota||"")+")");
   L.push("Líquido do tribunal: "+(u.liqTrib!=null?brl(u.liqTrib):"—")+" · Líquido recalculado pela Mesa: "+(u.liqRecalc!=null?brl(u.liqRecalc):"—"));
   L.push("Honorários contratuais: "+(u.hon>0?brl(u.hon)+(u.honPct?" ("+pct(u.honPct)+")":""):"sem destaque nos autos"));
   if(flagsLidos.obito){ const o = flagsLidos.obito; L.push("CREDOR FALECIDO: mov. "+o.mov+" (pág. "+o.pag+")"+(o.espolioCredor?" · requisição em nome do espólio":"")+(o.herdeiros.length?" · herdeiros: "+o.herdeiros.join(", "):"")+(o.escInv?" · há escritura de inventário/partilha nos autos":"")); }
@@ -2722,7 +3310,7 @@ $("btnDossieCopiar").addEventListener("click", async ()=>{
 });
 const novoId = u => ((u.f.processo||"").replace(/\D/g,"") || "sem") + "-" + Date.now();
 function registro(u, status){
-  return {ficha:u.f, src, flags:flagsLidos, leitura, achados:achadosLidos.slice(0,40), motivos:u.gate.motivos, override: isOwner ? $("vOverride").value : "", veredito:u.ver, base:u.base, bruto:u.bruto, ir:u.ir, prev:u.prev, status, arquivo:nomeArquivo, salvoEm:Date.now()};
+  return {snap:u.snap||null, ficha:u.f, src, flags:flagsLidos, leitura, achados:achadosLidos.slice(0,40), motivos:u.gate.motivos, override: isOwner ? $("vOverride").value : "", veredito:u.ver, base:u.base, bruto:u.bruto, ir:u.ir, prev:u.prev, status, arquivo:nomeArquivo, salvoEm:Date.now()};
 }
 $("btnSend").addEventListener("click", async ()=>{
   const t = $("toast");
@@ -2748,8 +3336,10 @@ $("btnApprove").addEventListener("click", async ()=>{
   try{
     $("btnApprove").disabled = true;
     await db.doc("analises/"+id).set(registro(u, "aprovado"));
-    await db.doc("aprovacoes/"+id).set({base:u.base, bruto:u.bruto, preco:u.preco, veredito:u.ver, aprovadoEm:Date.now()});
-    currentId = id; aprovacao = {base:u.base, bruto:u.bruto}; calc(); t.textContent = "Análise aprovada. A equipe já pode baixar o parecer.";
+    if(!u.snap || u.snap.gates.preco_simulado==null){ t.textContent = "Não há preço aprovável: o gate financeiro precisa ser A e o jurídico APTO, com deságio preenchido."; return; }
+    const ap = {hash:u.snap.hash, versao:u.snap.versao, base:u.base, bruto:u.bruto, preco:M2.reais(u.snap.gates.preco_simulado), desagio:num(u.f.desagio), veredito:u.ver, aprovadoEm:Date.now(), aprovadoPor: user ? await user.id().catch(()=>null) : null};
+    await db.doc("aprovacoes/"+id).set(ap);
+    currentId = id; aprovacao = ap; calc(); t.textContent = "Análise aprovada. A equipe já pode baixar o parecer.";
   }catch(e){ t.textContent = "Não consegui aprovar (" + (e && (e.code||e.message) || e) + ")."; }
   finally{ $("btnApprove").disabled = false; }
 });
@@ -2757,6 +3347,7 @@ $("btnApprove").addEventListener("click", async ()=>{
 /* ================= Proposta de compra automatizada ================= */
 $("btnProposta").addEventListener("click", ()=>{
   if(!ultimo || !ultimo.base){ $("toast").textContent = "Calcule uma análise antes de gerar a proposta."; return; }
+  if(!isExample && !ultimo.precoAutorizado){ $("toast").textContent = "Proposta bloqueada: o preço ainda não foi autorizado pelo Dr. Paulo para esta versão da análise."; return; }
   gerarProposta(ultimo);
 });
 
@@ -3116,7 +3707,7 @@ function onEdit(e){
 $("form").addEventListener("input", onEdit);
 $("form").addEventListener("change", e=>{ if(e.target.type==="checkbox" || e.target.tagName==="SELECT") onEdit(e); });
 $("form").addEventListener("submit", e=>e.preventDefault());
-$("honCliente").addEventListener("input", calc);
+$("honCliente").addEventListener("input", ()=>{ src.honCliente = isOwner ? "advogado" : "manual"; calc(); });
 function mesesEntre(a,b){ const m1 = a.match(/(\d{1,2})\s*\/\s*(\d{4})/), m2 = b.match(/(\d{1,2})\s*\/\s*(\d{4})/); if(!m1||!m2) return null; const n = (+m2[2]-+m1[2])*12 + (+m2[1]-+m1[1]) + 1; return n>0 && n<600 ? n : null; }
 function respMeses(){ const n = parseInt($("askN").value,10) || mesesEntre($("askDe").value, $("askAte").value); if(n>0){ $("rra").value = String(n); src.rra = "resposta"; } else if(src.rra==="resposta"){ $("rra").value = ""; delete src.rra; } paintSrc(); calc(); }
 ["askDe","askAte","askN"].forEach(id=>$(id).addEventListener("input", respMeses));
