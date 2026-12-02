@@ -151,6 +151,7 @@ section.card{background:var(--surface);border:1px solid var(--line);border-radiu
 .conf-card.c-diverge{border-left-color:#e03131;background:rgba(224,49,49,.08)}
 .conf-card.c-falta{border-left-color:#868e96;background:rgba(134,142,150,.08)}
 .conf-card.c-alerta{border-left-color:#f08c00;background:rgba(240,140,0,.08)}
+.m2tab{width:100%;border-collapse:collapse;font-size:13px}.m2tab th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.75;padding:6px;border-bottom:1px solid rgba(13,27,42,.15)}.m2tab td{padding:7px 6px;border-bottom:1px solid rgba(13,27,42,.08);vertical-align:top}.m2tab td:first-child{font-weight:600}.m2fonte{font-size:12px;opacity:.8;word-break:break-word}
 .conf-card b{display:block;font-size:13px;margin-bottom:2px}
 .conf-card .conf-nota{color:var(--sub);margin-top:4px}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -357,7 +358,7 @@ footer{color:var(--muted);font-size:11.5px;padding-block:22px 30px}
       <div id="m2Section" hidden style="margin-top:18px">
         <h3 class="eyebrow">Origem e estado de cada valor (Mesa 2.0)</h3>
         <div id="m2Gates" style="padding:4px 0 8px"></div>
-        <div style="overflow-x:auto"><table class="sum m2tab"><thead><tr><th style="text-align:left">Rubrica</th><th style="text-align:right">Valor</th><th style="text-align:left">Estado</th><th style="text-align:left">Fonte</th></tr></thead><tbody id="m2Tab"></tbody></table></div>
+        <div style="overflow-x:auto"><table class="m2tab"><thead><tr><th style="text-align:left">Rubrica</th><th style="text-align:right">Valor</th><th style="text-align:left">Estado</th><th style="text-align:left">Fonte</th></tr></thead><tbody id="m2Tab"></tbody></table></div>
         <ul id="m2Det" style="font-size:13px;margin:8px 0 0 18px"></ul>
         <small id="m2Hash" style="display:block;opacity:.7;margin-top:6px;word-break:break-all"></small>
       </div>
@@ -1765,7 +1766,10 @@ function nucleo2(u){
   if(!FEDERAL(f.ente) && !f.transito) pend.push("Trânsito em julgado não localizado.");
   const TA = M2.avaliarTeto({ente:f.ente, transito:f.transito, expedicao:f.expedicao}, teto);
   if(!u.T.valor && !(u.mod==="Precatório" && leitura.precExpedido)) pend.push("Teto da RPV indefinido: " + (u.T.aviso || "lei local não confirmada."));
-  if(TA.revisao_transicao) pend.push(TA.motivos.join(" "));
+  const avisos = [];
+  if(TA.revisao_transicao){ const b = c(u.bruto), lo = Math.min(TA.teto_defensavel, TA.teto_questionado), hi = Math.max(TA.teto_defensavel, TA.teto_questionado);
+    if(b!=null && b>lo && b<=hi) pend.push(TA.motivos.join(" ") + " O valor fica entre os dois tetos: a modalidade depende da regra aplicada.");
+    else avisos.push(TA.motivos.join(" ") + " A modalidade é a mesma pelas duas leis."); }
   const juridico = imp.length ? "IMPEDIDO" : pend.length ? "PENDENTE" : "APTO";
   // aprovação vinculada a hash: processo, beneficiário, documentos, dados, regras, cálculo e deságio
   const dados = {processo:f.processo, credor:f.credor, ente:f.ente, ficha:f, src, campos:Object.fromEntries(Object.entries(C).map(([k,v])=>[k,[v.valor,v.estado]])),
@@ -1774,7 +1778,7 @@ function nucleo2(u){
   const desN = num(f.desagio);
   const gates = M2.gates({financeiro, juridico, base: C.liquido ? C.liquido.valor : null, desagio: isNaN(desN) ? null : desN, aprovacao, hash, essenciais_ok: C.bruto.valor!=null});
   return {versao:M2.VERSAO, regras:{release:M2.REGRAS.release, sha256:M2.REGRAS.sha256, ativas:M2.regrasAtivas()}, campos:C, equacoes:eqs, falhas, financeiro, juridico,
-    impedimentos:imp, pendencias:pend, teto:TA, hash, gates, geradoEm:new Date().toISOString(),
+    impedimentos:imp, pendencias:pend, avisos, teto:TA, hash, gates, geradoEm:new Date().toISOString(),
     gerfin: G ? {pag:G.pag, mov:G.mov, calculo:G.calculo, periodo:G.periodo, verba:G.verba, avisos:G.avisos} : null};
 }
 function linhasSnap(sn){ return M2.linhas(sn); }
@@ -1790,6 +1794,7 @@ function textoSnap(sn){
   if(sn.impedimentos.length){ L.push("Impedimentos:"); sn.impedimentos.forEach(m=>L.push("  ✘ "+m)); }
   if(sn.pendencias.length){ L.push("Pendências jurídicas:"); sn.pendencias.forEach(m=>L.push("  • "+m)); }
   if(sn.falhas.length){ L.push("Pendências financeiras:"); sn.falhas.forEach(m=>L.push("  • "+m)); }
+  if((sn.avisos||[]).length){ L.push("Avisos:"); sn.avisos.forEach(m=>L.push("  ⓘ "+m)); }
   L.push(`Preço: ${sn.gates.preco_autorizado!=null ? M2.fmt(sn.gates.preco_autorizado)+" (autorizado)" : sn.gates.preco_simulado!=null ? M2.fmt(sn.gates.preco_simulado)+" (simulação, NÃO AUTORIZADO)" : "nulo"}`);
   L.push(`Hash da análise: ${sn.hash}`);
   return L;
@@ -1999,6 +2004,8 @@ function calc(){
   else { ultimo.preco = null; ultimo.precoAutorizado = false; }
   ultimo.gate = portao(ultimo); window.__ultimo = ultimo; window.__leitura = leitura;
   try { ultimo.conferencia = conferirValores(); } catch(e) { ultimo.conferencia = {_resumo:{texto:"Erro: "+(e&&e.message||e)}}; }
+  if(ultimo.snap && ultimo.conferencia){ for(const k of ["prev","ir"]){ const it = ultimo.conferencia[k], cs = ultimo.snap.campos[k];
+    if(it && cs && M2.DOC_OK.has(cs.estado) && (it.status==="ALERTA" || it.status==="DIVERGE")){ it.status = "AUDITORIA"; it.nota = `Recálculo pela lei com regra ainda não aprovada, só para auditoria: não substitui o valor do documento (${M2.ROTULO[cs.estado]}). ` + String(it.nota||"").replace(/\s*O tribunal pode reter mais[^.]*\./i,""); } } }
   let ver = ultimo.gate.status==="aguardar" ? "AGUARDAR" : ultimo.gate.status==="naocomprar" ? "INVIÁVEL" : ((ultimo.gate.status==="encaminhar" || R.some(r=>r[0]==="MÉDIO"||r[0]==="ALTO")) ? "VIÁVEL COM RESSALVAS" : "VIÁVEL");
   if(isOwner && $("vOverride").value && !flagsLidos.cessionario) ver = $("vOverride").value;
   if(flagsLidos.cessao && !flagsLidos.cessionario && ver==="VIÁVEL") ver = "VIÁVEL COM RESSALVAS";
@@ -2256,7 +2263,8 @@ function render(){
   const u = ultimo; if(!u) return;
   $("kMod").textContent = u.mod; $("kTeto").textContent = u.modNota || "";
   $("kIR").textContent = pendSnap(u,"ir") ? "Pendente" : brl(u.irComprador>0 ? u.irComprador : u.ir); $("kIRs").textContent = u.irComprador>0 ? "3% federal do comprador · não deduzido" : u.irNota;
-  $("kPrev").textContent = pendSnap(u,"prev") ? "Pendente" : brl(u.prev); $("kPrevs").textContent = u.prevNota;
+  $("kPrev").textContent = pendSnap(u,"prev") ? "Pendente" : brl(u.prev); $("kPrevs").textContent = u.snap && u.snap.campos.prev && M2.DOC_OK.has(u.snap.campos.prev.estado) ? M2.ROTULO[u.snap.campos.prev.estado] : u.prevNota;
+  if(u.snap && u.snap.campos.ir && M2.DOC_OK.has(u.snap.campos.ir.estado)) $("kIRs").textContent = M2.ROTULO[u.snap.campos.ir.estado];
   $("verdict").className = "verdict " + (u.ver==="VIÁVEL" ? "ok" : u.ver==="INVIÁVEL" ? "bad" : "warn");
   $("vText").textContent = u.ver;
   const g = u.gate;
@@ -2315,8 +2323,8 @@ function render(){
     $("confSection").hidden = false;
     $("confResumo").textContent = conf._resumo.texto;
     const LABEL = {prev:"Previdência",ir:"Imposto de Renda",liquido:"Líquido",teto:"Teto RPV/Precatório",teto_tese:"Tese de teto",hon:"Honorários",rra:"Meses RRA",bruto:"Bruto ofício × CUC"};
-    const ICON = {OK:"✅",DIVERGE:"❌",FALTA:"❓",ALERTA:"⚠️"};
-    const CLS = {OK:"c-ok",DIVERGE:"c-diverge",FALTA:"c-falta",ALERTA:"c-alerta"};
+    const ICON = {OK:"✅",DIVERGE:"❌",FALTA:"❓",ALERTA:"⚠️",AUDITORIA:"ⓘ"};
+    const CLS = {OK:"c-ok",DIVERGE:"c-diverge",FALTA:"c-falta",ALERTA:"c-alerta",AUDITORIA:"c-falta"};
     let cards = "";
     for(const [k,v] of Object.entries(conf)){
       if(k==="_resumo") continue;
@@ -2342,6 +2350,7 @@ function renderM2(u){
   sn.equacoes.forEach(e=>ex.push(`${e.ok?"✔":"✘"} ${esc(e.nome)}: ${M2.fmt(e.esperado)} × ${M2.fmt(e.encontrado)}`));
   sn.impedimentos.forEach(m=>ex.push("✘ "+esc(m)));
   sn.falhas.forEach(m=>ex.push("• "+esc(m)));
+  (sn.avisos||[]).forEach(m=>ex.push("ⓘ "+esc(m)));
   $("m2Det").innerHTML = ex.map(x=>`<li>${x}</li>`).join("");
   $("m2Hash").textContent = `Mesa ${sn.versao} · regras ${sn.regras.release} · regras ativas: ${sn.regras.ativas.length||"nenhuma"} · hash ${sn.hash.slice(0,16)}…`;
 }
@@ -3131,7 +3140,7 @@ function gerarPDF(){
     tabela(["Rubrica","Valor","Estado","Fonte"], linhasSnap(sn), {columnStyles:{1:{halign:"right",cellWidth:28},2:{cellWidth:44}}});
     kv([["Gate financeiro", sn.financeiro + (sn.financeiro==="A" ? " — documental conciliado" : " — pendente, estimado ou divergente")],["Gate jurídico", sn.juridico],["Preço", sn.gates.preco_autorizado!=null ? brl(M2.reais(sn.gates.preco_autorizado))+" (autorizado)" : sn.gates.preco_simulado!=null ? brl(M2.reais(sn.gates.preco_simulado))+" (simulação — NÃO AUTORIZADO)" : "nulo"],["Hash da análise", sn.hash.slice(0,32)+"…"]]);
     sn.equacoes.forEach(e=>bullet(`${e.ok?"Confere":"NÃO confere"}: ${e.nome} (${M2.fmt(e.esperado)} × ${M2.fmt(e.encontrado)}).`));
-    sn.impedimentos.forEach(m=>bullet("Impedimento: "+m)); sn.falhas.forEach(m=>bullet("Pendência financeira: "+m));
+    sn.impedimentos.forEach(m=>bullet("Impedimento: "+m)); sn.pendencias.forEach(m=>bullet("Pendência jurídica: "+m)); sn.falhas.forEach(m=>bullet("Pendência financeira: "+m)); (sn.avisos||[]).forEach(m=>bullet("Aviso: "+m));
   }
   if(flagsLidos.cessao){
     secao("CESSÃO ANTERIOR — IMPEDIMENTO À AQUISIÇÃO");
@@ -3281,7 +3290,7 @@ function textoDossie(){
     sep("9. Conferência automática de valores");
     L.push(conf._resumo.texto);
     const LABEL = {prev:"Previdência",ir:"Imposto de Renda",liquido:"Líquido",teto:"Teto RPV/Precatório",teto_tese:"Tese de teto",hon:"Honorários",rra:"Meses RRA",bruto:"Bruto ofício × CUC"};
-    const ICON = {OK:"✅",DIVERGE:"❌",FALTA:"❓",ALERTA:"⚠️"};
+    const ICON = {OK:"✅",DIVERGE:"❌",FALTA:"❓",ALERTA:"⚠️",AUDITORIA:"ⓘ"};
     for(const [k,v] of Object.entries(conf)){
       if(k==="_resumo") continue;
       L.push((ICON[v.status]||"")+" "+(LABEL[k]||k)+": "+v.status+(v.esperado!=null&&v.encontrado!=null?" (esperado: "+brl(v.esperado)+", encontrado: "+brl(v.encontrado)+")":""));
