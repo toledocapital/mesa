@@ -15,10 +15,12 @@ async () => {
   const pendTxt = u => (u.snap.pendencias||[]).map(p=>typeof p==="string"?p:(p.motivo||p.rubrica||JSON.stringify(p))).join(" | ") + " | " + JSON.stringify(u.snap.campos.ir);
 
   // ---------- H01: honorários contratuais ----------
-  await t("H01-1","unidade","Requisição expedida sem destaque e sem sinais nos autos: honorários 0 com aviso (ESTIMADO, regra não aprovada)", ()=>{ limpa(); set({bruto:"20.000,00", prevOficio:"0,00", irOficio:"0,00"}); const u = run().ultimo; const c = u.snap.campos.honorarios;
-    return {ok: c.valor===0 && c.estado==="ESTIMADO" && /H01/.test(c.fonte) && /22, §4º/.test(c.nota), det:c}; });
-  await t("H01-2","unidade","Expedida sem destaque, mas há pedido de destaque nos autos: 0 e pendência para conferir", ()=>{ limpa(); set({bruto:"20.000,00", prevOficio:"0,00", irOficio:"0,00"}); const D = window.__dbg(); D.leitura.honPedidoDestaque = true; const u = run().ultimo; const c = u.snap.campos.honorarios;
-    return {ok: c.valor===0 && /pedido de destaque/.test(c.nota) && /Honorários: pedido de destaque/.test(JSON.stringify(u.snap)), det:{c, pend:u.snap.pendencias}}; });
+  // Expectativas de H01-1, H01-2, IR10-4 e IR11-1 alteradas na rodada 6 por decisão expressa do Dr. Paulo (03/12/2026):
+  // H01 não aprovada (falta de destaque não extingue o contrato); IR10 separa isenção de retenção; IR11 não usa o maior cenário.
+  await t("H01-1","unidade","(r6) Requisição expedida sem destaque: destacados = 0 no requisitório, e os honorários contratuais remanescentes ficam PENDENTES (nunca zero presumido)", ()=>{ limpa(); set({bruto:"20.000,00", prevOficio:"0,00", irOficio:"0,00"}); const u = run().ultimo; const c = u.snap.campos.honorarios, r = u.snap.campos.hon_contratual;
+    return {ok: c.valor===0 && /NÃO extingue/.test(c.nota) && r && r.valor==null && r.estado==="PENDENTE", det:{c, r}}; });
+  await t("H01-2","unidade","(r6) Pedido de destaque nos autos: remanescente PENDENTE e o motivo cita o pedido", ()=>{ limpa(); set({bruto:"20.000,00", prevOficio:"0,00", irOficio:"0,00"}); const D = window.__dbg(); D.leitura.honPedidoDestaque = true; const u = run().ultimo; const r = u.snap.campos.hon_contratual;
+    return {ok: r.valor==null && /pedido de destaque/.test(r.nota), det:r}; });
   await t("H01-3","unidade","Requisição não expedida: honorários PENDENTE (o advogado ainda pode pedir o destaque)", ()=>{ limpa(); set({fase:"homologado", bruto:"20.000,00"}); const u = run().ultimo; const c = u.snap.campos.honorarios;
     return {ok: c.valor==null && c.estado==="PENDENTE" && /ainda não expedida/.test(c.nota), det:c}; });
   await t("H01-4","unidade","Destaque informado: desconta o valor uma única vez", ()=>{ limpa(); set({bruto:"20.000,00", honModo:"valor", honVal:"4.000,00", prevOficio:"0,00", irOficio:"0,00"}); const D0 = window.__dbg(); D0.src.prevOficio = "oficio"; D0.src.irOficio = "oficio"; const u = run().ultimo; const c = u.snap.campos.honorarios;
@@ -31,17 +33,17 @@ async () => {
   const inss = () => { limpa(); set({ente:"inss", credorTipo:"beneficio", processo:"5000000-00.2025.4.01.3500", bruto:"30.000,00", rra:"24"}); };
   await t("IR10-1","unidade","Auxílio-doença do INSS (espécie única): isento (Lei 8.541/92, art. 48) e não confunde isenção com dispensa de retenção", ()=>{ inss(); const D = window.__dbg(); D.leitura.beneficio = "auxílio-doença"; D.leitura.beneficioIsento = "auxílio-doença"; const u = run().ultimo;
     return {ok: u.ir===0 && /8\.541\/1992, art\. 48/.test(u.irRegra) && /declaração/.test(u.irRegra), det:{nota:u.irNota, regra:u.irRegra.slice(0,300)}}; });
-  await t("IR10-4","unidade","Isenção legal do benefício fica ESTIMADA (IR10 não aprovada) e gera pendência da declaração de isenção", ()=>{ inss(); const D = window.__dbg(); D.leitura.beneficio = "auxílio-acidente"; D.leitura.beneficioIsento = "auxílio-acidente"; const u = run().ultimo; const c = u.snap.campos.ir;
-    return {ok: c.valor===0 && c.estado==="ESTIMADO" && /IR10/.test(c.fonte) && /declaração de isenção/.test(JSON.stringify(u.snap.pendencias)), det:c}; });
+  await t("IR10-4","unidade","(r6) Isenção legal ESTIMADA (IR10 não aprovada); sem risco de retenção (tabela dá zero), não há pendência de declaração", ()=>{ inss(); const D = window.__dbg(); D.leitura.beneficio = "auxílio-acidente"; D.leitura.beneficioIsento = "auxílio-acidente"; const u = run().ultimo; const c = u.snap.campos.ir;
+    return {ok: c.valor===0 && c.estado==="ESTIMADO" && /IR10/.test(c.fonte) && /NÃO o torna tributável/.test(c.nota) && !/risco de retenção/.test(JSON.stringify(u.snap.pendencias)), det:{c, pend:u.snap.pendencias}}; });
   await t("IR10-2","unidade","Espécies misturadas (auxílio-doença + aposentadoria): IR pendente, nunca isenção do crédito inteiro", ()=>{ inss(); const D = window.__dbg(); D.leitura.beneficio = "auxílio-doença"; D.leitura.beneficioIsento = null; D.leitura.beneficioMisto = ["auxílio-doença","aposentadoria"]; const u = run().ultimo;
     return {ok: u.irPendente===true && u.snap.campos.ir.estado==="PENDENTE" && /espécies/.test(u.irRegra), det:{nota:u.irNota, est:u.snap.campos.ir.estado}}; });
   await t("IR10-3","unidade","Aposentadoria do INSS com 24 meses: RRA pela tabela (independente)", ()=>{ inss(); const D = window.__dbg(); D.leitura.beneficio = "aposentadoria"; const u = run().ultimo; const e = indep(30000, 24);
     return {ok: near(u.ir, e), det:{mesa:u.ir, indep:e}}; });
 
   // ---------- IR11: Res. CJF 983, art. 35 (anos anteriores × ano corrente) ----------
-  await t("IR11-1","unidade","Requisição com anos anteriores e ano corrente: dois cenários calculados de forma independente; usa o maior", ()=>{ inss(); set({bruto:"70.000,00", rra:""}); const D = window.__dbg(); D.leitura.beneficio = "aposentadoria"; D.leitura.reqTRF = {valAnt:60000, meses:12, valCor:10000, mesesCor:2}; const u = run().ultimo;
+  await t("IR11-1","unidade","(r6) Anos anteriores × ano corrente: cenários A e B independentes; sem ano do saque e com diferença relevante, IR PENDENTE (não usa o maior)", ()=>{ inss(); set({bruto:"70.000,00", rra:""}); const D = window.__dbg(); D.leitura.beneficio = "aposentadoria"; D.leitura.reqTRF = {valAnt:60000, meses:12, valCor:10000, mesesCor:2}; const u = run().ultimo;
     const mesmo = indep(60000,12) + 10000*0.03, depois = indep(70000,14);   // 5.595,34 + 300,00 = 5.895,34 × 6.527,89
-    return {ok: near(u.irObj.cenarios.mesmoAno, mesmo) && near(u.irObj.cenarios.depois, depois) && near(u.ir, Math.max(mesmo,depois)) && /art\. 35/.test(u.irRegra), det:{mesa:u.irObj.cenarios, indep:{mesmo, depois}, ir:u.ir}}; });
+    return {ok: near(u.irObj.cenarios.mesmoAno, mesmo) && near(u.irObj.cenarios.depois, depois) && u.snap.campos.ir.estado==="PENDENTE" && u.irObj.cenarios.escolhido==null && /art\. 35/.test(u.irRegra), det:{mesa:u.irObj.cenarios, indep:{mesmo, depois}, est:u.snap.campos.ir.estado}}; });
   await t("IR11-2","unidade","Anos anteriores na faixa isenta: cenário do mesmo ano é só 3% do ano corrente (sem 3% sobre o crédito inteiro)", ()=>{ inss(); set({bruto:"26.683,42", rra:""}); const D = window.__dbg(); D.leitura.beneficio = "aposentadoria"; D.leitura.reqTRF = {valAnt:14653.57, meses:9, valCor:12029.85, mesesCor:7}; const u = run().ultimo;
     const mesmo = indep(14653.57,9) + 12029.85*0.03, depois = indep(26683.42,16);   // 0 + 360,90 × 0
     return {ok: near(u.irObj.cenarios.mesmoAno, mesmo) && near(u.irObj.cenarios.depois, depois) && !near(u.ir, 26683.42*0.03), det:{mesa:u.irObj.cenarios, indep:{mesmo, depois}}}; });
