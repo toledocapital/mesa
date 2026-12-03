@@ -1,6 +1,6 @@
 {
- "data": "2026-12-03T07:50:36-03:00",
- "versao_fontes": "2026-12-03-r5",
+ "data": "2026-12-03T08:43:35-03:00",
+ "versao_fontes": "2026-12-03-r6",
  "resultados": [
   {
    "fonte": "rfb-in1500",
@@ -17,7 +17,7 @@
    "hash": "b4d9aa7bcf053696f288f1f7845fcefdfe207038595cf69d7ee1a3c3eacfc02a",
    "tamanho": 223359,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-03T07:24:44-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-03T07:50:36-03:00"
   },
   {
    "fonte": "rfb-tabela-2026",
@@ -32,7 +32,7 @@
    "hash": "ee964cb9b4c67d11c83f9b5306fe131018f00da82b0f1c216422a55ceb771e23",
    "tamanho": 20687,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-03T07:24:44-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-03T07:50:36-03:00"
   },
   {
    "fonte": "rfb-tabela-2027",
@@ -59,7 +59,7 @@
    "hash": "273bdd68781be7da74d591f2f03cb7d29e9a2046a538189ae2e2740fd1c33efa",
    "tamanho": 38641,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-03T07:24:44-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-03T07:50:36-03:00"
   },
   {
    "fonte": "gyn-lc312",
@@ -75,7 +75,7 @@
    "hash": "ff6f8bc73e70a0858d1812e81b384319536979c398cb841f3743b32313084964",
    "tamanho": 162767,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-03T07:24:44-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-03T07:50:36-03:00"
   },
   {
    "fonte": "gyn-lei8095",
@@ -89,7 +89,7 @@
    "hash": "54b18b8cd468362b1c97914023fa740d887a847cbfa0695ba4833071a7031518",
    "tamanho": 168120,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-03T07:24:44-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-03T07:50:36-03:00"
   },
   {
    "fonte": "gyn-lc378",
@@ -103,7 +103,7 @@
    "hash": "a3e27de54ded91525529d41b36b7778feb5038d75bb289a34953c1f7b08453b9",
    "tamanho": 5454,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-03T07:24:44-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-03T07:50:36-03:00"
   },
   {
    "fonte": "go-lc161",
@@ -114,11 +114,9 @@
     "G05"
    ],
    "impacto_esperado": "Alíquota, base ou aposentado estadual: rever PREV_LEI.estado.",
-   "http": 200,
-   "hash": "e427b58c7994650086aa37815aea4d099621e2b7fff3da69364bce9d022bcef0",
-   "tamanho": 153698,
-   "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-03T07:24:44-03:00"
+   "http": null,
+   "estado": "FONTE INDISPONÍVEL",
+   "alteracao": "não foi possível consultar (The read operation timed out); a última versão conhecida continua valendo"
   },
   {
    "fonte": "go-lc77",
@@ -130,11 +128,9 @@
     "G03"
    ],
    "impacto_esperado": "Histórico estadual (competências até 12/2020).",
-   "http": 200,
-   "hash": "d13a42a7f8846d0effdc07048d5bfa97be7507a90cb2323150ef6b7939b8c190",
-   "tamanho": 201213,
-   "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-03T07:24:44-03:00"
+   "http": null,
+   "estado": "FONTE INDISPONÍVEL",
+   "alteracao": "não foi possível consultar (The read operation timed out); a última versão conhecida continua valendo"
   },
   {
    "fonte": "lei8541-camara",
@@ -147,12 +143,41 @@
    "http": 200,
    "hash": "a1a208fd6f1a2f43db6976c82e310f9c08d7104e62f468765c9b4967e06a128c",
    "tamanho": 42590,
+   "estado": "SEM ALTERAÇÃO",
+   "alteracao": "texto igual ao da consulta de 2026-12-03T07:50:36-03:00"
+  },
+  {
+   "fonte": "cjf-res983-dou",
+   "nome": "Res. CJF 983/2026 (cópia do DOU no portal do TRF5)",
+   "url": "https://rpvprecatorio.trf5.jus.br/download/117",
+   "regras_afetadas": [
+    "IR11",
+    "H01",
+    "IR10"
+   ],
+   "impacto_esperado": "Arts. 32–37 (retenção, RRA, RPV com ano corrente, honorários): rever IR11/IR10/H01.",
+   "http": 200,
+   "hash": "219fec432227d84fe4ba28cba1a833360cbb9ff0229493e02266509325ac8448",
+   "tamanho": 82721,
    "estado": "LINHA DE BASE",
    "alteracao": "primeira consulta registrada"
+  },
+  {
+   "fonte": "go-lei21880",
+   "nome": "Goiás — Lei 21.880/2023 (Ipasgo Saúde)",
+   "url": "https://legisla.casacivil.go.gov.br/api/v2/pesquisa/legislacoes/107066/pdf",
+   "regras_afetadas": [
+    "G06"
+   ],
+   "impacto_esperado": "Contribuição do Ipasgo Saúde (art. 4º): rever G06; a Mesa nunca presume desconto.",
+   "http": 502,
+   "estado": "FONTE INDISPONÍVEL",
+   "alteracao": "não foi possível consultar (HTTP Error 502: Bad Gateway); a última versão conhecida continua valendo"
   }
  ],
  "resumo": {
-  "SEM ALTERAÇÃO": 9,
+  "SEM ALTERAÇÃO": 8,
+  "FONTE INDISPONÍVEL": 3,
   "LINHA DE BASE": 1
  }
 }
