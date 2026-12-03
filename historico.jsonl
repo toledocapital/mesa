@@ -7,3 +7,12 @@
 {"data": "2026-12-02T21:14:03-03:00", "fonte": "gyn-lc378", "http": 200, "alteracao": "PRIMEIRA CONSULTA (linha de base registrada)", "regras_afetadas": ["M03"]}
 {"data": "2026-12-02T21:14:03-03:00", "fonte": "go-lc161", "http": 403, "alteracao": "FALHA NA CONSULTA: HTTP Error 403: Forbidden", "regras_afetadas": ["G04", "G05"]}
 {"data": "2026-12-02T21:14:03-03:00", "fonte": "go-lc77", "http": 403, "alteracao": "FALHA NA CONSULTA: HTTP Error 403: Forbidden", "regras_afetadas": ["G01", "G02", "G03"]}
+{"data": "2026-12-03T07:24:44-03:00", "fonte": "rfb-in1500", "http": 200, "estado": "SEM ALTERAÇÃO", "alteracao": "texto igual ao da consulta de 2026-12-02T21:14:03-03:00", "regras_afetadas": ["IR02", "IR03", "IR06", "IR08"]}
+{"data": "2026-12-03T07:24:44-03:00", "fonte": "rfb-tabela-2026", "http": 200, "estado": "SEM ALTERAÇÃO", "alteracao": "texto igual ao da consulta de 2026-12-02T21:14:03-03:00", "regras_afetadas": ["IR04", "IR08"]}
+{"data": "2026-12-03T07:24:44-03:00", "fonte": "rfb-tabela-2027", "http": 404, "estado": "SEM ALTERAÇÃO", "alteracao": "tabela ainda não publicada (404)", "regras_afetadas": ["IR04", "IR08"]}
+{"data": "2026-12-03T07:24:44-03:00", "fonte": "inss-tabela", "http": 200, "estado": "SEM ALTERAÇÃO", "alteracao": "texto igual ao da consulta de 2026-12-02T21:14:03-03:00", "regras_afetadas": ["RGPS01"]}
+{"data": "2026-12-03T07:24:44-03:00", "fonte": "gyn-lc312", "http": 200, "estado": "SEM ALTERAÇÃO", "alteracao": "texto igual ao da consulta de 2026-12-02T21:14:03-03:00", "regras_afetadas": ["M01", "M02", "M03"]}
+{"data": "2026-12-03T07:24:44-03:00", "fonte": "gyn-lei8095", "http": 200, "estado": "SEM ALTERAÇÃO", "alteracao": "texto igual ao da consulta de 2026-12-02T21:14:03-03:00", "regras_afetadas": ["M04"]}
+{"data": "2026-12-03T07:24:44-03:00", "fonte": "gyn-lc378", "http": 200, "estado": "SEM ALTERAÇÃO", "alteracao": "texto igual ao da consulta de 2026-12-02T21:14:03-03:00", "regras_afetadas": ["M03"]}
+{"data": "2026-12-03T07:24:44-03:00", "fonte": "go-lc161", "http": 200, "estado": "LINHA DE BASE", "alteracao": "primeira consulta registrada", "regras_afetadas": ["G04", "G05"]}
+{"data": "2026-12-03T07:24:44-03:00", "fonte": "go-lc77", "http": 200, "estado": "LINHA DE BASE", "alteracao": "primeira consulta registrada", "regras_afetadas": ["G01", "G02", "G03"]}

@@ -1,5 +1,5 @@
 {
- "data": "2026-12-02T21:14:03-03:00",
+ "data": "2026-12-03T07:24:44-03:00",
  "versao_fontes": "2026-12-02-r4",
  "resultados": [
   {
@@ -16,7 +16,8 @@
    "http": 200,
    "hash": "b4d9aa7bcf053696f288f1f7845fcefdfe207038595cf69d7ee1a3c3eacfc02a",
    "tamanho": 223359,
-   "alteracao": "PRIMEIRA CONSULTA (linha de base registrada)"
+   "estado": "SEM ALTERAÇÃO",
+   "alteracao": "texto igual ao da consulta de 2026-12-02T21:14:03-03:00"
   },
   {
    "fonte": "rfb-tabela-2026",
@@ -30,7 +31,8 @@
    "http": 200,
    "hash": "ee964cb9b4c67d11c83f9b5306fe131018f00da82b0f1c216422a55ceb771e23",
    "tamanho": 20687,
-   "alteracao": "PRIMEIRA CONSULTA (linha de base registrada)"
+   "estado": "SEM ALTERAÇÃO",
+   "alteracao": "texto igual ao da consulta de 2026-12-02T21:14:03-03:00"
   },
   {
    "fonte": "rfb-tabela-2027",
@@ -42,7 +44,8 @@
    ],
    "impacto_esperado": "Página da tabela de 2027 publicada: cadastrar a nova tabela e reprocessar créditos com pagamento em 2027.",
    "http": 404,
-   "alteracao": "ainda não publicada (404)"
+   "estado": "SEM ALTERAÇÃO",
+   "alteracao": "tabela ainda não publicada (404)"
   },
   {
    "fonte": "inss-tabela",
@@ -55,7 +58,8 @@
    "http": 200,
    "hash": "273bdd68781be7da74d591f2f03cb7d29e9a2046a538189ae2e2740fd1c33efa",
    "tamanho": 38641,
-   "alteracao": "PRIMEIRA CONSULTA (linha de base registrada)"
+   "estado": "SEM ALTERAÇÃO",
+   "alteracao": "texto igual ao da consulta de 2026-12-02T21:14:03-03:00"
   },
   {
    "fonte": "gyn-lc312",
@@ -70,7 +74,8 @@
    "http": 200,
    "hash": "ff6f8bc73e70a0858d1812e81b384319536979c398cb841f3743b32313084964",
    "tamanho": 162767,
-   "alteracao": "PRIMEIRA CONSULTA (linha de base registrada)"
+   "estado": "SEM ALTERAÇÃO",
+   "alteracao": "texto igual ao da consulta de 2026-12-02T21:14:03-03:00"
   },
   {
    "fonte": "gyn-lei8095",
@@ -83,7 +88,8 @@
    "http": 200,
    "hash": "54b18b8cd468362b1c97914023fa740d887a847cbfa0695ba4833071a7031518",
    "tamanho": 168120,
-   "alteracao": "PRIMEIRA CONSULTA (linha de base registrada)"
+   "estado": "SEM ALTERAÇÃO",
+   "alteracao": "texto igual ao da consulta de 2026-12-02T21:14:03-03:00"
   },
   {
    "fonte": "gyn-lc378",
@@ -96,7 +102,8 @@
    "http": 200,
    "hash": "a3e27de54ded91525529d41b36b7778feb5038d75bb289a34953c1f7b08453b9",
    "tamanho": 5454,
-   "alteracao": "PRIMEIRA CONSULTA (linha de base registrada)"
+   "estado": "SEM ALTERAÇÃO",
+   "alteracao": "texto igual ao da consulta de 2026-12-02T21:14:03-03:00"
   },
   {
    "fonte": "go-lc161",
@@ -107,8 +114,11 @@
     "G05"
    ],
    "impacto_esperado": "Alíquota, base ou aposentado estadual: rever PREV_LEI.estado.",
-   "http": 403,
-   "alteracao": "FALHA NA CONSULTA: HTTP Error 403: Forbidden"
+   "http": 200,
+   "hash": "e427b58c7994650086aa37815aea4d099621e2b7fff3da69364bce9d022bcef0",
+   "tamanho": 153698,
+   "estado": "LINHA DE BASE",
+   "alteracao": "primeira consulta registrada"
   },
   {
    "fonte": "go-lc77",
@@ -120,8 +130,15 @@
     "G03"
    ],
    "impacto_esperado": "Histórico estadual (competências até 12/2020).",
-   "http": 403,
-   "alteracao": "FALHA NA CONSULTA: HTTP Error 403: Forbidden"
+   "http": 200,
+   "hash": "d13a42a7f8846d0effdc07048d5bfa97be7507a90cb2323150ef6b7939b8c190",
+   "tamanho": 201213,
+   "estado": "LINHA DE BASE",
+   "alteracao": "primeira consulta registrada"
   }
- ]
+ ],
+ "resumo": {
+  "SEM ALTERAÇÃO": 7,
+  "LINHA DE BASE": 2
+ }
 }
