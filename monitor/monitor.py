@@ -12,7 +12,9 @@ def agora():
     return datetime.datetime.now(datetime.timezone.utc).astimezone(datetime.timezone(datetime.timedelta(hours=-3))).isoformat(timespec="seconds")
 
 def baixar(url, timeout=60):
-    req = urllib.request.Request(url, headers={"User-Agent": "MesaToledo-Monitor/1.0 (+monitoramento legislativo; contato: escritório)"})
+    # Alguns sites oficiais (ex.: legisla.casacivil.go.gov.br) recusam robôs sem cabeçalhos de navegador.
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 MesaToledo-Monitor/1.1",
+        "Accept": "text/html,application/pdf,application/json;q=0.9,*/*;q=0.8", "Accept-Language": "pt-BR,pt;q=0.9"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.status, r.read(), r.headers.get("content-type", "")
 
@@ -68,24 +70,29 @@ def main():
         try:
             st, corpo, ct = baixar(f["url"]); t = normalizar(texto(f["tipo"], corpo)); h = hashlib.sha256(t.encode()).hexdigest()
             ant = estado.get(f["id"]); r.update(http=st, hash=h, tamanho=len(t))
-            if ant is None and f["id"].endswith("2027"): r["alteracao"] = "PUBLICADA (página nova)"; alertas.append(r)
-            elif ant is None: r["alteracao"] = "PRIMEIRA CONSULTA (linha de base registrada)"
+            if ant is None and f["id"].endswith("2027"): r["estado"] = "ALTERAÇÃO IDENTIFICADA"; r["alteracao"] = "PUBLICADA (página nova)"; alertas.append(r)
+            elif ant is None: r["estado"] = "LINHA DE BASE"; r["alteracao"] = "primeira consulta registrada"
             elif ant["hash"] != h:
-                r["alteracao"] = "ALTERADA desde " + ant["data"]; r["trecho"] = trecho_diferente(ant.get("amostra", ""), t[:20000])
+                r["estado"] = "ALTERAÇÃO IDENTIFICADA"; r["alteracao"] = "texto alterado desde " + ant["data"]; r["trecho"] = trecho_diferente(ant.get("amostra", ""), t[:20000])
                 alertas.append(r)
-            else: r["alteracao"] = "sem alteração"
+            else: r["estado"] = "SEM ALTERAÇÃO"; r["alteracao"] = "texto igual ao da consulta de " + ant["data"]
             estado[f["id"]] = {"hash": h, "data": consulta["data"], "amostra": t[:20000]}
         except Exception as e:
-            r.update(http=getattr(e, "code", None), alteracao="FALHA NA CONSULTA: " + str(e)[:200])
-            if getattr(e, "code", None) == 404 and f["id"].endswith("2027"): r["alteracao"] = "ainda não publicada (404)"
+            code = getattr(e, "code", None)
+            r.update(http=code, estado="FONTE INDISPONÍVEL", alteracao="não foi possível consultar (" + str(e)[:160] + "); a última versão conhecida continua valendo")
+            if code == 404 and f["id"].endswith("2027"): r.update(estado="SEM ALTERAÇÃO", alteracao="tabela ainda não publicada (404)")
         consulta["resultados"].append(r)
     json.dump(estado, open(est_p, "w", encoding="utf-8"), ensure_ascii=False)
     json.dump(consulta, open(os.path.join(a.dados, "ultima-consulta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     with open(os.path.join(a.dados, "historico.jsonl"), "a", encoding="utf-8") as h:
-        for r in consulta["resultados"]: h.write(json.dumps({"data": consulta["data"], **{k: r.get(k) for k in ("fonte", "http", "alteracao", "regras_afetadas")}}, ensure_ascii=False) + "\n")
-    L = [f"# Monitoramento legislativo — {consulta['data']}", "", "Nenhuma regra da Mesa foi alterada automaticamente. Cada alteração abaixo precisa de validação do advogado.", "",
-         "| Fonte | Situação | Regras afetadas | Impacto esperado |", "|---|---|---|---|"]
-    for r in consulta["resultados"]: L.append(f"| {r['nome']} | {r['alteracao']} | {', '.join(r['regras_afetadas'])} | {r['impacto_esperado']} |")
+        for r in consulta["resultados"]: h.write(json.dumps({"data": consulta["data"], **{k: r.get(k) for k in ("fonte", "http", "estado", "alteracao", "regras_afetadas")}}, ensure_ascii=False) + "\n")
+    from collections import Counter
+    cont = Counter(r["estado"] for r in consulta["resultados"]); consulta["resumo"] = dict(cont)
+    json.dump(consulta, open(os.path.join(a.dados, "ultima-consulta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    L = [f"# Monitoramento legislativo — {consulta['data']}", "", "Nenhuma regra da Mesa foi alterada automaticamente. Cada ALTERAÇÃO IDENTIFICADA precisa de validação do advogado.", "",
+         "Resumo: " + "; ".join(f"{k}: {v}" for k, v in sorted(cont.items())), "",
+         "| Fonte | Estado | Detalhe | Regras afetadas | Impacto esperado |", "|---|---|---|---|---|"]
+    for r in consulta["resultados"]: L.append(f"| {r['nome']} | **{r['estado']}** | {r['alteracao']} | {', '.join(r['regras_afetadas'])} | {r['impacto_esperado']} |")
     if alertas:
         L += ["", "## Alterações identificadas"]
         for r in alertas: L += [f"### {r['nome']}", f"- URL: {r['url']}", f"- Regras: {', '.join(r['regras_afetadas'])} → marcar como **a validar**", f"- Impacto: {r['impacto_esperado']}", f"- Trecho alterado: `{(r.get('trecho') or '')[:240]}`", ""]

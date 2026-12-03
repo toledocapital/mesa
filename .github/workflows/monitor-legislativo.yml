@@ -1,7 +1,7 @@
 # Monitoramento legislativo da Mesa Toledo 2.0 — AMBIENTE DE TESTES.
 # Não altera a Mesa (index.html) nem o banco de regras: só registra consultas e abre um alerta (issue) quando uma fonte muda.
-# Os dados ficam na branch "monitor-legislativo". O agendamento diário (schedule) só é executado pelo GitHub
-# quando este arquivo estiver na branch padrão (main) — ativação depende de autorização do Dr. Paulo.
+# Os dados ficam na branch "monitor-legislativo". O script roda a partir da branch de testes (mesa-2.0-p0).
+# Agendamento diário autorizado pelo Dr. Paulo em 03/12/2026: só este arquivo vai para a main; a Mesa publicada não muda.
 name: Monitoramento legislativo (testes)
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ on:
     branches: [mesa-2.0-p0]
     paths: ["monitor/**", ".github/workflows/monitor-legislativo.yml"]
   schedule:
-    - cron: "17 10 * * 1-5"   # 07h17 de Brasília, dias úteis
+    - cron: "0 10 * * *"   # 07h00 de Brasília (10h UTC), todos os dias. O GitHub pode atrasar alguns minutos.
 permissions:
   contents: write
   issues: write
@@ -38,4 +38,4 @@ jobs:
         env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
         run: |
           n=$(cat dados/ALTERACOES 2>/dev/null || echo 0)
-          if [ "$n" -gt 0 ]; then gh issue create --repo "$GITHUB_REPOSITORY" --title "Monitoramento legislativo: $n fonte(s) alterada(s) — validar regras" --body-file dados/alertas.md; fi
+          if [ "${n:-0}" -gt 0 ]; then gh issue create --repo "$GITHUB_REPOSITORY" --title "Monitoramento legislativo: $n fonte(s) alterada(s) — validar regras" --body-file dados/alertas.md; fi
