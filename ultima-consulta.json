@@ -1,0 +1,127 @@
+{
+ "data": "2026-12-02T21:14:03-03:00",
+ "versao_fontes": "2026-12-02-r4",
+ "resultados": [
+  {
+   "fonte": "rfb-in1500",
+   "nome": "IN RFB 1.500/2014 consolidada (SIJUT)",
+   "url": "https://normasinternet2.receita.fazenda.gov.br/api/consulta-externa/ato/57670/visao/multivigente",
+   "regras_afetadas": [
+    "IR02",
+    "IR03",
+    "IR06",
+    "IR08"
+   ],
+   "impacto_esperado": "RRA, tabela acumulada, redução da Lei 15.270, juros de mora: rever cálculo do IR e reprocessar pendentes.",
+   "http": 200,
+   "hash": "b4d9aa7bcf053696f288f1f7845fcefdfe207038595cf69d7ee1a3c3eacfc02a",
+   "tamanho": 223359,
+   "alteracao": "PRIMEIRA CONSULTA (linha de base registrada)"
+  },
+  {
+   "fonte": "rfb-tabela-2026",
+   "nome": "Receita — tabelas do IRPF 2026",
+   "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
+   "regras_afetadas": [
+    "IR04",
+    "IR08"
+   ],
+   "impacto_esperado": "Mudança na tabela de 2026: rever irTabela.",
+   "http": 200,
+   "hash": "ee964cb9b4c67d11c83f9b5306fe131018f00da82b0f1c216422a55ceb771e23",
+   "tamanho": 20687,
+   "alteracao": "PRIMEIRA CONSULTA (linha de base registrada)"
+  },
+  {
+   "fonte": "rfb-tabela-2027",
+   "nome": "Receita — tabelas do IRPF 2027 (nova tabela)",
+   "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2027",
+   "regras_afetadas": [
+    "IR04",
+    "IR08"
+   ],
+   "impacto_esperado": "Página da tabela de 2027 publicada: cadastrar a nova tabela e reprocessar créditos com pagamento em 2027.",
+   "http": 404,
+   "alteracao": "ainda não publicada (404)"
+  },
+  {
+   "fonte": "inss-tabela",
+   "nome": "INSS — tabela de contribuição mensal",
+   "url": "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal",
+   "regras_afetadas": [
+    "RGPS01"
+   ],
+   "impacto_esperado": "Nova portaria do RGPS: incluir a tabela do ano em RGPS_TAB.",
+   "http": 200,
+   "hash": "273bdd68781be7da74d591f2f03cb7d29e9a2046a538189ae2e2740fd1c33efa",
+   "tamanho": 38641,
+   "alteracao": "PRIMEIRA CONSULTA (linha de base registrada)"
+  },
+  {
+   "fonte": "gyn-lc312",
+   "nome": "Goiânia — LC 312/2018 consolidada (SILEG)",
+   "url": "https://www.goiania.go.gov.br/html/gabinete_civil/sileg/dados/legis/2018/lc_20180928_000000312.html",
+   "regras_afetadas": [
+    "M01",
+    "M02",
+    "M03"
+   ],
+   "impacto_esperado": "Alíquota, base ou regra do aposentado de Goiânia: rever PREV_LEI.goiania.",
+   "http": 200,
+   "hash": "ff6f8bc73e70a0858d1812e81b384319536979c398cb841f3743b32313084964",
+   "tamanho": 162767,
+   "alteracao": "PRIMEIRA CONSULTA (linha de base registrada)"
+  },
+  {
+   "fonte": "gyn-lei8095",
+   "nome": "Goiânia — Lei 8.095/2002 (ISM-Saúde/IMAS)",
+   "url": "https://www.goiania.go.gov.br/html/gabinete_civil/sileg/dados/legis/2002/lo_20020426_000008095.html",
+   "regras_afetadas": [
+    "M04"
+   ],
+   "impacto_esperado": "Saúde municipal (art. 103) ou histórico previdenciário.",
+   "http": 200,
+   "hash": "54b18b8cd468362b1c97914023fa740d887a847cbfa0695ba4833071a7031518",
+   "tamanho": 168120,
+   "alteracao": "PRIMEIRA CONSULTA (linha de base registrada)"
+  },
+  {
+   "fonte": "gyn-lc378",
+   "nome": "Goiânia — LC 378/2024",
+   "url": "https://www.goiania.go.gov.br/html/gabinete_civil/sileg/dados/legis/2024/lc_20240425_000000378.html",
+   "regras_afetadas": [
+    "M03"
+   ],
+   "impacto_esperado": "Doença incapacitante (dobro do teto).",
+   "http": 200,
+   "hash": "a3e27de54ded91525529d41b36b7778feb5038d75bb289a34953c1f7b08453b9",
+   "tamanho": 5454,
+   "alteracao": "PRIMEIRA CONSULTA (linha de base registrada)"
+  },
+  {
+   "fonte": "go-lc161",
+   "nome": "Goiás — LC 161/2020 (GOIASPREV)",
+   "url": "https://legisla.casacivil.go.gov.br/api/v2/pesquisa/legislacoes/103671/pdf",
+   "regras_afetadas": [
+    "G04",
+    "G05"
+   ],
+   "impacto_esperado": "Alíquota, base ou aposentado estadual: rever PREV_LEI.estado.",
+   "http": 403,
+   "alteracao": "FALHA NA CONSULTA: HTTP Error 403: Forbidden"
+  },
+  {
+   "fonte": "go-lc77",
+   "nome": "Goiás — LC 77/2010 (histórico)",
+   "url": "https://legisla.casacivil.go.gov.br/api/v2/pesquisa/legislacoes/101064/pdf",
+   "regras_afetadas": [
+    "G01",
+    "G02",
+    "G03"
+   ],
+   "impacto_esperado": "Histórico estadual (competências até 12/2020).",
+   "http": 403,
+   "alteracao": "FALHA NA CONSULTA: HTTP Error 403: Forbidden"
+  }
+ ]
+}
