@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-03-r5",
+ "versao": "2026-12-03-r6",
  "observacao": "Fontes oficiais monitoradas. Uma mudança gera ALERTA e regra 'a validar'; nada muda na produção sem aprovação do Dr. Paulo.",
  "fontes": [
   {
@@ -111,6 +111,28 @@
     "IR10"
    ],
    "impacto": "Isenção de auxílio-doença e auxílio-acidente: rever IR10 e reprocessar créditos do INSS."
+  },
+  {
+   "id": "cjf-res983-dou",
+   "nome": "Res. CJF 983/2026 (cópia do DOU no portal do TRF5)",
+   "url": "https://rpvprecatorio.trf5.jus.br/download/117",
+   "tipo": "pdf",
+   "regras": [
+    "IR11",
+    "H01",
+    "IR10"
+   ],
+   "impacto": "Arts. 32–37 (retenção, RRA, RPV com ano corrente, honorários): rever IR11/IR10/H01."
+  },
+  {
+   "id": "go-lei21880",
+   "nome": "Goiás — Lei 21.880/2023 (Ipasgo Saúde)",
+   "url": "https://legisla.casacivil.go.gov.br/api/v2/pesquisa/legislacoes/107066/pdf",
+   "tipo": "pdf",
+   "regras": [
+    "G06"
+   ],
+   "impacto": "Contribuição do Ipasgo Saúde (art. 4º): rever G06; a Mesa nunca presume desconto."
   }
  ],
  "pendentes": [
@@ -118,7 +140,6 @@
   "STF Temas 792, 808 e 1.231: identificar as páginas de acompanhamento",
   "CNJ: resolução que substitui a Res. 303",
   "Leis de teto e RPPS de Aparecida, Anápolis e Rio Verde",
-  "Res. CJF 983/2026 no portal do CJF (H01, IR11): o portal bloqueou a consulta automática nesta rodada",
-  "STJ Tema 881 (1/3 de férias gozadas) no portal do STJ (IR12)"
+  "Res. CJF 995/2026 (altera a 983): verificar se mexe nos arts. 32–37"
  ]
 }
