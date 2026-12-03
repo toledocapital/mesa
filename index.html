@@ -311,6 +311,11 @@ footer{color:var(--muted);font-size:11.5px;padding-block:22px 30px}
             <option value="outra_isenta">Outra verba indenizatória (isenta)</option>
           </select>
           <div class="hint">Verbas indenizatórias são isentas de IR e previdência mesmo para servidor.</div></div>
+        <div class="f" id="wrapTemp" style="display:none"><label for="remOriginal">Remuneração original mensal (RGPS)</label><input id="remOriginal" inputmode="decimal" placeholder="da época, sem a diferença">
+          <label for="prevRetida" style="margin-top:6px">Contribuição ao INSS já retida sobre essas competências</label><input id="prevRetida" inputmode="decimal" placeholder="em branco: calcula sobre a original">
+          <div class="hint">Temporário ou só comissionado (RGPS). Sem a remuneração original, a previdência fica pendente: a Mesa não inventa valores.</div></div>
+        <div class="f" id="wrapDoenca" style="display:none"><label><input type="checkbox" id="doencaIncap"> Doença incapacitante atestada pela Junta Médica (laudo nos autos)</label>
+          <div class="hint">Só para a previdência de aposentado/pensionista de Goiânia (dobro do teto do RGPS, LC 312/2018, art. 81, §1º). Não é a isenção de IR por moléstia grave.</div></div>
         <div class="f"><label for="transito">Trânsito em julgado</label><input id="transito" type="date"></div>
         <div class="f"><label for="expedicao">Expedição da requisição</label><input id="expedicao" type="date"><div class="hint">Define o salário mínimo do teto. Vazio: hoje.</div></div>
         <div class="f"><label for="fase">Fase</label>
@@ -364,6 +369,7 @@ footer{color:var(--muted);font-size:11.5px;padding-block:22px 30px}
         <h3 class="eyebrow">Origem e estado de cada valor (Mesa 2.0)</h3>
         <div id="m2Nivel"></div>
         <div id="m2Gates" style="padding:4px 0 8px"></div>
+        <div id="m2Liq" class="m2liq"></div>
         <div style="overflow-x:auto"><table class="m2tab"><thead><tr><th style="text-align:left">Rubrica</th><th style="text-align:right">Valor</th><th style="text-align:left">Estado</th><th style="text-align:left">Fonte</th></tr></thead><tbody id="m2Tab"></tbody></table></div>
         <ul id="m2Det" style="font-size:13px;margin:8px 0 0 18px"></ul>
         <div id="m2Valid"></div>
@@ -1174,7 +1180,9 @@ const PREV_LEI = {
            [201810,202104,11,"LC 312/2018, art. 81, redação original (11% sobre o que excede o teto do RGPS; texto original ainda não conferido)"],
            [202105,999912,14,"LC 312/2018, art. 81, red. LC 336/2021 (14% sobre o que excede o teto do RGPS)"]],
     piso: k => ({v:tetoRGPS(k), t:"teto do RGPS (LC 312/2018, art. 81)"}),
-    aviso:"Aposentado/pensionista com doença incapacitante atestada pela Junta Médica do Município: incide só acima do DOBRO do teto do RGPS (LC 312/2018, art. 81, §1º, red. LC 378/2024). Conferir.",
+    // LC 378/2024 (ato de 25/04/2024; data de publicação a confirmar): aplicado a partir de 05/2024; antes, pendente.
+    pisoDoenca: k => k>=202405 ? {v:2*tetoRGPS(k), t:"dobro do teto do RGPS — doença incapacitante comprovada (LC 312/2018, art. 81, §1º, red. LC 378/2024)"} : null,
+    aviso:"Aposentado/pensionista: o limite do DOBRO do teto do RGPS (LC 312/2018, art. 81, §1º, red. LC 378/2024) só vale com doença incapacitante atestada pela Junta Médica do Município (rol do §2º). Sem essa prova, a Mesa usa o teto simples. Não confundir com a isenção de IR por moléstia grave.",
     base:"Base (LC 312/2018, art. 94): excluídos salário-família, diárias, ajuda de custo, indenização de transporte, serviço extraordinário, cargo em comissão/função gratificada, adicional noturno, local de trabalho, adicional de férias, auxílio-alimentação, jeton de conselho, abono de permanência e outras verbas indenizatórias/transitórias. Incidência sobre o bruto inteiro é só aproximação." },
   aparecida: { nome:"AparecidaPrev",
     ativo: [[0,200506,11,"LC 007/2002 (regime anterior)"],
@@ -1195,10 +1203,19 @@ const PREV_LEI = {
     piso: k => ({v:tetoRGPS(k), t:"teto do RGPS (Lei 5.304/2007, art. 8º, parágrafo único)"}),
     aviso: "A Lei 7.089/2020 fala só dos ativos; a Mesa aplica 14% também ao aposentado (conservador). A base de contribuição está no art. 19 da Lei 4.691/2003, que não está no projeto: conferir verbas excluídas." }
 };
+/* BANCO LEGISLATIVO CENTRAL — gerado de regras/banco-legislativo.json (não editar à mão). Nenhuma regra muda a produção sem aprovação. */
+const BANCO_LEGIS = {"versao": "2026-12-02-r4", "regras": {"GEN01": {"ente": "Todos", "tema": "Teto e cessão", "fundamento": "CF e ADCT — 100 §§3–4,8,13–14; ADCT 87", "vigencia": "Não conferido nesta rodada", "fonte": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "GEN02": {"ente": "Todos", "tema": "Previdência", "fundamento": "STF Tema 163 — RE 593068", "vigencia": "Não conferido nesta rodada", "fonte": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=163", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "GEN03": {"ente": "Todos", "tema": "Saúde", "fundamento": "STF Tema 55 — RE 573540", "vigencia": "Não conferido nesta rodada", "fonte": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=55", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "GEN04": {"ente": "Todos", "tema": "Teto", "fundamento": "STF Tema 792 — Tese", "vigencia": "Não conferido nesta rodada", "fonte": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=792", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "GEN05": {"ente": "Todos", "tema": "Cessão", "fundamento": "CNJ 705/2026 — Âmbito e vigência", "vigencia": "Não conferido nesta rodada", "fonte": "https://atos.cnj.jus.br/atos/detalhar/7184", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "GEN06": {"ente": "Todos", "tema": "Pagamento", "fundamento": "CNJ 303/2019 — Texto vigente", "vigencia": "Não conferido nesta rodada", "fonte": "https://atos.cnj.jus.br/atos/detalhar/3130", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "GEN07": {"ente": "Todos", "tema": "Honorários", "fundamento": "Lei 8.906/1994 e CPC — 22–23; CPC 85 §14", "vigencia": "Não conferido nesta rodada", "fonte": "https://www.planalto.gov.br/ccivil_03/leis/l8906.htm", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "GEN08": {"ente": "Todos", "tema": "Cessão", "fundamento": "CC e CPC — CC 286–298; CPC 535", "vigencia": "Não conferido nesta rodada", "fonte": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "GEN09": {"ente": "Todos", "tema": "Atualização", "fundamento": "EC 113/2021 e EC 136/2025 — Regimes temporais", "vigencia": "Não conferido nesta rodada", "fonte": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc136.htm", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "F01": {"ente": "Federal", "tema": "IR", "fundamento": "Lei 10.833/2003 — 27", "vigencia": "Não conferido nesta rodada", "fonte": "https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "F02": {"ente": "Federal", "tema": "Pagamento", "fundamento": "Res CJF 983/2026 — 22, 32–37", "vigencia": "Não conferido nesta rodada", "fonte": "https://www.cjf.jus.br/publico/biblioteca/Res_983-2026_publ_DOU.pdf", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "F03": {"ente": "Federal", "tema": "Previdência", "fundamento": "Lei 10.887/2004 e EC 103/2019 — 16-A e 11 EC", "vigencia": "Não conferido nesta rodada", "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.887.htm", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "F04": {"ente": "Federal", "tema": "Teto", "fundamento": "Lei 10.259/2001 — 17", "vigencia": "Não conferido nesta rodada", "fonte": "https://www.planalto.gov.br/ccivil_03/leis/leis_2001/l10259.htm", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "IR01": {"ente": "Todos", "tema": "IR", "fundamento": "Lei 7.713/1988 — 6, 12-A, 12-B", "vigencia": "Não conferido nesta rodada", "fonte": "https://www.planalto.gov.br/ccivil_03/leis/l7713compilada.htm", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "IR02": {"ente": "Todos", "tema": "IR", "fundamento": "IN RFB 1.500/2014 consolidada — 6, 36–45, anexos II IV X", "vigencia": "Vigente", "fonte": "https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=57670&visao=anotado", "status": "CONFERIDA — aguardando aprovação individual", "aprovada": false}, "IR03": {"ente": "Todos", "tema": "IR", "fundamento": "Lei 15.270/2025 e IN RFB 2.299/2025 — Lei 9.250 art. 3-A; IN 1500 arts. 26 e 37/anexo X", "vigencia": "A partir de 01/01/2026", "fonte": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm", "status": "CONFERIDA — aguardando aprovação individual", "aprovada": false}, "IR04": {"ente": "Todos", "tema": "IR", "fundamento": "Tabela IRPF 2026 — Tabela mensal", "vigencia": "Não conferido nesta rodada", "fonte": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "IR05": {"ente": "Todos", "tema": "IR", "fundamento": "Simulador oficial RRA — Serviço RFB", "vigencia": "Não conferido nesta rodada", "fonte": "https://www.gov.br/pt-br/servicos/calcular-imposto-de-renda-sobre-rendimentos-recebidos-acumuladamente", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "IR06": {"ente": "Todos", "tema": "IR", "fundamento": "STF Tema 808 — RE 855091", "vigencia": "Julgado em 12/03/2021 (ata publicada 22/03/2021)", "fonte": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=808", "status": "CONFERIDA — aguardando aprovação individual", "aprovada": false}, "IR07": {"ente": "Todos", "tema": "IR", "fundamento": "STJ Súmulas 125, 136, 498 — Teses", "vigencia": "Não conferido nesta rodada", "fonte": "https://www.stj.jus.br/", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "IR08": {"ente": "Todos", "tema": "Tabela acumulada do RRA (precisão)", "fundamento": "IN 1.500, art. 37 e Anexo IV, inciso IX (red. IN 2.299/2025, DOU 18/12/2025, págs. 87-88)", "vigencia": "—", "fonte": "Parâmetros informados por Paulo a partir do DOU de 18/12/2025; implementação conferida contra o simulador", "status": "CONFERIDA EM PARTE — aguardando conferência final", "aprovada": false}, "IR09": {"ente": "Todos", "tema": "Honorários e despesas da ação na base do IR", "fundamento": "Lei 7.713/1988, art. 12-A, §2º", "vigencia": "—", "fonte": "Texto legal conferido via transcrição; manual MIR da Receita não abriu daqui", "status": "CONFERIDA EM PARTE — aguardando conferência final", "aprovada": false}, "RGPS01": {"ente": "Todos (temporários e comissionados)", "tema": "RGPS do contratado temporário / só comissionado", "fundamento": "CF, art. 40, §13; EC 103/2019, art. 28; Lei 8.212/91, art. 20; portarias anuais", "vigencia": "—", "fonte": "2022–2025: PDFs oficiais gov.br; 2019: eSocial gov.br", "status": "CONFERIDA EM PARTE — aguardando conferência final", "aprovada": false}, "G01": {"ente": "Goiás", "tema": "Previdência", "fundamento": "LC 77/2010 — 23 e alterações", "vigencia": "02/2010 a 12/2020", "fonte": "https://legisla.casacivil.go.gov.br/pesquisa_legislacao/101064", "status": "CONFERIDA — aguardando aprovação individual", "aprovada": false}, "G02": {"ente": "Goiás", "tema": "Previdência", "fundamento": "LC 100/2012 — 1–2", "vigencia": "Efeitos a partir de 04/2013", "fonte": "https://legisla.casacivil.go.gov.br/api/v2/pesquisa/legislacoes/101087/pdf", "status": "CONFERIDA — aguardando aprovação individual", "aprovada": false}, "G03": {"ente": "Goiás", "tema": "Previdência", "fundamento": "LC 137/2017 — 1", "vigencia": "14,25% após 90 dias de 29/12/2016 (04/2017)", "fonte": "https://legisla.casacivil.go.gov.br/pesquisa_legislacao/101124", "status": "CONFERIDA — aguardando aprovação individual", "aprovada": false}, "G04": {"ente": "Goiás", "tema": "Previdência", "fundamento": "LC 161/2020 — 18–19", "vigencia": "Vigente", "fonte": "https://legisla.casacivil.go.gov.br/pesquisa_legislacao/103671/lei-complementar-161", "status": "CONFERIDA — aguardando aprovação individual", "aprovada": false}, "G05": {"ente": "Goiás", "tema": "Previdência", "fundamento": "LC 168/2021 — 1", "vigencia": "01/2022", "fonte": "https://legisla.casacivil.go.gov.br/pesquisa_legislacao/104720/lei-complementar-168", "status": "CONFERIDA — aguardando aprovação individual", "aprovada": false}, "G06": {"ente": "Goiás", "tema": "Saúde", "fundamento": "Lei 21.880/2023 — 1 e seguintes", "vigencia": "Não conferido nesta rodada", "fonte": "https://legisla.casacivil.go.gov.br/pesquisa_legislacao/107066/lei-21880", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "G07": {"ente": "Goiás", "tema": "Teto", "fundamento": "Lei 17.034/2010 — 3", "vigencia": "Não conferido nesta rodada", "fonte": "https://legisla.casacivil.go.gov.br/pesquisa_legislacao/88867/lei-17034", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "G08": {"ente": "Goiás", "tema": "Teto", "fundamento": "Lei 21.923/2023 — Alteração art. 3", "vigencia": "Não conferido nesta rodada", "fonte": "https://legisla.casacivil.go.gov.br/pesquisa_legislacao/107128/lei-21923", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "G09": {"ente": "Goiás", "tema": "Teto", "fundamento": "Lei 23.848/2025 — Alteração art. 3", "vigencia": "Não conferido nesta rodada", "fonte": "https://legisla.casacivil.go.gov.br/pesquisa_legislacao/111593/lei-23848", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "M01": {"ente": "Goiânia", "tema": "Previdência", "fundamento": "LC 312/2018 — 78,80,81,94", "vigencia": "Vigente desde 28/09/2018", "fonte": "https://www.goiania.go.gov.br/html/gabinete_civil/sileg/dados/legis/2018/lc_20180928_000000312.html", "status": "CONFERIDA — aguardando aprovação individual", "aprovada": false}, "M02": {"ente": "Goiânia", "tema": "Previdência", "fundamento": "LC 336/2021 — 1", "vigencia": "Publicação 29/01/2021; contribuição majorada exigível após 90 dias (05/2021)", "fonte": "https://www.goiania.go.gov.br/html/gabinete_civil/sileg/dados/legis/2021/lc_20210129_000000336.html", "status": "CONFERIDA — aguardando aprovação individual", "aprovada": false}, "M03": {"ente": "Goiânia", "tema": "Previdência", "fundamento": "LC 378/2024 — Art. 81 da LC 312", "vigencia": "Data da publicação no DOM a confirmar; a Mesa aplica a partir de 05/2024 e deixa 04/2024 e anteriores pendentes", "fonte": "https://www.goiania.go.gov.br/html/gabinete_civil/sileg/dados/legis/2018/lc_20180928_000000312.html", "status": "CONFERIDA EM PARTE — aguardando conferência final", "aprovada": false}, "M04": {"ente": "Goiânia", "tema": "Saúde", "fundamento": "Lei 8.095/2002 — 103 e ADI anotada", "vigencia": "Lei 8.347: publicação 01/12/2005, aumento exigível após 90 dias", "fonte": "https://www.goiania.go.gov.br/html/gabinete_civil/sileg/dados/legis/2002/lo_20020426_000008095.html", "status": "CONFERIDA — aguardando aprovação individual", "aprovada": false}, "M05": {"ente": "Goiânia", "tema": "Teto", "fundamento": "ADCT 87 / lei local — 87", "vigencia": "Não conferido nesta rodada", "fonte": "https://www.goiania.go.gov.br/casa-civil/legislacao-municipal/", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "A01": {"ente": "Aparecida", "tema": "Previdência", "fundamento": "LC 10/2005 e LC 14/2006, 123/2016 — Histórico arts. 79–80", "vigencia": "Não conferido nesta rodada", "fonte": "https://legisla.casacivil.go.gov.br/aparecida-de-goiania/pesquisa_legislacao/112027", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "A02": {"ente": "Aparecida", "tema": "Previdência", "fundamento": "LC 191/2021; 219/2023; 234/2024; 243/2025 — Custeio e RPC", "vigencia": "Não conferido nesta rodada", "fonte": "https://aparecidaprev.go.gov.br/leis-municipais", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "A03": {"ente": "Aparecida", "tema": "Teto", "fundamento": "Lei 2.560/2006 (referência a conferir) — Não confirmado", "vigencia": "Não conferido nesta rodada", "fonte": "https://legisla.casacivil.go.gov.br/aparecida-de-goiania/pesquisa_legislacao", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "N01": {"ente": "Anápolis", "tema": "Teto", "fundamento": "Lei 4.542/2026 — 1, 8", "vigencia": "Não conferido nesta rodada", "fonte": "https://dom.anapolis.go.gov.br/materias/126127", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "N02": {"ente": "Anápolis", "tema": "Previdência", "fundamento": "LC 457/2020 e alterações — Custeio", "vigencia": "Não conferido nesta rodada", "fonte": "https://sapl.anapolis.go.leg.br/norma/7099", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "R01": {"ente": "Rio Verde", "tema": "Teto", "fundamento": "Lei 5.907/2011 — 2", "vigencia": "Não conferido nesta rodada", "fonte": "https://www.rioverde.go.gov.br/wp-content/uploads/2021/01/Lei-no.-5907.2011-Pequeno-Valor.pdf", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "R02": {"ente": "Rio Verde", "tema": "Teto", "fundamento": "Leis 6.633/2016 e 7.458/2023 — Alterações", "vigencia": "Não conferido nesta rodada", "fonte": "https://leis.org/1yt6z", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "R03": {"ente": "Rio Verde", "tema": "Previdência", "fundamento": "Lei 182/2020 e custeio — A verificar", "vigencia": "Não conferido nesta rodada", "fonte": "https://www.rioverde.go.gov.br/estrutura/iparv-instituto-de-previdencia-e-assistencia-dos-servidores-de-rio-verde/", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "GE01": {"ente": "Goianésia", "tema": "Teto", "fundamento": "Lei 3.972/2023 — A verificar", "vigencia": "Não conferido nesta rodada", "fonte": "https://www.escavador.com/diarios/6095566/DJGO/tribunal-de-justica-suplemento/2025-07-24/1372116605/movimentacao-do-processo-202403000499803", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "GE02": {"ente": "Goianésia", "tema": "Previdência/saúde", "fundamento": "Normas locais — A localizar", "vigencia": "Não conferido nesta rodada", "fonte": "", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "V01": {"ente": "Valparaíso", "tema": "Previdência", "fundamento": "Lei 981/2013 e alterações — Custeio", "vigencia": "Não conferido nesta rodada", "fonte": "https://valparaisodegoias.go.gov.br/conselhos-municipais/conselho-municipal-de-previdencia-ipasval-2/", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "V02": {"ente": "Valparaíso", "tema": "Previdência", "fundamento": "Reforma posterior — Revogações", "vigencia": "Não conferido nesta rodada", "fonte": "https://diariooficial.valparaisodegoias.go.gov.br/materias/77391", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "V03": {"ente": "Valparaíso", "tema": "Teto/saúde", "fundamento": "Normas locais — A localizar", "vigencia": "Não conferido nesta rodada", "fonte": "https://diariooficial.valparaisodegoias.go.gov.br/", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}, "VP01": {"ente": "Vila Propício", "tema": "Teto/previdência/saúde", "fundamento": "Normas locais — A localizar", "vigencia": "Não conferido nesta rodada", "fonte": "", "status": "BLOQUEADA — não conferida redação por redação", "aprovada": false}}};
+function regraAprovada(id){ const r = BANCO_LEGIS.regras[id]; return !!(r && r.aprovada===true); }
+function statusRegra(id){ const r = BANCO_LEGIS.regras[id]; return r ? r.status : "regra não cadastrada no banco"; }
+function idRegraPrev(ente, txt, dobro){
+  if(dobro) return "M03";
+  if(ente==="estado") return /LC 161/.test(txt) ? "G04" : /LC 126|LC 137/.test(txt) ? "G03" : /LC 100/.test(txt) ? "G02" : "G01";
+  if(ente==="goiania") return /Lei 8\.095/.test(txt) ? "M04" : /LC 336/.test(txt) ? "M02" : "M01";
+  return {aparecida:"A01", anapolis:"N02", rioverde:"R03"}[ente] || null; }
 function f_ehRV(e){ return e==="rioverde"; }
-function regraPrev(ente, tipo, bruto, nm, comps, dataPag){
-  const L = PREV_LEI[ente];
-  const r = {prev:0, aliqTxt:"", fontes:[], semLei:false, motivoSemLei:"", avisos:[], base:0, meses:0};
+function regraPrev(ente, tipo, bruto, nm, comps, dataPag, opt){
+  const L = PREV_LEI[ente]; opt = opt || {};
+  const r = {prev:0, aliqTxt:"", fontes:[], semLei:false, motivoSemLei:"", avisos:[], base:0, meses:0, regras:[]};
   if(!L){ r.semLei = true; r.motivoSemLei = `Não há lei de previdência deste ente no projeto (${ENTES[ente]||ente}).`; return r; }
   let ks = (comps||[]).filter(k=>k>=190001 && k<=210012 && k%100>=1 && k%100<=12).sort((a,b)=>a-b);
   const porComp = ks.length>0;
@@ -1211,9 +1228,13 @@ function regraPrev(ente, tipo, bruto, nm, comps, dataPag){
     const fx = (tipo==="aposentado" && L.apos && L.apos.find(([a,b])=>k>=a && k<=b)) || L.ativo.find(([a,b])=>k>=a && k<=b);
     if(!fx || fx[2]==null){ r.semLei = true; r.motivoSemLei = `Há competência (${fmtK(k)}) sem lei no projeto: ${fx?fx[3]:"faixa não cadastrada"}.`; continue; }
     let bm = media, desc = "";
-    if(tipo==="aposentado" && fx[2]>0){ const p = L.piso(k); bm = Math.max(0, media - p.v); desc = p.t; if(L.avisoApos){ const av = L.avisoApos(k); if(av && !r.avisos.includes(av)) r.avisos.push(av); } }
+    let dobro = false;
+    if(tipo==="aposentado" && fx[2]>0 && opt.doencaIncap && L.pisoDoenca){ const pd = L.pisoDoenca(k);
+      if(!pd){ r.semLei = true; r.motivoSemLei = `Doença incapacitante informada, mas a regra anterior à LC 378/2024 (competência ${fmtK(k)}) não foi conferida.`; continue; }
+      bm = Math.max(0, media - pd.v); desc = pd.t; dobro = true; }
+    else if(tipo==="aposentado" && fx[2]>0){ const p = L.piso(k); bm = Math.max(0, media - p.v); desc = p.t; if(L.avisoApos){ const av = L.avisoApos(k); if(av && !r.avisos.includes(av)) r.avisos.push(av); } }
     else if(tipo==="ativo17" && L.teto17 && k>=201707){ bm = Math.min(media, tetoRGPS(k)); desc = "base limitada ao teto do RGPS ("+L.teto17+")"; }
-    soma += bm*fx[2]/100*peso; base += bm*peso;
+    soma += bm*fx[2]/100*peso; base += bm*peso; { const id = idRegraPrev(ente, fx[3], dobro); if(id && !r.regras.includes(id)) r.regras.push(id); }
     const chave = fx[2]+"|"+fx[3]+(desc?"|"+desc:""); usadas.set(chave, (usadas.get(chave)||0) + (porComp?1:n));
   }
   r.prev = soma; r.base = base;
@@ -1278,8 +1299,8 @@ const isoDe = br => { const m = br.match(/(\d{2})\/(\d{2})\/(\d{4})/); return m 
 const esc = s => String(s??"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ================= Ficha e origem dos dados ================= */
-const FIELDS = ["honCliente","processo","credor","juizo","ente","credorTipo","verbaIsenta","transito","expedicao","fase","natureza","bruto","principal","honModo","honVal","rra","irOficio","prevOficio","outras","desagio","responsavel","obs"];
-const CHECKS = ["superpref","simples","honClienteZero"];
+const FIELDS = ["honCliente","processo","credor","juizo","ente","credorTipo","verbaIsenta","remOriginal","prevRetida","transito","expedicao","fase","natureza","bruto","principal","honModo","honVal","rra","irOficio","prevOficio","outras","desagio","responsavel","obs"];
+const CHECKS = ["superpref","simples","honClienteZero","doencaIncap"];
 const TRACKED = ["ente","credorTipo","transito","expedicao","fase","bruto","principal","honModo","honVal","rra","irOficio","prevOficio","outras","superpref"];
 const NOMES = {ente:"ente devedor",credorTipo:"tipo de credor",transito:"trânsito",expedicao:"expedição",fase:"fase",bruto:"valor do ofício",principal:"principal",honModo:"honorários",honVal:"honorários",rra:"meses do RRA",irOficio:"IR",prevOficio:"previdência",outras:"outras deduções",superpref:"superpreferência"};
 const SRC_TXT = {oficio:"ofício", autos:"autos", planilha:"planilha", conservador:"conservador", texto:"petição", padrao:"padrão", manual:"à mão", advogado:"advogado", resposta:"respondido"};
@@ -1460,6 +1481,64 @@ const MESA2 = (function(){
     const vals = [A,Bmes,Buni]; const iguais = vals.every(v=>v===A);
     return {ano, A, Bmes, Buni, iguais, impacto: Math.max(...vals) - Math.min(...vals), mensal: Math.round(m), tabela:`tabela de ${ano}`,
       fonteA:"A — simulador oficial RRA da Receita (sem redução)", fonteB:"B — IN 1.500, art. 37 (red. IN 2.299/2025) + Anexo X (Lei 15.270/2025); fórmula acumulada do Anexo IV ainda não conferida"}; }
+  /* RGPS — segurado empregado/temporário/comissionado (rodada 4). Uma linha por portaria; antes de 2019: não cadastrado (pendente).
+     "unica": alíquota única da faixa sobre todo o salário de contribuição (até 02/2020); "progressiva": por faixa (EC 103/2019, art. 28, desde 03/2020). */
+  const RGPS_TAB = [
+    [201901,201912,"unica",[[175181,8],[291972,9],[583945,11]],583945,"Portaria ME nº 9/2019, Anexo II (tabela divulgada pelo eSocial/gov.br)"],
+    [202001,202002,"unica",[[183029,8],[305052,9],[610106,11]],610106,"Portaria SEPRT/ME nº 3.659/2020, Anexo II (01/01 a 29/02/2020)"],
+    [202003,202012,"progressiva",[[104500,7.5],[208960,9],[313440,12],[610106,14]],610106,"Portaria SEPRT/ME nº 3.659/2020, Anexo III (desde 03/2020)"],
+    [202101,202112,"progressiva",[[110000,7.5],[220348,9],[330522,12],[643357,14]],643357,"Portaria SEPRT/ME nº 477/2021, Anexo II"],
+    [202201,202212,"progressiva",[[121200,7.5],[242735,9],[364103,12],[708722,14]],708722,"Portaria Interministerial MTP/ME nº 12/2022, Anexo II"],
+    [202301,202304,"progressiva",[[130200,7.5],[257129,9],[385694,12],[750749,14]],750749,"Portaria Interministerial MPS/MF nº 26/2023, Anexo II"],
+    [202305,202312,"progressiva",[[132000,7.5],[257129,9],[385694,12],[750749,14]],750749,"Portaria Interministerial MPS/MF nº 26/2023, Anexo II-A (red. Portaria nº 27/2023)"],
+    [202401,202412,"progressiva",[[141200,7.5],[266668,9],[400003,12],[778602,14]],778602,"Portaria Interministerial MPS/MF nº 2/2024, Anexo II"],
+    [202501,202512,"progressiva",[[151800,7.5],[279388,9],[419083,12],[815741,14]],815741,"Portaria Interministerial MPS/MF nº 6/2025, Anexo II"],
+    [202601,202612,"progressiva",[[162100,7.5],[290284,9],[435427,12],[847555,14]],847555,"Portaria Interministerial MPS/MF nº 13/2026, Anexo II"]];
+  function rgpsTabela(k){ return RGPS_TAB.find(t=>k>=t[0] && k<=t[1]) || null; }
+  function rgpsContrib(k, sc){ // centavos → {valor, teto, fonte} | null (sem tabela)
+    const t = rgpsTabela(k); if(!t) return null; const b = Math.min(Math.max(0,sc), t[4]); let v = 0;
+    if(t[2]==="unica"){ const fx = t[3].find(f=>b<=f[0]) || t[3][t[3].length-1]; v = b*fx[1]/100; }
+    else { let ant = 0; for(const [lim, al] of t[3]){ if(b>ant){ v += (Math.min(b,lim)-ant)*al/100; } ant = lim; } }
+    return {valor: Math.round(v), teto: t[4], fonte: t[5], tipo: t[2]}; }
+  /* Diferença devida ao RGPS sobre parcelas pagas judicialmente: contribuição sobre (remuneração original + diferença), limitada ao teto,
+     menos a contribuição já retida (ou, sem ela, a devida sobre a remuneração original). Não inventa remuneração nem retenção. */
+  function rgpsDiferenca(comps){
+    const r = {valor:0, estado:"CALCULADO", memoria:[], pendencias:[], fontes:new Set(), tetoAtingido:0};
+    if(!comps || !comps.length){ r.estado = "PENDENTE"; r.valor = null; r.pendencias.push("Sem competências identificadas."); return r; }
+    for(const c of comps){
+      const t = rgpsTabela(c.k);
+      if(!t){ r.estado = "PENDENTE"; r.pendencias.push(`Competência ${c.k}: tabela do RGPS não cadastrada.`); continue; }
+      if(c.original==null){ r.estado = "PENDENTE"; r.pendencias.push(`Competência ${c.k}: remuneração original não informada.`); continue; }
+      if(c.original>=t[4]){ r.tetoAtingido++; r.memoria.push(`${c.k}: remuneração original já no teto (${t[4]/100}): sem contribuição adicional.`); r.fontes.add(t[5]); continue; }
+      const tot = rgpsContrib(c.k, c.original + (c.diferenca||0)).valor;
+      const ja = c.retido!=null ? c.retido : rgpsContrib(c.k, c.original).valor;
+      const ad = Math.max(0, tot - ja); r.valor += ad; r.fontes.add(t[5]);
+      r.memoria.push(`${c.k}: devido ${tot/100} − ${c.retido!=null?"retido":"devido sobre a original"} ${ja/100} = ${ad/100}`);
+    }
+    if(r.estado==="PENDENTE") r.valor = null; r.fontes = [...r.fontes]; return r; }
+  /* Composição da base do IR (rodada 4). Tema 808/STF e IN 1.500, art. 36, §4º: juros de mora pelo atraso de remuneração
+     (emprego, cargo ou função) não sofrem IR. SELIC não é presumida isenta. Honorários e despesas da ação: dedução legal
+     (Lei 7.713/88, art. 12-A, §2º) proporcional aos rendimentos tributáveis — informada à parte, porque a retenção da fonte
+     pagadora pode não considerá-la (o cedente recupera no ajuste anual; o cessionário recebe o valor retido). */
+  function irComposicao(p){
+    const r = {memoria:[], pendencias:[], individualizado:true};
+    const bruto = p.bruto||0, jm = p.juros_mora, sel = p.selic||0, prev = p.prev||0, isento = p.principal_isento||0;
+    let jmExc = 0;
+    if(jm!=null && jm>0){
+      if(p.remuneratoria){ jmExc = jm; r.memoria.push(`Juros de mora ${jm/100}: não tributáveis (Tema 808/STF; IN 1.500, art. 36, §4º).`); }
+      else { r.memoria.push(`Juros de mora ${jm/100} mantidos na base: verba não identificada como remuneração de emprego, cargo ou função.`); r.pendencias.push("Natureza dos juros de mora não confirmada como remuneratória (Tema 808 não aplicado)."); }
+    }
+    if(jm==null && p.ha_juros){ r.individualizado = false; r.pendencias.push("Juros de mora não individualizados no documento."); }
+    if(sel>0){ r.individualizado = false; r.pendencias.push(`SELIC de ${sel/100} sem separação entre correção e juros: não presumida isenta (mantida na base).`); }
+    const trib = Math.max(0, bruto - jmExc - isento);
+    r.base_retencao = Math.max(0, trib - prev);
+    r.memoria.push(`Base da retenção: ${bruto/100} − juros isentos ${jmExc/100} − principal isento ${isento/100} − previdência ${prev/100} = ${r.base_retencao/100}.`);
+    const desp = (p.honorarios||0) + (p.despesas||0);
+    const tot = bruto; r.proporcao = tot>0 ? trib/tot : 0;
+    r.ded_honorarios = Math.round(desp * r.proporcao);
+    r.base_legal = Math.max(0, r.base_retencao - r.ded_honorarios);
+    if(desp>0) r.memoria.push(`Dedução legal de honorários/despesas (Lei 7.713/88, art. 12-A, §2º): ${desp/100} × ${(r.proporcao*100).toFixed(4)}% tributável = ${r.ded_honorarios/100}; base para o ajuste ${r.base_legal/100}.`);
+    return r; }
   const NATUREZA = {
     danos_morais: {classe:"INDENIZATORIA", naoIncide:true, fundamento:"Súmula 498/STJ (indenização por dano moral), com natureza comprovada no título"},
     salario: {classe:"REMUNERATORIA"}, salarial:{classe:"REMUNERATORIA"}, data_base:{classe:"REMUNERATORIA"}, horas_extras:{classe:"REMUNERATORIA"},
@@ -1720,6 +1799,15 @@ const MESA2 = (function(){
   }
 
   /* ---------- snapshot único (UI, parecer PDF e dossiê) ---------- */
+  /* Resumo para a proposta comercial: o líquido só é VALIDADO quando nenhum desconto está estimado, pendente, divergente ou só informado. */
+  function resumoLiquido(s){
+    const C = s.campos || {}, NOMES = {bruto:"Bruto", ir:"IR", prev:"Previdência", saude:"Saúde (IMAS/IPASGO)", outras:"Outras retenções", honorarios:"Honorários contratuais", liquido:"Líquido"};
+    const FRACO = new Set(["PENDENTE","ESTIMADO","DIVERGENTE","INFORMADO","NAO_DISCRIMINADO","NAO_IDENTIFICADO"]);
+    const pend = Object.keys(NOMES).filter(k=>C[k] && FRACO.has(C[k].estado)).map(k=>({rubrica:NOMES[k], estado:C[k].estado, rotulo:ROTULO[C[k].estado]||C[k].estado, motivo:(C[k].nota||C[k].fonte||"").slice(0,300)}));
+    const lq = C.liquido || {};
+    const tipo = lq.valor==null ? "PENDENTE" : (pend.length || s.financeiro==="C") ? "ESTIMADO" : "VALIDADO";
+    return {tipo, valor: lq.valor==null ? null : lq.valor, pendentes: pend};
+  }
   function linhas(s){
     const L = []; const add = (rub, c, fonte) => L.push([rub, c ? fmt(c.valor) : "—", c ? (ROTULO[c.estado]||c.estado) : "pendente", fonte || (c && c.fonte) || ""]);
     const C = s.campos || {};
@@ -1730,9 +1818,9 @@ const MESA2 = (function(){
   }
 
   return {VERSAO, REGRAS, TOL, ROTULO, DOC_OK, cent, reais, fmt, comp, sha256, canon, hashDe, regraAtiva, regrasAtivas, proporAlteracao, statusFonte,
-    conciliar, resolverLiquido, avaliarIR, irTabela, irCenarios, reducaoAnexoX, avaliarPrev, avaliarSaude, avaliarHonorarios, avaliarTeto, modalidade,
+    conciliar, resolverLiquido, avaliarIR, irTabela, irCenarios, reducaoAnexoX, RGPS_TAB, rgpsTabela, rgpsContrib, rgpsDiferenca, irComposicao, avaliarPrev, avaliarSaude, avaliarHonorarios, avaliarTeto, modalidade,
     resolverRequisicoes, selecionarBeneficiario, contaVigente, auditarCompetencias, checarRRA, checarJuros, avaliarCessao, avaliarPagamentos,
-    hashAprovacao, aprovacaoValida, gates, lerGerfin, linhas};
+    hashAprovacao, aprovacaoValida, gates, lerGerfin, linhas, resumoLiquido};
 })();
 if(typeof module!=="undefined" && module.exports) module.exports = MESA2;
 
@@ -1761,7 +1849,7 @@ function fonteTxt(s){
   return s==="autos" ? "cálculo nos autos" : s==="advogado" ? "informado pelo advogado" : s==="manual" ? "digitado, sem documento" : s==="padrao" ? "padrão da Mesa (sem documento)" : s ? (SRC_TXT[s]||s) : "—";
 }
 function nucleo2(u){
-  const f = u.f, c = M2.cent, C = {}, imp = [], pend = [], eqs = [];
+  const f = u.f, c = M2.cent, C = {}, imp = [], pend = [], eqs = [], avisosPre = [];
   const G = leitura.gerfin && leitura.gerfin.vigente;
   const editado = ["manual","advogado"].some(x=>[src.bruto,src.prevOficio,src.irOficio,src.outras,src.honVal,src.honModo].includes(x));
   let conc = null, liqRecG = null, pendLiq = null;
@@ -1776,22 +1864,27 @@ function nucleo2(u){
     const pOf = num(f.prevOficio);
     if(DOC_SRC(src.prevOficio) && f.prevOficio.trim()!=="" && !isNaN(pOf)) C.prev = m2c(c(pOf), pOf>0 ? "CONFIRMADO_DOCUMENTO" : leitura.semIncidencia ? "NAO_APLICAVEL_COM_FUNDAMENTO" : "ZERO_EXPRESSO", fonteTxt(src.prevOficio), leitura.semIncidencia && !(pOf>0) ? "Contadoria classificou a verba como sem incidência." : "");
     else if(u.prevSemLei) C.prev = m2c(null, "PENDENTE", "sem lei cadastrada", u.prevRegra);
+    else if(TEMPORARIO(f.credorTipo) && u.rgps && u.rgps.valor!=null) C.prev = m2c(u.rgps.valor, regraAprovada("RGPS01") ? "CALCULADO_POSITIVO" : "ESTIMADO", "RGPS por competência (regra RGPS01: " + statusRegra("RGPS01") + ")", u.prevRegra);
     else if(!SERVIDOR(f.credorTipo)) C.prev = m2c(0, servDoc ? "NAO_APLICAVEL_COM_FUNDAMENTO" : "ESTIMADO", servDoc ? fonteTxt(src.credorTipo) : "classificação do credor pela leitura automática", u.prevRegra);
-    else C.prev = m2c(c(u.prev), "ESTIMADO", "calculada pela Mesa (regra não aprovada no banco de regras)", u.prevNota);
+    else { const ids = u.prevRegrasIds || []; const ok = ids.length && ids.every(regraAprovada);
+      C.prev = m2c(c(u.prev), ok ? (c(u.prev)>0 ? "CALCULADO_POSITIVO" : "CALCULADO_ZERO") : "ESTIMADO", ok ? "calculada por regra aprovada ("+ids.join(", ")+")" : "calculada pela Mesa — regras " + (ids.length ? ids.map(i=>i+": "+statusRegra(i)).join("; ") : "não identificadas"), u.prevNota); }
     const iOf = num(f.irOficio);
     const isentoAdv = (f.credorTipo==="indenizacao" && src.credorTipo==="advogado") || (f.verbaIsenta && src.verbaIsenta==="advogado");
     if(DOC_SRC(src.irOficio) && f.irOficio.trim()!=="" && !isNaN(iOf)) C.ir = m2c(c(iOf), iOf>0 ? "CONFIRMADO_DOCUMENTO" : "ZERO_EXPRESSO", fonteTxt(src.irOficio), iOf>0 ? "" : "Retenção zero no documento: não prova isenção legal.");
     else if(isentoAdv) C.ir = m2c(0, "NAO_INCIDE", "natureza confirmada pelo advogado", u.irRegra);
     else if(!FEDERAL(f.ente) && leitura.semIncidencia) C.ir = m2c(0, "ZERO_EXPRESSO", "cálculo da contadoria (CUC): verba sem incidência", "Classificação do cálculo oficial; não é declaração de isenção legal.");
     else if(u.irPendente) C.ir = m2c(null, "PENDENTE", "—", u.irNota);
-    else if(!FEDERAL(f.ente) && u.nm>0 && /^RRA|recalculado|Isento pelo RRA/i.test(u.irNota||"") && !(leitura.jurosMora>0) && C.prev && M2.DOC_OK.has(C.prev.estado))
+    else if(!FEDERAL(f.ente) && u.nm>0 && /^RRA|recalculado|Isento pelo RRA/i.test(u.irNota||"") && C.prev && M2.DOC_OK.has(C.prev.estado) && u.irComp && (u.irComp.individualizado && !u.irComp.pendencias.length || c(u.ir)===0))
     { const cen = MESA2.irCenarios(c(Math.max(0,(u.irObj&&u.irObj.base)||0)), Math.max(1,u.nm), 2026); u.irCen = cen;
       const notaAno = "Tabela de 2026 usada como referência estimativa (pagamento previsto em ano posterior usa a lei vigente até sair a nova tabela; ao mudar a lei, reprocessar os pendentes).";
       if(cen && !cen.iguais){ C.ir = m2c(c(u.ir), "DIVERGENTE", "RRA "+u.nm+" meses × tabela 2026 — cenários A × B", `A (simulador oficial, sem redução): ${M2.fmt(cen.A)}. B (com redução da Lei 15.270): leitura mensal ${M2.fmt(cen.Bmes)}; leitura única ${M2.fmt(cen.Buni)}. Impacto até ${M2.fmt(cen.impacto)} no líquido. ${notaAno}`);
         pend.push(`IR: cenários A × B divergem (A ${M2.fmt(cen.A)}; B ${M2.fmt(Math.min(cen.Bmes,cen.Buni))} a ${M2.fmt(Math.max(cen.Bmes,cen.Buni))}). Impacto até ${M2.fmt(cen.impacto)}. Revisão do advogado.`); }
-      else C.ir = m2c(c(u.ir), u.ir>0 ? "CALCULADO_POSITIVO" : "CALCULADO_ZERO", `RRA ${u.nm} meses × tabela 2026 — cenários A e B coincidem`, (u.ir>0 ? "" : "IR calculado em zero pela tabela; não é isenção legal. ") + `A = B = ${M2.fmt(c(u.ir))}. ${notaAno}`); }
+      else C.ir = m2c(c(u.ir), u.ir>0 ? "CALCULADO_POSITIVO" : "CALCULADO_ZERO", `RRA ${u.nm} meses × tabela 2026 — cenários A e B coincidem`, (u.ir>0 ? "" : "IR calculado em zero pela tabela; não é isenção legal. ") + `A = B = ${M2.fmt(c(u.ir))}. ` + (u.irComp && u.irComp.pendencias.length ? "Mesmo com a base conservadora (" + u.irComp.pendencias.join(" ") + ") o imposto é zero. " : "") + notaAno); }
     else if(u.nm>0 && u.ir===0 && u.irObj && u.irObj.faixa==="isento") C.ir = m2c(0, "CALCULADO_ZERO", `RRA ${u.nm} meses pela tabela`, "Base mensal na faixa isenta.");
-    else C.ir = m2c(c(u.ir), "ESTIMADO", "calculado pela Mesa (regra não aprovada)", u.irNota);
+    else { C.ir = m2c(c(u.ir), "ESTIMADO", "calculado pela Mesa (regra não aprovada)", u.irNota);
+      if(u.irComp && u.irComp.pendencias.length && c(u.ir)>0) pend.push("IR: componentes não individualizados — " + u.irComp.pendencias.join(" ")); }
+    if(u.irComp && u.irComp.ded_honorarios>0 && c(u.ir)>0 && u.nm>0){ const t = MESA2.irTabela(u.irComp.base_legal, Math.max(1,u.nm), 2026);
+      if(t) avisosPre.push(`IR no ajuste anual (informativo): com a dedução legal de honorários/despesas (Lei 7.713/88, art. 12-A, §2º; ${M2.fmt(u.irComp.ded_honorarios)}, proporcional à parte tributável), o IR devido seria ${M2.fmt(t.ir)}. A retenção na fonte pode não considerar a dedução; a diferença é recuperada pelo cedente na declaração e não aumenta o valor recebido pelo cessionário. Os honorários destacados já saem uma única vez do disponível.`); }
     const oOf = num(f.outras);
     if(f.outras.trim()!=="" && !isNaN(oOf)) C.saude = m2c(c(oOf), DOC_SRC(src.outras) ? (oOf>0 ? "CONFIRMADO_DOCUMENTO" : "ZERO_EXPRESSO") : "INFORMADO", fonteTxt(src.outras));
     else if(!SERVIDOR(f.credorTipo) && !TEMPORARIO(f.credorTipo)) C.saude = m2c(0, servDoc ? "NAO_APLICAVEL_COM_FUNDAMENTO" : "ESTIMADO", servDoc ? "credor não é servidor" : "classificação do credor pela leitura automática");
@@ -1848,7 +1941,7 @@ function nucleo2(u){
   if(leitura.nomeDiverge) pend.push(`Nome do credor diferente entre documentos (${leitura.nomeDiverge}).`);
   if(!CONFIAVEL(src.ente)) pend.push("Devedor não identificado com segurança.");
   if(!FEDERAL(f.ente) && !f.transito) pend.push("Trânsito em julgado não localizado.");
-  const TA = M2.avaliarTeto({ente:f.ente, transito:f.transito, expedicao:f.expedicao}, teto); const avisos = [];
+  const TA = M2.avaliarTeto({ente:f.ente, transito:f.transito, expedicao:f.expedicao}, teto); const avisos = [...avisosPre];
   if(!u.T.valor && !(u.mod==="Precatório" && leitura.precExpedido)) pend.push("Teto da RPV indefinido: " + (u.T.aviso || "lei local não confirmada."));
   if(TA.revisao_transicao){ const b = c(u.bruto), lo = Math.min(TA.teto_defensavel, TA.teto_questionado), hi = Math.max(TA.teto_defensavel, TA.teto_questionado);
     avisos.push(TA.motivos.join(" ") + (b!=null && b>lo && b<=hi ? " O valor fica entre os dois tetos: pelo Tema 792 vale o teto do trânsito; há risco de o ente ou o juízo aplicar a lei nova." : " A modalidade é a mesma pelas duas leis.")); }
@@ -1875,6 +1968,7 @@ function textoSnap(sn){
   const L = [];
   L.push(`Mesa ${sn.versao} · regras ${sn.regras.release} (sha256 ${sn.regras.sha256.slice(0,12)}…) · regras ativas: ${sn.regras.ativas.length ? sn.regras.ativas.join(", ") : "nenhuma (todas em RASCUNHO)"}`);
   L.push(`Nível: ${sn.nivel}${sn.inconclusivo && sn.inconclusivo.length ? " (INCONCLUSIVA)" : ""} · Gate financeiro: ${sn.financeiro} · Gate jurídico: ${sn.juridico} · Operacional: ${sn.gates.operacional}`);
+  { const R = M2.resumoLiquido(sn); L.push(`Líquido ${R.tipo}${R.tipo==="ESTIMADO"?" (não é valor definitivo)":""}: ${R.valor==null?"—":M2.fmt(R.valor)}`); R.pendentes.forEach(p=>L.push(`  • ${p.rubrica}: ${p.rotulo}${p.motivo?" — "+p.motivo:""}`)); }
   (sn.inconclusivo||[]).forEach(m=>L.push("  ? "+m));
   if(sn.validacoes && sn.validacoes.itens.length){ L.push("Informações validadas pelo advogado:"); sn.validacoes.itens.forEach(x=>L.push(`  - ${x.nome}: ${x.atual} · por ${x.por||"—"} em ${x.em?new Date(x.em).toLocaleDateString("pt-BR"):"—"} · justificativa: ${x.just||"FALTA"}${x.doc?" · documento: "+x.doc:""}${x.orig!=null?" · documento oficial: "+x.orig+(x.resolvido?" (divergência resolvida)":" (DIVERGÊNCIA NÃO RESOLVIDA)"):""}`)); }
   if(sn.eventos){ const ev = sn.eventos;
@@ -1899,6 +1993,8 @@ function calc(){
   // Mostrar/ocultar campo de verba isenta conforme tipo de credor
   const isServ = SERVIDOR(f.credorTipo);
   $("wrapVerbaIsenta").style.display = isServ ? "" : "none";
+  $("wrapTemp").style.display = $("credorTipo").value==="temporario" ? "" : "none";
+  $("wrapDoenca").style.display = $("credorTipo").value==="aposentado" && $("ente").value==="goiania" ? "" : "none";
   if(!isServ) $("verbaIsenta").value = "";
   let verbaIsenta = isServ ? f.verbaIsenta : "";
 
@@ -1940,8 +2036,16 @@ function calc(){
   const honSobrePrincipal = (f.honModo==="pct"||f.honModo==="valor") ? principal*(honPct/100) : 0;
 
   const prevOf = num(f.prevOficio);
-  let prev = 0, prevNota = "", prevRegra = "", prevCorrigida = false, prevSemLei = false;
-  if(TEMPORARIO(f.credorTipo)){ prevNota = "PENDENTE: RGPS"; prevSemLei = true; prevRegra = "Contratado temporário ou ocupante só de cargo em comissão: vinculado ao RGPS (CF, art. 40, §13), não ao RPPS. A contribuição segue as alíquotas progressivas do RGPS por competência (EC 103/2019, art. 28; Lei 8.212/91), limitadas ao teto; a tabela histórica não está cadastrada. Usar o valor do ofício/cálculo oficial."; }
+  let prev = 0, prevNota = "", prevRegra = "", prevCorrigida = false, prevSemLei = false, rgps = null, prevRegrasIds = [];
+  if(TEMPORARIO(f.credorTipo) && !(prevOf>0) && num(f.remOriginal)>0){
+    const comps = ((leitura.titulo && leitura.titulo.competencias) || []).filter(k=>k>=190001).sort((a,b)=>a-b);
+    const n = comps.length, cc = MESA2.cent, ro = cc(num(f.remOriginal)), ret = num(f.prevRetida);
+    const lista = n ? comps.map(k=>({k, original: ro, diferenca: Math.round(cc(Math.max(0,bruto))/n), retido: isNaN(ret) || f.prevRetida.trim()==="" ? null : Math.round(cc(ret)/n)})) : [];
+    rgps = MESA2.rgpsDiferenca(lista);
+    if(rgps.valor==null){ prevNota = "PENDENTE: RGPS"; prevSemLei = true; prevRegra = "RGPS do temporário/comissionado: " + (rgps.pendencias.join(" ") || "faltam competências.") + " A Mesa não inventa remuneração nem contribuição anterior."; }
+    else { prev = rgps.valor/100; prevNota = "RGPS (estimativa por competência)"; prevRegra = `RGPS do temporário/comissionado (CF, art. 40, §13; EC 103/2019, art. 28): contribuição sobre (remuneração original + diferença), limitada ao teto de cada competência, menos a já retida. Diferença por competência = crédito ÷ ${n} meses (aproximação: inclui correção e juros). ${rgps.tetoAtingido? rgps.tetoAtingido+" competência(s) já no teto, sem contribuição adicional. ":""}Fontes: ${rgps.fontes.join("; ")}.`; }
+  }
+  else if(TEMPORARIO(f.credorTipo)){ prevNota = "PENDENTE: RGPS"; prevSemLei = true; prevRegra = "Contratado temporário ou ocupante só de cargo em comissão: vinculado ao RGPS (CF, art. 40, §13), não ao RPPS. A contribuição segue as alíquotas progressivas do RGPS por competência (EC 103/2019, art. 28; Lei 8.212/91), limitadas ao teto; a tabela histórica não está cadastrada. Usar o valor do ofício/cálculo oficial, ou informar a remuneração original da época e a contribuição já retida."; }
   else if(!SERVIDOR(f.credorTipo)){ prevNota = "Não incide"; prevRegra = f.credorTipo==="beneficio" ? "Benefício do RGPS pago pelo INSS: não há contribuição." : f.credorTipo==="loas" ? "Benefício assistencial (LOAS/BPC): não há contribuição previdenciária." : f.credorTipo==="restituicao" ? "Restituição de valores descontados indevidamente: não é remuneração nova, então não há contribuição previdenciária." : "Credor não é servidor público: não há contribuição."; }
   else if(verbaIsenta || (regraLegalDetectada && regraLegalDetectada.prevIsento)){
     prevNota = "Não incide (verba isenta)";
@@ -1954,7 +2058,8 @@ function calc(){
     const comps = (leitura.titulo && leitura.titulo.competencias) || [];
     if(fed){ prevSemLei = true; prevRegra = "Servidor federal com PSS zerado no ofício: as alíquotas são progressivas por faixa (EC 103/2019, art. 11; antes de 03/2020, 11% pela Lei 10.887/2004). A Mesa não calcula sem as remunerações mensais: informe o PSS do ofício."; prevNota = "Falta base legal"; }
     else {
-      const R = regraPrev(f.ente, f.credorTipo, Math.max(0,bruto), nm, comps, exp || hoje());
+      const R = regraPrev(f.ente, f.credorTipo, Math.max(0,bruto), nm, comps, exp || hoje(), {doencaIncap: f.credorTipo==="aposentado" && !!f.doencaIncap});
+      prevRegrasIds = R.regras || [];
       if(R.semLei){ prevSemLei = true; prevNota = "Falta base legal"; prevRegra = R.motivoSemLei + " Informe a previdência do ofício ou envie a lei."; prev = 0; }
       else {
         prev = R.prev; prevNota = (PREV_LEI[f.ente].nome) + " (" + R.aliqTxt + ")";
@@ -1965,6 +2070,9 @@ function calc(){
   }
 
   let irComprador = 0;
+  const remun = SERVIDOR(f.credorTipo) || TEMPORARIO(f.credorTipo);
+  const irComp = MESA2.irComposicao({bruto: MESA2.cent(Math.max(0,bruto)), juros_mora: leitura.jurosMora!=null ? MESA2.cent(leitura.jurosMora) : null, selic: leitura.selic>0 ? MESA2.cent(leitura.selic) : 0,
+    prev: MESA2.cent(prev||0), remuneratoria: remun, honorarios: MESA2.cent((typeof hon==="number"?hon:0) + (typeof honCli==="number"?honCli:0)), ha_juros: false});
   let irPendente = false; let irObj = {ir:0, mensal:0, faixa:"isento", base:0}, irNota = "", irRegra = "", irSemConferencia = false, irCorrigido = false, irRefeito = false, irDiverge = null;
   const irOf = num(f.irOficio);
   if(f.credorTipo==="indenizacao"){ irNota = "Isento"; irRegra = "Indenização por dano moral: não incide imposto de renda."; }
@@ -2001,7 +2109,7 @@ function calc(){
     else { const b = Math.max(0, bruto); irObj = {ir:b*0.03, mensal:0, faixa:"3%", base:b}; irNota = "Estimativa 3% (Lei 10.833/2003, art. 27; regra não aprovada)"; irRegra = `${ced}Crédito federal que não é RRA: retenção de 3% sobre o valor pago, sem deduções (art. 33; Lei 10.833/2003, art. 27). Dispensada se o rendimento for isento ou não tributável, mediante declaração ao banco (art. 33, §1º). ${simplesNota}`; }
   }
   else if(!fed && nm>0){
-    const jm = (leitura.jurosMora>0 && leitura.jurosMora<bruto) ? leitura.jurosMora : 0; const baseIR = Math.max(0, bruto - jm - prev);
+    const jm = (remun && leitura.jurosMora>0 && leitura.jurosMora<bruto) ? leitura.jurosMora : 0; const baseIR = Math.max(0, bruto - jm - prev);
     irObj = irRRA(baseIR, nm);
     irNota = `RRA ${nm} meses`;
     irRegra = `IR pelo RRA (Lei 7.713/88, art. 12-A): base de ${brl(baseIR)} = ofício ${brl(bruto)}${jm>0?` − juros de mora ${brl(jm)} (não sofrem IR: Tema 808/STF)`:""} − previdência ${brl(prev)}. Base mensal: ${brl(baseIR)} ÷ ${nm} meses = ${brl(irObj.mensal)}, faixa ${irObj.faixa}. IR do mês × ${nm} meses = ${brl(irObj.ir)}. Mesmo critério da contadoria do TJGO: os honorários contratuais não saem da base do IR nem da previdência. A redução da Lei 15.270/2025 (Lei 9.250, art. 3º-A) não se aplica ao RRA: vale para a incidência mensal e, por extensão expressa, só para o 13º salário (§3º).`;
@@ -2015,7 +2123,7 @@ function calc(){
   else if(f.irOficio.trim()!=="" && irOf===0 && !(nm>0) && leitura.irCuc && leitura.irCuc.ded===0 && leitura.irCuc.baseMensal>0 && leitura.irCuc.baseMensal<=IR_FAIXAS[0][0]){ irObj = {ir:0, mensal:leitura.irCuc.baseMensal, faixa:"isento", base:0}; irNota = "Isento (conferido pela contadoria)"; irRegra = `A contadoria apurou base mensal de ${brl(leitura.irCuc.baseMensal)} no RRA, abaixo da faixa de isenção (${brl(IR_FAIXAS[0][0])}). IR zero confirmado.`; }
   else if(f.irOficio.trim()!=="" && irOf===0 && !(nm>0)){ irObj = {ir:0, mensal:0, faixa:"do ofício", base:0}; irNota = "Zero no ofício, sem conferência"; irRegra = "O ofício traz IR zero, mas faltam o principal separado ou o número de meses do RRA para conferir."; irSemConferencia = true; }
   else {
-    const jm = (leitura.jurosMora>0 && leitura.jurosMora<bruto) ? leitura.jurosMora : 0; const baseIR = Math.max(0, bruto - jm - prev);
+    const jm = (remun && leitura.jurosMora>0 && leitura.jurosMora<bruto) ? leitura.jurosMora : 0; const baseIR = Math.max(0, bruto - jm - prev);
     if(!(nm>0)){ irObj = {ir:0, mensal:0, faixa:"pendente", base:baseIR}; irPendente = true; }
     else irObj = irRRA(baseIR, nm);
     irNota = nm>0 ? `RRA ${nm} meses` : "PENDENTE: faltam os meses do RRA";
@@ -2087,7 +2195,7 @@ function calc(){
   if(leitura.particularPorOficio && sServ>0) add("MÉDIO", `O ofício veio com previdência zero e IR preenchido, e a Mesa classificou como "particular" (não servidor). Porém há ${sServ} menção(ões) a termos de servidor no processo (contracheque, matrícula, cargo). CONFERIR: se for servidor, a previdência está zerada indevidamente.`);
   if(irCorrigido) add("MÉDIO", `O ofício veio com IR zero, mas o RRA dá ${brl(ir)}. Usado o valor recalculado.`);
   ultimo = {f, bruto, principal, principalInformado, hon, honPct, prev, prevNota, prevRegra, ir, irObj, irNota, irRegra, outras, base, des, preco, T, mod, modNota, R, nm, fed, liqTrib, liqRecalc, difLiq, divergeLiq, prevCorrigida, prevSemLei, irCorrigido, irSemConferencia, irRefeito, pergMeses, pergCred, irDiverge, liqTribRef, semDestaque, liqComDestaque, irComprador, prevC, irC, honCli, honCliPct, honCliRespondido};
-  ultimo.irPendente = irPendente;
+  ultimo.irPendente = irPendente; ultimo.irComp = irComp; ultimo.rgps = rgps; ultimo.prevRegrasIds = prevRegrasIds;
   try{ ultimo.snap = nucleo2(ultimo); }catch(e){ ultimo.snap = null; console.error(e); }
   if(ultimo.snap){ const g2 = ultimo.snap.gates, lq = ultimo.snap.campos.liquido;
     if(lq && lq.valor!=null) ultimo.base = M2.reais(lq.valor);
@@ -2462,6 +2570,9 @@ function renderM2(u){
   const NV = {VERDE:["ok","VERDE — VALIDADO","Pode seguir para proposta dentro dos parâmetros autorizados (nesta fase de testes, ainda com aprovação manual)."], AMARELO:["warn","AMARELO — REVISÃO NECESSÁRIA","Encaminhar ao advogado."], VERMELHO:["bad","VERMELHO — AQUISIÇÃO BLOQUEADA","Não fazer proposta sem resolver o impedimento."]}[sn.nivel] || ["warn","—",""];
   $("m2Nivel").innerHTML = `<div class="m2nivel ${NV[0]}"><b>${NV[1]}${sn.inconclusivo && sn.inconclusivo.length ? " · INCONCLUSIVA" : ""}</b><span>${esc(NV[2])}</span></div>`;
   renderValid(sn);
+  { const R = M2.resumoLiquido(sn), cls = {VALIDADO:"ok", ESTIMADO:"warn", PENDENTE:"bad"}[R.tipo];
+    const tit = R.tipo==="VALIDADO" ? "Líquido VALIDADO" : R.tipo==="ESTIMADO" ? "Líquido ESTIMADO — não é valor definitivo" : "Líquido PENDENTE";
+    $("m2Liq").innerHTML = `<div class="m2nivel ${cls}"><b>${tit}: ${R.valor==null?"—":esc(M2.fmt(R.valor))}</b>${R.pendentes.length?`<span>Descontos que impedem a validação:</span><ul style="margin:4px 0 0 18px">${R.pendentes.map(p=>`<li><b>${esc(p.rubrica)}</b> — ${esc(p.rotulo)}${p.motivo?": "+esc(p.motivo):""}</li>`).join("")}</ul>`:"<span>Todos os descontos têm origem documental ou regra validada.</span>"}</div>`; }
   $("m2Gates").innerHTML = `<span class="pill ${cor[sn.financeiro]}">Financeiro ${sn.financeiro}</span> <span class="pill ${cor[sn.juridico]}">Jurídico ${sn.juridico}</span> <span class="pill ${cor[sn.gates.operacional]||"warn"}">Operacional: ${esc(sn.gates.operacional.replace("_"," ").toLowerCase())}</span>`;
   $("m2Tab").innerHTML = linhasSnap(sn).map(r=>`<tr><td>${esc(r[0])}</td><td style="text-align:right;white-space:nowrap">${esc(r[1])}</td><td>${esc(r[2])}</td><td class="m2fonte">${esc(r[3])}</td></tr>`).join("");
   const ex = [];
@@ -3217,6 +3328,7 @@ function analisarTexto(){
   if(S && !(O.prev!=null) && !(C.prev!=null) && S.pss){ ficha.prevOficio = /N/i.test(S.pss) ? "0" : (S.pssValor>0 ? numInput(S.pssValor) : ficha.prevOficio); if(/N/i.test(S.pss) || S.pssValor>0) src.prevOficio = "autos"; }
   if(S && !ficha.credor && S.autor) ficha.credor = S.autor.trim();
   leitura.jurosMora = (O.juros!=null && O.selic!=null) ? O.juros : (C.jurosMora!=null ? C.jurosMora : null);
+  leitura.selic = O.selic!=null ? O.selic : (C.selic!=null ? C.selic : null);
   leitura.rpvSucumbencial = E.rpvSucumbencial || 0;
   try{ leitura.titulo = conferirTitulo(paginas); }catch(e){ leitura.titulo = null; console.log('titulo', e); }
   { const ocult = []; paginas.forEach(p=>{ const m = p.match(/Movimenta[çc][ãa]o\s+(\d+)\s*:\s*(?:Requisi[çc][ãa]o\s+de\s+Pequeno\s+Valor|Precat[óo]rio)[^\n]*Expedid/i); if(m && /n[íi]vel\s+de\s+acesso\s+[ée]\s+insuficiente/i.test(p)) ocult.push(m[1]); });

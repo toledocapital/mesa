@@ -1,0 +1,16 @@
+{
+ "versao": "2026-12-02-r4",
+ "observacao": "Fontes oficiais monitoradas. Uma mudança gera ALERTA e regra 'a validar'; nada muda na produção sem aprovação do Dr. Paulo.",
+ "fontes": [
+  {"id":"rfb-in1500", "nome":"IN RFB 1.500/2014 consolidada (SIJUT)", "url":"https://normasinternet2.receita.fazenda.gov.br/api/consulta-externa/ato/57670/visao/multivigente", "tipo":"json", "regras":["IR02","IR03","IR06","IR08"], "impacto":"RRA, tabela acumulada, redução da Lei 15.270, juros de mora: rever cálculo do IR e reprocessar pendentes."},
+  {"id":"rfb-tabela-2026", "nome":"Receita — tabelas do IRPF 2026", "url":"https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026", "tipo":"html", "regras":["IR04","IR08"], "impacto":"Mudança na tabela de 2026: rever irTabela."},
+  {"id":"rfb-tabela-2027", "nome":"Receita — tabelas do IRPF 2027 (nova tabela)", "url":"https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2027", "tipo":"html", "regras":["IR04","IR08"], "impacto":"Página da tabela de 2027 publicada: cadastrar a nova tabela e reprocessar créditos com pagamento em 2027."},
+  {"id":"inss-tabela", "nome":"INSS — tabela de contribuição mensal", "url":"https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal", "tipo":"html", "regras":["RGPS01"], "impacto":"Nova portaria do RGPS: incluir a tabela do ano em RGPS_TAB."},
+  {"id":"gyn-lc312", "nome":"Goiânia — LC 312/2018 consolidada (SILEG)", "url":"https://www.goiania.go.gov.br/html/gabinete_civil/sileg/dados/legis/2018/lc_20180928_000000312.html", "tipo":"html", "regras":["M01","M02","M03"], "impacto":"Alíquota, base ou regra do aposentado de Goiânia: rever PREV_LEI.goiania."},
+  {"id":"gyn-lei8095", "nome":"Goiânia — Lei 8.095/2002 (ISM-Saúde/IMAS)", "url":"https://www.goiania.go.gov.br/html/gabinete_civil/sileg/dados/legis/2002/lo_20020426_000008095.html", "tipo":"html", "regras":["M04"], "impacto":"Saúde municipal (art. 103) ou histórico previdenciário."},
+  {"id":"gyn-lc378", "nome":"Goiânia — LC 378/2024", "url":"https://www.goiania.go.gov.br/html/gabinete_civil/sileg/dados/legis/2024/lc_20240425_000000378.html", "tipo":"html", "regras":["M03"], "impacto":"Doença incapacitante (dobro do teto)."},
+  {"id":"go-lc161", "nome":"Goiás — LC 161/2020 (GOIASPREV)", "url":"https://legisla.casacivil.go.gov.br/api/v2/pesquisa/legislacoes/103671/pdf", "tipo":"pdf", "regras":["G04","G05"], "impacto":"Alíquota, base ou aposentado estadual: rever PREV_LEI.estado."},
+  {"id":"go-lc77", "nome":"Goiás — LC 77/2010 (histórico)", "url":"https://legisla.casacivil.go.gov.br/api/v2/pesquisa/legislacoes/101064/pdf", "tipo":"pdf", "regras":["G01","G02","G03"], "impacto":"Histórico estadual (competências até 12/2020)."}
+ ],
+ "pendentes": ["Lei 17.034/2010 (teto de RPV do Estado): localizar o identificador no legisla.casacivil", "STF Temas 792, 808 e 1.231: identificar as páginas de acompanhamento", "CNJ: resolução que substitui a Res. 303", "Leis de teto e RPPS de Aparecida, Anápolis e Rio Verde"]
+}

@@ -1,0 +1,41 @@
+# Monitoramento legislativo da Mesa Toledo 2.0 — AMBIENTE DE TESTES.
+# Não altera a Mesa (index.html) nem o banco de regras: só registra consultas e abre um alerta (issue) quando uma fonte muda.
+# Os dados ficam na branch "monitor-legislativo". O agendamento diário (schedule) só é executado pelo GitHub
+# quando este arquivo estiver na branch padrão (main) — ativação depende de autorização do Dr. Paulo.
+name: Monitoramento legislativo (testes)
+on:
+  workflow_dispatch:
+  push:
+    branches: [mesa-2.0-p0]
+    paths: ["monitor/**", ".github/workflows/monitor-legislativo.yml"]
+  schedule:
+    - cron: "17 10 * * 1-5"   # 07h17 de Brasília, dias úteis
+permissions:
+  contents: write
+  issues: write
+concurrency: monitor-legislativo
+jobs:
+  monitorar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: mesa-2.0-p0 }
+      - name: Dados da última consulta
+        run: |
+          git fetch origin monitor-legislativo:monitor-legislativo 2>/dev/null && git worktree add dados monitor-legislativo || { git worktree add --orphan -b monitor-legislativo dados; }
+      - name: Consultar fontes oficiais
+        run: |
+          sudo apt-get install -y poppler-utils >/dev/null 2>&1 || true
+          python3 monitor/monitor.py --dados dados
+      - name: Registrar consulta
+        working-directory: dados
+        run: |
+          git config user.name "monitor-mesa"; git config user.email "monitor-mesa@users.noreply.github.com"
+          git add -A && git commit -m "Consulta $(date -u +%Y-%m-%dT%H:%MZ)" && git push origin monitor-legislativo || echo "sem mudanças"
+      - name: Abrir alerta quando uma fonte mudar
+        if: always()
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          n=$(cat dados/ALTERACOES 2>/dev/null || echo 0)
+          if [ "$n" -gt 0 ]; then gh issue create --repo "$GITHUB_REPOSITORY" --title "Monitoramento legislativo: $n fonte(s) alterada(s) — validar regras" --body-file dados/alertas.md; fi
