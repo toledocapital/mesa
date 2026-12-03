@@ -44,6 +44,7 @@
   t("DOE-02","Doença não comprovada: teto simples (não aplica o dobro)", ()=>{ const r = RP("goiania","aposentado",12*(2*TR(202506)+1000),0,ks(202501,202512),"2026-06-01"); return {ok:near(r.prev,12*(TR(202506)+1000)*0.14,0.05) && !r.regras.includes("M03"), det:r.prev}; });
   t("DOE-03","Doença comprovada em competência anterior à LC 378/2024: pendente", ()=>{ const r = RP("goiania","aposentado",12*30000,0,ks(202301,202312),"2026-06-01",{doencaIncap:true}); return {ok:r.semLei===true, det:r.motivoSemLei}; });
   // 8) Banco legislativo: nenhuma regra aprovada → previdência calculada não vira "validada"
-  t("BANCO-01","Banco central carregado; 11 conferidas e nenhuma aprovada", ()=>{ const R = window.__banco(); const v = Object.values(R.regras); return {ok: v.length===51 && v.filter(x=>/^CONFERIDA —/.test(x.status)).length===11 && !v.some(x=>x.aprovada), det:v.length}; });
+  // Expectativa alterada na rodada 5 (registrada no relatório): o banco passou de 51 para 55 regras (H01, IR10, IR11, IR12) e IR10 foi conferida em fonte oficial (12 conferidas). O que o teste protege — nenhuma regra aprovada — não mudou.
+  t("BANCO-01","Banco central carregado; 12 conferidas e nenhuma aprovada (r5)", ()=>{ const R = window.__banco(); const v = Object.values(R.regras); return {ok: v.length===55 && v.filter(x=>/^CONFERIDA —/.test(x.status)).length===12 && !v.some(x=>x.aprovada), det:v.length}; });
   return out;
 }
