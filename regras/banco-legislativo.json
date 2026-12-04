@@ -1,5 +1,5 @@
 {
- "versao": "2026-12-03-r6",
+ "versao": "2026-12-03-r7",
  "gerado_em": "2026-12-03",
  "regras": [
   {
@@ -21,6 +21,13 @@
    "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "TESTE-025; NOVO-15/16",
    "pendencias": "Ler tese/texto oficial e alcance"
   },
@@ -43,6 +50,13 @@
    "fonte_oficial": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=163",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "NOVO-20",
    "pendencias": "Ler tese/texto oficial e alcance"
   },
@@ -65,6 +79,13 @@
    "fonte_oficial": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=55",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "TESTE-017; NOVO-35",
    "pendencias": "Ler tese/texto oficial e alcance"
   },
@@ -87,6 +108,13 @@
    "fonte_oficial": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=792",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "TESTE-026; NOVO-19/40",
    "pendencias": "Ler tese/texto oficial e alcance"
   },
@@ -109,6 +137,13 @@
    "fonte_oficial": "https://atos.cnj.jus.br/atos/detalhar/7184",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "—",
    "pendencias": "Ler tese/texto oficial e alcance"
   },
@@ -131,6 +166,13 @@
    "fonte_oficial": "https://atos.cnj.jus.br/atos/detalhar/3130",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "—",
    "pendencias": "Ler tese/texto oficial e alcance"
   },
@@ -153,6 +195,13 @@
    "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/leis/l8906.htm",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "TESTE-012; NOVO-14/15",
    "pendencias": "Ler tese/texto oficial e alcance"
   },
@@ -175,6 +224,13 @@
    "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilada.htm",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "TESTE-025; NOVO-15/16; regressão (Cleuton, Flávia)",
    "pendencias": "Ler tese/texto oficial e alcance"
   },
@@ -197,6 +253,13 @@
    "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc136.htm",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "NOVO-27/39 (só alertas)",
    "pendencias": "Ler tese/texto oficial e alcance"
   },
@@ -219,6 +282,13 @@
    "fonte_oficial": "EAOAB: planalto.gov.br/ccivil_03/leis/l8906.htm (link oficial indicado pelo Dr. Paulo; texto lido em transcrição); Lei 15.472/2026: Câmara",
    "status": "CONFERIDA EM PARTE — aguardando conferência final",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "RODADA6 HON6-1..7; rodada5 H01-1..5 (r6)",
    "pendencias": "Versão da rodada 5 (zero por falta de destaque) NÃO aprovada pelo Dr. Paulo em 03/12/2026"
   },
@@ -241,6 +311,13 @@
    "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/leis/2003/l10.833.htm",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "TESTE-019; NOVO-24/25",
    "pendencias": "Delimitar quando vale 3% × RRA (Res. CJF 983, arts. 33–35); competência delegada estadual não tem 3%"
   },
@@ -263,6 +340,13 @@
    "fonte_oficial": "https://www.cjf.jus.br/publico/biblioteca/Res_983-2026_publ_DOU.pdf",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "NOVO-25",
    "pendencias": "Conferir alterações posteriores à Res. 983"
   },
@@ -285,6 +369,13 @@
    "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l10.887.htm",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "—",
    "pendencias": "Definir se a retenção em RPV/precatório é 11% fixa ou progressiva"
   },
@@ -307,6 +398,13 @@
    "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/leis/leis_2001/l10259.htm",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "—",
    "pendencias": "—"
   },
@@ -329,6 +427,13 @@
    "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/leis/l7713compilada.htm",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "TESTE-004/006/007/009/030; NOVO-21/23; oráculo simulador RFB (3 casos)",
    "pendencias": "Art. 12-B (parcelas do ano corrente) não implementado; dedução de despesas com advogado não implementada (Mesa calcula IR maior, conservador)"
   },
@@ -351,6 +456,13 @@
    "fonte_oficial": "https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=57670&visao=anotado",
    "status": "CONFERIDA — aguardando aprovação individual",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": true,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "Oráculo simulador RFB",
    "pendencias": "Art. 37 diz \"observada a tabela de redução do Anexo X\", mas o simulador oficial não aplica a redução no RRA: decisão sua"
   },
@@ -373,6 +485,13 @@
    "fonte_oficial": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm",
    "status": "CONFERIDA — aguardando aprovação individual",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": true,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "IR-01 a IR-04 (rodada 3); TESTE-008",
    "pendencias": "Ler o Anexo IV (fórmula da tabela acumulada) para fechar B"
   },
@@ -395,6 +514,13 @@
    "fonte_oficial": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "Oráculo RFB 3 casos: diferença 0, 1 e 0 centavo",
    "pendencias": "Tabela de 2027 não cadastrada (pagamentos em 2027)"
   },
@@ -417,6 +543,13 @@
    "fonte_oficial": "https://www.gov.br/pt-br/servicos/calcular-imposto-de-renda-sobre-rendimentos-recebidos-acumuladamente",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "3 casos rodados em 02/12/2026",
    "pendencias": "Rodar casos com previdência, despesas judiciais e meses fracionados"
   },
@@ -439,6 +572,13 @@
    "fonte_oficial": "https://portal.stf.jus.br/jurisprudenciaRepercussao/tema.asp?num=808",
    "status": "CONFERIDA — aguardando aprovação individual",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": true,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "—",
    "pendencias": "Aprovar a regra e definir tratamento da SELIC (EC 113)"
   },
@@ -461,6 +601,13 @@
    "fonte_oficial": "https://www.stj.jus.br/",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "TESTE-005",
    "pendencias": "Aprovar 125 e 136 (férias/licença indenizadas)"
   },
@@ -483,6 +630,13 @@
    "fonte_oficial": "Parâmetros informados por Paulo a partir do DOU de 18/12/2025; implementação conferida contra o simulador",
    "status": "CONFERIDA EM PARTE — aguardando conferência final",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "RRA-5C-01 a 05 (rodada 4); oráculo do simulador",
    "pendencias": "Conferir as páginas 87-88 do DOU (fonte informada por Paulo; o link do TSE não abriu daqui)"
   },
@@ -505,6 +659,13 @@
    "fonte_oficial": "Texto legal conferido via transcrição; manual MIR da Receita não abriu daqui",
    "status": "CONFERIDA EM PARTE — aguardando conferência final",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "HON-01 a 03 (rodada 4)",
    "pendencias": "Confirmar a prática de retenção do TJGO/CCARPV (deduz ou não os honorários da base)"
   },
@@ -527,6 +688,13 @@
    "fonte_oficial": "Câmara dos Deputados, Legislação Informatizada, norma atualizada (www2.camara.leg.br/legin/fed/lei/1992/lei-8541-23-dezembro-1992-322509-normaatualizada-pl.html)",
    "status": "CONFERIDA — aguardando aprovação individual",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": true,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "RODADA5 IR10-1..3",
    "pendencias": "Isenção legal ≠ dispensa de retenção: banco só deixa de reter com declaração (Res. CJF 983, arts. 33–34)"
   },
@@ -549,6 +717,13 @@
    "fonte_oficial": "Cópia do DOU no portal do TRF5 (rpvprecatorio.trf5.jus.br/download/117); portal do CJF recusou a consulta automática",
    "status": "CONFERIDA — aguardando aprovação individual",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": true,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "RODADA6 IR11-6a..e; rodada5 IR11-1..3",
    "pendencias": "Verificar se a Res. CJF 995/2026 alterou os arts. 32–37"
   },
@@ -571,6 +746,13 @@
    "fonte_oficial": "scon.stj.jus.br e processo.stj.jus.br (temas 121 e 881); Lei 7.713 compilada (Planalto, arquivo do projeto)",
    "status": "CONFERIDA — aguardando aprovação individual",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": true,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "RODADA5 IR12-1..7; RODADA6 PARC-1..3",
    "pendencias": "Itens não conferidos seguem como pendência"
   },
@@ -593,6 +775,13 @@
    "fonte_oficial": "2022–2025: PDFs oficiais gov.br; 2019: eSocial gov.br",
    "status": "CONFERIDA EM PARTE — aguardando conferência final",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "RGPS-01 a 06 (rodada 4)",
    "pendencias": "2020, 2021 e 2026 conferidos em transcrições não oficiais (lefisc, normasbrasil, normaslegais): conferir no DOU; tabelas anteriores a 2019"
   },
@@ -615,6 +804,13 @@
    "fonte_oficial": "https://legisla.casacivil.go.gov.br/pesquisa_legislacao/101064",
    "status": "CONFERIDA — aguardando aprovação individual",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": true,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "Regressão (casos do Estado)",
    "pendencias": "Revogada pela LC 161/2020; conferir histórico anterior a 09/1996"
   },
@@ -637,6 +833,13 @@
    "fonte_oficial": "https://legisla.casacivil.go.gov.br/api/v2/pesquisa/legislacoes/101087/pdf",
    "status": "CONFERIDA — aguardando aprovação individual",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": true,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "Regressão",
    "pendencias": "STF validou a majoração (RE do Estado de Goiás, 2021): confirmar acórdão e trânsito"
   },
@@ -659,6 +862,13 @@
    "fonte_oficial": "https://legisla.casacivil.go.gov.br/pesquisa_legislacao/101124",
    "status": "CONFERIDA — aguardando aprovação individual",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": true,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "Regressão",
    "pendencias": "CORREÇÃO: 14,25% é da LC 126/2016 (texto oficial lido). A LC 137/2017 trata da base limitada ao teto RGPS para quem ingressou a partir de 07/07/2017: conferir"
   },
@@ -681,6 +891,13 @@
    "fonte_oficial": "https://legisla.casacivil.go.gov.br/pesquisa_legislacao/103671/lei-complementar-161",
    "status": "CONFERIDA — aguardando aprovação individual",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": true,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "TESTE-015/016 (genéricos); regressão",
    "pendencias": "Aprovar; exige vínculo e competências do credor"
   },
@@ -703,6 +920,13 @@
    "fonte_oficial": "https://legisla.casacivil.go.gov.br/pesquisa_legislacao/104720/lei-complementar-168",
    "status": "CONFERIDA — aguardando aprovação individual",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": true,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "—",
    "pendencias": "Faixa do inativo exige proventos originais (TESTE-016)"
   },
@@ -725,6 +949,13 @@
    "fonte_oficial": "https://legisla.casacivil.go.gov.br/pesquisa_legislacao/107066/lei-21880",
    "status": "CONFERIDA EM PARTE — aguardando conferência final",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "TESTE-017; NOVO-35",
    "pendencias": "Saber se o TJGO retém IPASGO em RPV"
   },
@@ -747,6 +978,13 @@
    "fonte_oficial": "https://legisla.casacivil.go.gov.br/pesquisa_legislacao/88867/lei-17034",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "TESTE-026 (lógica); regressão",
    "pendencias": "—"
   },
@@ -769,6 +1007,13 @@
    "fonte_oficial": "https://legisla.casacivil.go.gov.br/pesquisa_legislacao/107128/lei-21923",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "Regressão",
    "pendencias": "—"
   },
@@ -791,6 +1036,13 @@
    "fonte_oficial": "https://legisla.casacivil.go.gov.br/pesquisa_legislacao/111593/lei-23848",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "Regressão",
    "pendencias": "Monitorar PL 29450/25 e Tema 1.231"
   },
@@ -813,6 +1065,13 @@
    "fonte_oficial": "https://www.goiania.go.gov.br/html/gabinete_civil/sileg/dados/legis/2018/lc_20180928_000000312.html",
    "status": "CONFERIDA — aguardando aprovação individual",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": true,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "GYN-01, GYN-03, GYN-07 (rodada 3); GERFIN",
    "pendencias": "Ler a redação original do art. 81"
   },
@@ -835,6 +1094,13 @@
    "fonte_oficial": "https://www.goiania.go.gov.br/html/gabinete_civil/sileg/dados/legis/2021/lc_20210129_000000336.html",
    "status": "CONFERIDA — aguardando aprovação individual",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": true,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "GYN-02, GYN-03, GYN-05",
    "pendencias": "Doc antigo do projeto (24/11) fala em 11%: desatualizado"
   },
@@ -857,6 +1123,13 @@
    "fonte_oficial": "https://www.goiania.go.gov.br/html/gabinete_civil/sileg/dados/legis/2018/lc_20180928_000000312.html",
    "status": "CONFERIDA EM PARTE — aguardando conferência final",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "—",
    "pendencias": "Obter texto sancionado e rol de doenças"
   },
@@ -879,6 +1152,13 @@
    "fonte_oficial": "https://www.goiania.go.gov.br/html/gabinete_civil/sileg/dados/legis/2002/lo_20020426_000008095.html",
    "status": "CONFERIDA — aguardando aprovação individual",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": true,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "GYN-04; TESTE-001/002; TESTE-017",
    "pendencias": "Confirmar data de exigibilidade da redação original (9,5%); confirmar lei atual do IMAS"
   },
@@ -901,6 +1181,13 @@
    "fonte_oficial": "https://www.goiania.go.gov.br/casa-civil/legislacao-municipal/",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "—",
    "pendencias": "Comprovar ausência de lei própria (pedida pela especificação)"
   },
@@ -923,6 +1210,13 @@
    "fonte_oficial": "https://legisla.casacivil.go.gov.br/aparecida-de-goiania/pesquisa_legislacao/112027",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "Regressão (quando há caso)",
    "pendencias": "Texto LC 180 lido por OCR; conferir oficial"
   },
@@ -945,6 +1239,13 @@
    "fonte_oficial": "https://aparecidaprev.go.gov.br/leis-municipais",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "—",
    "pendencias": "Consolidar"
   },
@@ -967,6 +1268,13 @@
    "fonte_oficial": "https://legisla.casacivil.go.gov.br/aparecida-de-goiania/pesquisa_legislacao",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "Regressão (quando há caso)",
    "pendencias": "Obter texto oficial"
   },
@@ -989,6 +1297,13 @@
    "fonte_oficial": "https://dom.anapolis.go.gov.br/materias/126127",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "Regressão (quando há caso)",
    "pendencias": "Conferir regra de transição; caso Maristela"
   },
@@ -1011,6 +1326,13 @@
    "fonte_oficial": "https://sapl.anapolis.go.leg.br/norma/7099",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "Regressão (quando há caso)",
    "pendencias": "Lei anterior a 2004"
   },
@@ -1033,6 +1355,13 @@
    "fonte_oficial": "https://www.rioverde.go.gov.br/wp-content/uploads/2021/01/Lei-no.-5907.2011-Pequeno-Valor.pdf",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "Regressão (quando há caso)",
    "pendencias": "Datas de publicação no DOM"
   },
@@ -1055,6 +1384,13 @@
    "fonte_oficial": "https://leis.org/1yt6z",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "Regressão (quando há caso)",
    "pendencias": "Publicações oficiais"
   },
@@ -1077,6 +1413,13 @@
    "fonte_oficial": "https://www.rioverde.go.gov.br/estrutura/iparv-instituto-de-previdencia-e-assistencia-dos-servidores-de-rio-verde/",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "Regressão (quando há caso)",
    "pendencias": "Lei 4.691/2003 (base e verbas excluídas)"
   },
@@ -1099,6 +1442,13 @@
    "fonte_oficial": "https://www.escavador.com/diarios/6095566/DJGO/tribunal-de-justica-suplemento/2025-07-24/1372116605/movimentacao-do-processo-202403000499803",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "Regressão (quando há caso)",
    "pendencias": "Texto oficial"
   },
@@ -1121,6 +1471,13 @@
    "fonte_oficial": "",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "—",
    "pendencias": "Pesquisar"
   },
@@ -1143,6 +1500,13 @@
    "fonte_oficial": "https://valparaisodegoias.go.gov.br/conselhos-municipais/conselho-municipal-de-previdencia-ipasval-2/",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "—",
    "pendencias": "Obter Lei 981/2013"
   },
@@ -1165,6 +1529,13 @@
    "fonte_oficial": "https://diariooficial.valparaisodegoias.go.gov.br/materias/77391",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "—",
    "pendencias": "Pesquisar"
   },
@@ -1187,6 +1558,13 @@
    "fonte_oficial": "https://diariooficial.valparaisodegoias.go.gov.br/",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "—",
    "pendencias": "Pesquisar"
   },
@@ -1209,8 +1587,644 @@
    "fonte_oficial": "",
    "status": "BLOQUEADA — não conferida redação por redação",
    "aprovada": false,
+   "validacao": {
+    "fundamento_conferido": false,
+    "formula_validada": false,
+    "integracao_documental": false,
+    "autorizada_comercial": false,
+    "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
+   },
    "testes": "—",
    "pendencias": "Verificar"
   }
- ]
+ ],
+ "tabelas": {
+  "versao": "2026-12-03-r7",
+  "prev": {
+   "estado": {
+    "ativo": [
+     [
+      0,
+      199608,
+      null,
+      "anterior à Lei 12.872/1996 (lei não está no projeto)",
+      null
+     ],
+     [
+      199609,
+      200007,
+      6,
+      "Lei 12.872/1996, art. 1º (D.O. 17/05/1996; vigência após 90 dias, art. 4º)",
+      null
+     ],
+     [
+      200008,
+      201001,
+      11,
+      "LC 29/2000, art. 31 (D.O. 18/04/2000; exigível após 90 dias, §2º); Lei 13.903/2001, art. 95",
+      null
+     ],
+     [
+      201002,
+      201303,
+      11,
+      "LC 77/2010, art. 23, I (redação original)",
+      "G01"
+     ],
+     [
+      201304,
+      201703,
+      13.25,
+      "LC 100/2012, arts. 1º e 2º (efeitos a partir de 01/04/2013)",
+      "G02"
+     ],
+     [
+      201704,
+      202012,
+      14.25,
+      "LC 77/2010, art. 23, I, red. LC 126/2016 (arts. 2º e 6º, I; 90 dias após 29/12/2016); base dividida pela LC 137/2017 (art. 23, I, a e b)",
+      "G03"
+     ],
+     [
+      202101,
+      999912,
+      14.25,
+      "LC 161/2020, art. 18, I (revogou a LC 77/2010)",
+      "G04"
+     ]
+    ],
+    "apos": [
+     [
+      0,
+      200404,
+      0,
+      "não havia contribuição de aposentado/pensionista antes da LC 46/2004",
+      null
+     ],
+     [
+      200405,
+      201001,
+      11,
+      "LC 46/2004, art. 1º, parágrafo único, I (D.O. 27/01/2004; cobrança após 90 dias, art. 5º)",
+      null
+     ]
+    ]
+   },
+   "goiania": {
+    "ativo": [
+     [
+      0,
+      200602,
+      null,
+      "Lei 8.095/2002, art. 22, redação original (9,5%): data de exigibilidade ainda não conferida",
+      null
+     ],
+     [
+      200603,
+      201809,
+      11,
+      "Lei 8.095/2002, art. 22, red. Lei 8.347/2005 (publicada em 01/12/2005; aumento exigível após 90 dias, CF art. 195, §6º); mantida pela Lei 9.484/2014; revogado pela LC 312/2018, art. 168, II",
+      "M04"
+     ],
+     [
+      201810,
+      202104,
+      11,
+      "LC 312/2018, art. 78, redação original (DOM nº 6906, de 28/09/2018)",
+      "M01"
+     ],
+     [
+      202105,
+      999912,
+      14,
+      "LC 312/2018, art. 78, red. LC 336/2021 (DOM 7475, de 29/01/2021; cobrança após 90 dias, CF art. 195, §6º — a partir de 05/2021, conforme histórico do GoiâniaPrev)",
+      "M02"
+     ]
+    ],
+    "apos": [
+     [
+      0,
+      201809,
+      null,
+      "aposentado/pensionista antes da LC 312/2018: redação da Lei 8.095/2002 não conferida",
+      null
+     ],
+     [
+      201810,
+      202104,
+      11,
+      "LC 312/2018, art. 81, redação original (11% sobre o que excede o teto do RGPS; texto original ainda não conferido)",
+      "M01"
+     ],
+     [
+      202105,
+      999912,
+      14,
+      "LC 312/2018, art. 81, red. LC 336/2021 (14% sobre o que excede o teto do RGPS)",
+      "M02"
+     ]
+    ]
+   },
+   "aparecida": {
+    "ativo": [
+     [
+      0,
+      200506,
+      11,
+      "LC 007/2002 (regime anterior)",
+      "A01"
+     ],
+     [
+      200507,
+      202103,
+      11,
+      "LC 010/2005, art. 80, I (redação original)",
+      "A01"
+     ],
+     [
+      202104,
+      999912,
+      14,
+      "LC 010/2005, art. 80, I, red. LC 180/2020 (DOM 28/12/2020; cobrança após 90 dias, CF art. 195, §6º); LC 243/2025, art. 4º",
+      "A01"
+     ]
+    ]
+   },
+   "anapolis": {
+    "ativo": [
+     [
+      0,
+      200312,
+      null,
+      "anterior à LC 77/2003 (lei não está no projeto)",
+      "N02"
+     ],
+     [
+      200401,
+      200503,
+      8.5,
+      "LC 77/2003, art. 82, §2º (redação original)",
+      "N02"
+     ],
+     [
+      200504,
+      202103,
+      11,
+      "LC 77/2003, art. 82, §2º, red. LC 98/2004 (igual à da União, 11%; cobrança após 90 dias, CF art. 195, §6º) e LC 153/2007 (11%)",
+      "N02"
+     ],
+     [
+      202104,
+      999912,
+      14,
+      "LC 457/2020, art. 5º, §2º (29/12/2020; cobrança após 90 dias, CF art. 195, §6º)",
+      "N02"
+     ]
+    ],
+    "apos": [
+     [
+      0,
+      200503,
+      0,
+      "não havia contribuição de aposentado/pensionista antes da LC 98/2004",
+      "N02"
+     ]
+    ]
+   },
+   "rioverde": {
+    "ativo": [
+     [
+      0,
+      200705,
+      null,
+      "anterior à Lei 5.304/2007 (Lei 4.691/2003 não está no projeto)",
+      "R03"
+     ],
+     [
+      200706,
+      202009,
+      11,
+      "Lei 5.304/2007, art. 8º",
+      "R03"
+     ],
+     [
+      202010,
+      999912,
+      14,
+      "Lei 5.304/2007, art. 8º, red. Lei 7.089/2020 (vigência após 90 dias, a partir de 01/10/2020, art. 2º)",
+      "R03"
+     ]
+    ]
+   }
+  },
+  "ir": {
+   "2026": {
+    "regra": "IR02",
+    "fonte": "tabela mensal 2026 × meses, conferida no simulador oficial RRA da Receita em 02/12/2026",
+    "validada": true,
+    "limites": [
+     242880,
+     282665,
+     375105,
+     466468
+    ],
+    "aliqs": [
+     0,
+     750,
+     1500,
+     2250,
+     2750
+    ]
+   }
+  },
+  "rgps": [
+   {
+    "de": 201901,
+    "ate": 201912,
+    "modo": "unica",
+    "faixas": [
+     [
+      175181,
+      8
+     ],
+     [
+      291972,
+      9
+     ],
+     [
+      583945,
+      11
+     ]
+    ],
+    "teto": 583945,
+    "fonte": "Portaria ME nº 9/2019, Anexo II (tabela divulgada pelo eSocial/gov.br)",
+    "regra": "RGPS01"
+   },
+   {
+    "de": 202001,
+    "ate": 202002,
+    "modo": "unica",
+    "faixas": [
+     [
+      183029,
+      8
+     ],
+     [
+      305052,
+      9
+     ],
+     [
+      610106,
+      11
+     ]
+    ],
+    "teto": 610106,
+    "fonte": "Portaria SEPRT/ME nº 3.659/2020, Anexo II (01/01 a 29/02/2020)",
+    "regra": "RGPS01"
+   },
+   {
+    "de": 202003,
+    "ate": 202012,
+    "modo": "progressiva",
+    "faixas": [
+     [
+      104500,
+      7.5
+     ],
+     [
+      208960,
+      9
+     ],
+     [
+      313440,
+      12
+     ],
+     [
+      610106,
+      14
+     ]
+    ],
+    "teto": 610106,
+    "fonte": "Portaria SEPRT/ME nº 3.659/2020, Anexo III (desde 03/2020)",
+    "regra": "RGPS01"
+   },
+   {
+    "de": 202101,
+    "ate": 202112,
+    "modo": "progressiva",
+    "faixas": [
+     [
+      110000,
+      7.5
+     ],
+     [
+      220348,
+      9
+     ],
+     [
+      330522,
+      12
+     ],
+     [
+      643357,
+      14
+     ]
+    ],
+    "teto": 643357,
+    "fonte": "Portaria SEPRT/ME nº 477/2021, Anexo II",
+    "regra": "RGPS01"
+   },
+   {
+    "de": 202201,
+    "ate": 202212,
+    "modo": "progressiva",
+    "faixas": [
+     [
+      121200,
+      7.5
+     ],
+     [
+      242735,
+      9
+     ],
+     [
+      364103,
+      12
+     ],
+     [
+      708722,
+      14
+     ]
+    ],
+    "teto": 708722,
+    "fonte": "Portaria Interministerial MTP/ME nº 12/2022, Anexo II",
+    "regra": "RGPS01"
+   },
+   {
+    "de": 202301,
+    "ate": 202304,
+    "modo": "progressiva",
+    "faixas": [
+     [
+      130200,
+      7.5
+     ],
+     [
+      257129,
+      9
+     ],
+     [
+      385694,
+      12
+     ],
+     [
+      750749,
+      14
+     ]
+    ],
+    "teto": 750749,
+    "fonte": "Portaria Interministerial MPS/MF nº 26/2023, Anexo II",
+    "regra": "RGPS01"
+   },
+   {
+    "de": 202305,
+    "ate": 202312,
+    "modo": "progressiva",
+    "faixas": [
+     [
+      132000,
+      7.5
+     ],
+     [
+      257129,
+      9
+     ],
+     [
+      385694,
+      12
+     ],
+     [
+      750749,
+      14
+     ]
+    ],
+    "teto": 750749,
+    "fonte": "Portaria Interministerial MPS/MF nº 26/2023, Anexo II-A (red. Portaria nº 27/2023)",
+    "regra": "RGPS01"
+   },
+   {
+    "de": 202401,
+    "ate": 202412,
+    "modo": "progressiva",
+    "faixas": [
+     [
+      141200,
+      7.5
+     ],
+     [
+      266668,
+      9
+     ],
+     [
+      400003,
+      12
+     ],
+     [
+      778602,
+      14
+     ]
+    ],
+    "teto": 778602,
+    "fonte": "Portaria Interministerial MPS/MF nº 2/2024, Anexo II",
+    "regra": "RGPS01"
+   },
+   {
+    "de": 202501,
+    "ate": 202512,
+    "modo": "progressiva",
+    "faixas": [
+     [
+      151800,
+      7.5
+     ],
+     [
+      279388,
+      9
+     ],
+     [
+      419083,
+      12
+     ],
+     [
+      815741,
+      14
+     ]
+    ],
+    "teto": 815741,
+    "fonte": "Portaria Interministerial MPS/MF nº 6/2025, Anexo II",
+    "regra": "RGPS01"
+   },
+   {
+    "de": 202601,
+    "ate": 202612,
+    "modo": "progressiva",
+    "faixas": [
+     [
+      162100,
+      7.5
+     ],
+     [
+      290284,
+      9
+     ],
+     [
+      435427,
+      12
+     ],
+     [
+      847555,
+      14
+     ]
+    ],
+    "teto": 847555,
+    "fonte": "Portaria Interministerial MPS/MF nº 13/2026, Anexo II",
+    "regra": "RGPS01"
+   }
+  ],
+  "teto_rgps": [
+   [
+    199605,
+    957.56
+   ],
+   [
+    199706,
+    1031.87
+   ],
+   [
+    199806,
+    1081.5
+   ],
+   [
+    199812,
+    1200
+   ],
+   [
+    199906,
+    1255.32
+   ],
+   [
+    200006,
+    1328.25
+   ],
+   [
+    200106,
+    1430
+   ],
+   [
+    200206,
+    1561.56
+   ],
+   [
+    200306,
+    1869.34
+   ],
+   [
+    200401,
+    2400
+   ],
+   [
+    200405,
+    2508.72
+   ],
+   [
+    200505,
+    2668.15
+   ],
+   [
+    200604,
+    2801.56
+   ],
+   [
+    200704,
+    2894.28
+   ],
+   [
+    200803,
+    3038.99
+   ],
+   [
+    200902,
+    3218.9
+   ],
+   [
+    201001,
+    3467.4
+   ],
+   [
+    201101,
+    3691.74
+   ],
+   [
+    201201,
+    3916.2
+   ],
+   [
+    201301,
+    4159
+   ],
+   [
+    201401,
+    4390.24
+   ],
+   [
+    201501,
+    4663.75
+   ],
+   [
+    201601,
+    5189.82
+   ],
+   [
+    201701,
+    5531.31
+   ],
+   [
+    201801,
+    5645.8
+   ],
+   [
+    201901,
+    5839.45
+   ],
+   [
+    202001,
+    6101.06
+   ],
+   [
+    202101,
+    6433.57
+   ],
+   [
+    202201,
+    7087.22
+   ],
+   [
+    202301,
+    7507.49
+   ],
+   [
+    202401,
+    7786.02
+   ],
+   [
+    202501,
+    8157.41
+   ],
+   [
+    202601,
+    8475.55
+   ]
+  ],
+  "nota": "Fonte única: o HTML lê estas tabelas do banco. Cada linha aponta a regra que a autoriza; linha sem regra só gera estimativa."
+ }
 }

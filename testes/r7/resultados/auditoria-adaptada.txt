@@ -1,0 +1,13 @@
+PASS | RPPS GO aposentado: fórmula diferencial com dados completos | obtido: 142.5 | esperado: 142.5
+PASS | RPPS Goiânia: competências desiguais com dados completos | obtido: 1510 | esperado: 1510
+PASS | RPPS GO aposentado: chamada equivalente ao calc(), sem dados essenciais: valor definitivo deve permanecer desconhecido | obtido: null | esperado: null
+PASS | RPPS Goiânia: chamada sem valores por competência: definitivo desconhecido | obtido: null | esperado: null
+PASS | RPPS Goiânia: chamada sem valores: estimativa por rateio separada (5.500×11% + 5.500×14%) | obtido: 1375 | esperado: 1375
+PASS | RPPS: mapa incompleto não deve ser classificado como exato | obtido: "ESTIMATIVA_PARCIAL" | esperado: "estado de estimativa ou pendência"
+PASS | IR 2026: exemplo do simulador, R$ 60 mil / 12 | obtido: 5595.34 | esperado: 5595.34
+PASS | IR 2027: tabela inexistente, não retornar zero | obtido: null | esperado: null
+PASS | IR: meses ausentes não devem virar 1 mês | obtido: null | esperado: null
+PASS | Identificação Goiânia maio 2021 deve exigir M02 | obtido: true | esperado: true
+PASS | Identificação Goiânia maio 2021: doença não substitui regra de alíquota | obtido: true | esperado: true
+
+11 passaram; 0 divergências. Teste de unidade, não E2E.

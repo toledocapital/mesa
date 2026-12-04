@@ -1,0 +1,544 @@
+[
+ {
+  "id": "E2E-0ae70e19-1",
+  "desc": "upload e cálculo sem erro de página",
+  "ok": true,
+  "det": {
+   "errs": []
+  }
+ },
+ {
+  "id": "E2E-0ae70e19-2",
+  "desc": "proposta comercial bloqueada sem aprovação (nunca VERDE automático)",
+  "ok": true,
+  "det": {
+   "nivel": "AMARELO",
+   "op": "BLOQUEADO",
+   "valida": false,
+   "proposta_bloqueada": true,
+   "nivelTela": "AMARELO — REVISÃO NECESSÁRIA",
+   "bruto": [
+    1667308,
+    "CONFIRMADO_DOCUMENTO"
+   ],
+   "prev": [
+    237591,
+    "ESTIMADO"
+   ],
+   "ir": [
+    null,
+    "PENDENTE"
+   ],
+   "liq": [
+    null,
+    "PENDENTE"
+   ],
+   "hc": [
+    null,
+    "PENDENTE"
+   ],
+   "neg": [
+    null,
+    "PENDENTE"
+   ],
+   "motor": "ESTIMATIVA_MEDIA",
+   "exato": false,
+   "mod": "RPV",
+   "anoRec": {
+    "ano": 2027,
+    "origem": "previsto (RPV: expedição + 2 meses)"
+   },
+   "hash": "8026b2944b2a6e152066785f48c8db51bc86ba768d22a736a3f7e3c75894700c",
+   "tarefas": [
+    "rra",
+    "honorarios",
+    "saude",
+    "vinculo",
+    "competencias",
+    "regra-prev",
+    "adv"
+   ]
+  }
+ },
+ {
+  "id": "E2E-0ae70e19-3",
+  "desc": "dossiê e parecer em PDF trazem o mesmo bruto e o mesmo hash da tela",
+  "ok": true,
+  "det": {
+   "bruto": 1667308,
+   "no_dossie": true,
+   "no_pdf": true,
+   "hash": true
+  }
+ },
+ {
+  "id": "E2E-0ae70e19-4",
+  "desc": "nível da tela = nível do núcleo",
+  "ok": true,
+  "det": {
+   "tela": "AMARELO — REVISÃO NECESSÁRIA",
+   "nucleo": "AMARELO"
+  }
+ },
+ {
+  "id": "E2E-0ae70e19-5",
+  "desc": "previdência estimada: dossiê e parecer dizem que é estimativa",
+  "ok": true,
+  "det": {}
+ },
+ {
+  "id": "E2E-0ae70e19-6",
+  "desc": "painel → competências → previdência por competência (valor = Σ valor × alíquota da competência), ainda não validada",
+  "ok": true,
+  "det": {
+   "esp": 2375.91,
+   "prod": [
+    237591,
+    "ESTIMADO"
+   ],
+   "reg": [
+    "compValores|Equipe — teste r7"
+   ]
+  }
+ },
+ {
+  "id": "E2E-0ae70e19-7",
+  "desc": "depois do registro: proposta continua bloqueada",
+  "ok": true,
+  "det": {
+   "nivel": "AMARELO",
+   "op": "BLOQUEADO",
+   "valida": false,
+   "proposta_bloqueada": true,
+   "nivelTela": "AMARELO — REVISÃO NECESSÁRIA",
+   "bruto": [
+    1667308,
+    "CONFIRMADO_DOCUMENTO"
+   ],
+   "prev": [
+    237591,
+    "ESTIMADO"
+   ],
+   "ir": [
+    null,
+    "PENDENTE"
+   ],
+   "liq": [
+    null,
+    "PENDENTE"
+   ],
+   "hc": [
+    null,
+    "PENDENTE"
+   ],
+   "neg": [
+    null,
+    "PENDENTE"
+   ],
+   "motor": "POR_COMPETENCIA",
+   "exato": true,
+   "mod": "RPV",
+   "anoRec": {
+    "ano": 2027,
+    "origem": "previsto (RPV: expedição + 2 meses)"
+   },
+   "hash": "1f9c6cd21d25fc07e2dbfad58e00f1613ccea5591a1b50498d1bf4e34889bbd4",
+   "tarefas": [
+    "rra",
+    "honorarios",
+    "saude",
+    "vinculo",
+    "regra-prev"
+   ]
+  }
+ },
+ {
+  "id": "E2E-3e6a61a9-1",
+  "desc": "upload e cálculo sem erro de página",
+  "ok": true,
+  "det": {
+   "errs": []
+  }
+ },
+ {
+  "id": "E2E-3e6a61a9-2",
+  "desc": "proposta comercial bloqueada sem aprovação (nunca VERDE automático)",
+  "ok": true,
+  "det": {
+   "nivel": "VERMELHO",
+   "op": "BLOQUEADO",
+   "valida": false,
+   "proposta_bloqueada": true,
+   "nivelTela": "VERMELHO — AQUISIÇÃO BLOQUEADA · INCONCLUSIVA",
+   "bruto": [
+    9998068,
+    "CONFIRMADO_DOCUMENTO"
+   ],
+   "prev": [
+    1144905,
+    "CONFIRMADO_DOCUMENTO"
+   ],
+   "ir": [
+    0,
+    "ZERO_EXPRESSO"
+   ],
+   "liq": [
+    8853163,
+    "CONFIRMADO_DOCUMENTO"
+   ],
+   "hc": [
+    null,
+    "PENDENTE"
+   ],
+   "neg": [
+    null,
+    "PENDENTE"
+   ],
+   "motor": null,
+   "exato": false,
+   "mod": "Precatório",
+   "anoRec": {
+    "ano": null,
+    "origem": "desconhecido (modalidade não identificada)"
+   },
+   "hash": "083f5ff9d32458120daa203457d80009e471332847a7943e65af2ab0581034ee",
+   "tarefas": [
+    "honorarios",
+    "obito",
+    "adv",
+    "adv",
+    "adv",
+    "adv",
+    "adv",
+    "imp",
+    "inc"
+   ]
+  }
+ },
+ {
+  "id": "E2E-3e6a61a9-3",
+  "desc": "dossiê e parecer em PDF trazem o mesmo bruto e o mesmo hash da tela",
+  "ok": true,
+  "det": {
+   "bruto": 9998068,
+   "no_dossie": true,
+   "no_pdf": true,
+   "hash": true
+  }
+ },
+ {
+  "id": "E2E-3e6a61a9-4",
+  "desc": "nível da tela = nível do núcleo",
+  "ok": true,
+  "det": {
+   "tela": "VERMELHO — AQUISIÇÃO BLOQUEADA · INCONCLUSIVA",
+   "nucleo": "VERMELHO"
+  }
+ },
+ {
+  "id": "E2E-dfdece5b-1",
+  "desc": "upload e cálculo sem erro de página",
+  "ok": true,
+  "det": {
+   "errs": []
+  }
+ },
+ {
+  "id": "E2E-dfdece5b-2",
+  "desc": "proposta comercial bloqueada sem aprovação (nunca VERDE automático)",
+  "ok": true,
+  "det": {
+   "nivel": "AMARELO",
+   "op": "BLOQUEADO",
+   "valida": false,
+   "proposta_bloqueada": true,
+   "nivelTela": "AMARELO — REVISÃO NECESSÁRIA",
+   "bruto": [
+    30596363,
+    "CONFIRMADO_DOCUMENTO"
+   ],
+   "prev": [
+    0,
+    "NAO_APLICAVEL_COM_FUNDAMENTO"
+   ],
+   "ir": [
+    null,
+    "PENDENTE"
+   ],
+   "liq": [
+    null,
+    "PENDENTE"
+   ],
+   "hc": [
+    null,
+    "PENDENTE"
+   ],
+   "neg": [
+    null,
+    "PENDENTE"
+   ],
+   "motor": null,
+   "exato": false,
+   "mod": "Precatório",
+   "anoRec": {
+    "ano": null,
+    "origem": "desconhecido"
+   },
+   "hash": "c224850c7d61228b8b8e3396742c8066a92b43b25a8e4a8e0f26ca41aaad0eaa",
+   "tarefas": [
+    "rra",
+    "honorarios",
+    "calculo",
+    "geral"
+   ]
+  }
+ },
+ {
+  "id": "E2E-dfdece5b-3",
+  "desc": "dossiê e parecer em PDF trazem o mesmo bruto e o mesmo hash da tela",
+  "ok": true,
+  "det": {
+   "bruto": 30596363,
+   "no_dossie": true,
+   "no_pdf": true,
+   "hash": true
+  }
+ },
+ {
+  "id": "E2E-dfdece5b-4",
+  "desc": "nível da tela = nível do núcleo",
+  "ok": true,
+  "det": {
+   "tela": "AMARELO — REVISÃO NECESSÁRIA",
+   "nucleo": "AMARELO"
+  }
+ },
+ {
+  "id": "E2E-2f60cde8-1",
+  "desc": "upload e cálculo sem erro de página",
+  "ok": true,
+  "det": {
+   "errs": []
+  }
+ },
+ {
+  "id": "E2E-2f60cde8-2",
+  "desc": "proposta comercial bloqueada sem aprovação (nunca VERDE automático)",
+  "ok": true,
+  "det": {
+   "nivel": "AMARELO",
+   "op": "BLOQUEADO",
+   "valida": false,
+   "proposta_bloqueada": true,
+   "nivelTela": "AMARELO — REVISÃO NECESSÁRIA",
+   "bruto": [
+    2558864,
+    "CONFIRMADO_DOCUMENTO"
+   ],
+   "prev": [
+    0,
+    "NAO_APLICAVEL_COM_FUNDAMENTO"
+   ],
+   "ir": [
+    0,
+    "ZERO_EXPRESSO"
+   ],
+   "liq": [
+    2175034,
+    "CONFIRMADO_DOCUMENTO"
+   ],
+   "hc": [
+    null,
+    "PENDENTE"
+   ],
+   "neg": [
+    null,
+    "PENDENTE"
+   ],
+   "motor": null,
+   "exato": false,
+   "mod": "RPV",
+   "anoRec": {
+    "ano": 2027,
+    "origem": "previsto (RPV: expedição + 2 meses)"
+   },
+   "hash": "cca514bd0eaa93c91f5fffc1b1046598851d58ecb85199d8faa6a8a49721a645",
+   "tarefas": [
+    "honorarios"
+   ]
+  }
+ },
+ {
+  "id": "E2E-2f60cde8-3",
+  "desc": "dossiê e parecer em PDF trazem o mesmo bruto e o mesmo hash da tela",
+  "ok": true,
+  "det": {
+   "bruto": 2558864,
+   "no_dossie": true,
+   "no_pdf": true,
+   "hash": true
+  }
+ },
+ {
+  "id": "E2E-2f60cde8-4",
+  "desc": "nível da tela = nível do núcleo",
+  "ok": true,
+  "det": {
+   "tela": "AMARELO — REVISÃO NECESSÁRIA",
+   "nucleo": "AMARELO"
+  }
+ },
+ {
+  "id": "E2E-5d4d85b8-1",
+  "desc": "upload e cálculo sem erro de página",
+  "ok": true,
+  "det": {
+   "errs": []
+  }
+ },
+ {
+  "id": "E2E-5d4d85b8-2",
+  "desc": "proposta comercial bloqueada sem aprovação (nunca VERDE automático)",
+  "ok": true,
+  "det": {
+   "nivel": "AMARELO",
+   "op": "BLOQUEADO",
+   "valida": false,
+   "proposta_bloqueada": true,
+   "nivelTela": "AMARELO — REVISÃO NECESSÁRIA",
+   "bruto": [
+    31795902,
+    "CONFIRMADO_DOCUMENTO"
+   ],
+   "prev": [
+    2735416,
+    "ESTIMADO"
+   ],
+   "ir": [
+    4175003,
+    "ESTIMADO"
+   ],
+   "liq": [
+    null,
+    "PENDENTE"
+   ],
+   "hc": [
+    null,
+    "PENDENTE"
+   ],
+   "neg": [
+    null,
+    "PENDENTE"
+   ],
+   "motor": "ESTIMATIVA_MEDIA",
+   "exato": false,
+   "mod": "RPV",
+   "anoRec": {
+    "ano": null,
+    "origem": "desconhecido"
+   },
+   "hash": "e0bffa7ad1ee9222ddceb952b6b6cec6a0a910d48bd25f3f205ced1dd7912392",
+   "tarefas": [
+    "honorarios",
+    "saude",
+    "competencias",
+    "regra-prev",
+    "regra-ir",
+    "adv"
+   ]
+  }
+ },
+ {
+  "id": "E2E-5d4d85b8-3",
+  "desc": "dossiê e parecer em PDF trazem o mesmo bruto e o mesmo hash da tela",
+  "ok": true,
+  "det": {
+   "bruto": 31795902,
+   "no_dossie": true,
+   "no_pdf": true,
+   "hash": true
+  }
+ },
+ {
+  "id": "E2E-5d4d85b8-4",
+  "desc": "nível da tela = nível do núcleo",
+  "ok": true,
+  "det": {
+   "tela": "AMARELO — REVISÃO NECESSÁRIA",
+   "nucleo": "AMARELO"
+  }
+ },
+ {
+  "id": "E2E-5d4d85b8-5",
+  "desc": "previdência estimada: dossiê e parecer dizem que é estimativa",
+  "ok": true,
+  "det": {}
+ },
+ {
+  "id": "E2E-5d4d85b8-6",
+  "desc": "painel → competências incompletas (sem provento original ou fora do título): continua estimativa, com registro",
+  "ok": true,
+  "det": {
+   "motor": "ESTIMATIVA_PARCIAL",
+   "prev": [
+    4445416,
+    "ESTIMADO"
+   ],
+   "reg": [
+    "compValores|Equipe — teste r7"
+   ]
+  }
+ },
+ {
+  "id": "E2E-5d4d85b8-7",
+  "desc": "depois do registro: proposta continua bloqueada",
+  "ok": true,
+  "det": {
+   "nivel": "AMARELO",
+   "op": "BLOQUEADO",
+   "valida": false,
+   "proposta_bloqueada": true,
+   "nivelTela": "AMARELO — REVISÃO NECESSÁRIA",
+   "bruto": [
+    31795902,
+    "CONFIRMADO_DOCUMENTO"
+   ],
+   "prev": [
+    4445416,
+    "ESTIMADO"
+   ],
+   "ir": [
+    3704753,
+    "ESTIMADO"
+   ],
+   "liq": [
+    null,
+    "PENDENTE"
+   ],
+   "hc": [
+    null,
+    "PENDENTE"
+   ],
+   "neg": [
+    null,
+    "PENDENTE"
+   ],
+   "motor": "ESTIMATIVA_PARCIAL",
+   "exato": false,
+   "mod": "RPV",
+   "anoRec": {
+    "ano": null,
+    "origem": "desconhecido"
+   },
+   "hash": "294d72eef89e3e84537e5e5ec4205f40b5342238b7441a9a2338cc003c0bae06",
+   "tarefas": [
+    "honorarios",
+    "saude",
+    "competencias",
+    "regra-prev",
+    "regra-ir",
+    "adv"
+   ]
+  }
+ }
+]

@@ -36,7 +36,7 @@
   t("RGPS-09","Sem remuneração original: pendente, não inventa", ()=>{ const r = M.rgpsDiferenca([{k:202505, original:null, diferenca:100000}]); return {ok:r.valor==null && r.estado==="PENDENTE", det:r.pendencias}; });
   t("RGPS-10","Competência de 2018: tabela não cadastrada → pendente (não usa a de 2026)", ()=>{ const r = M.rgpsDiferenca([{k:201806, original:200000, diferenca:50000}]); return {ok:r.valor==null && /2018/.test(r.pendencias.join()), det:r.pendencias}; });
   // 7) Aposentados abaixo/acima do teto; doença incapacitante
-  const RP = window.__rp, TR = window.__tetoRGPS;
+  const RP = window.__rpU, TR = window.__tetoRGPS;
   t("APO-01","Goiânia aposentado abaixo do teto: contribuição zero", ()=>{ const r = RP("goiania","aposentado",12*(TR(202506)-500),0,ks(202501,202512),"2026-06-01"); return {ok:r.prev===0 && !r.semLei, det:r.prev}; });
   t("APO-02","Estado aposentado abaixo de R$ 3.000: zero", ()=>{ const r = RP("estado","aposentado",12*2500,0,ks(202301,202312),"2026-06-01"); return {ok:r.prev===0, det:r.prev}; });
   t("APO-03","Goiânia aposentado acima do teto: 14% sobre o excedente", ()=>{ const r = RP("goiania","aposentado",12*(TR(202506)+2000),0,ks(202501,202512),"2026-06-01"); return {ok:near(r.prev,12*2000*0.14,0.05), det:r.prev}; });
