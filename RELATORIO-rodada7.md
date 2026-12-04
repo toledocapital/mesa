@@ -100,3 +100,21 @@ Res. CJF 995: o campo "Data do Decurso de Prazo" foi lido em 7 PDFs; nenhum caso
 6. Resultados em `testes/r7/resultados/`.
 7. Este relatório.
 8. Commit na branch `mesa-2.0-p0`.
+
+---
+
+## 8. Complemento (04/12/2026): os 70 cenários e a matriz
+
+**Os 70 cenários já estavam na contagem de 201.** A suíte `unit2p0` (70 testes) é exatamente `05_TESTES_REGRESSAO.json` (30) + `11_TESTES_COMPLEMENTARES.json` (40): os arquivos do pacote recebido hoje são idênticos byte a byte aos que eu usava desde 02/12. Eles rodam no Chrome real, contra o motor da Mesa (não só a aritmética do JSON): **70/70**. A soma correta é 70 + 131 (rodadas 3–6 e ficha) = 201.
+
+O que faltava era guardar esses arquivos no GitHub. Agora estão em `testes/regressao70/` com o runner, e `testes/README.md` lista todas as suítes.
+
+Duplicidade: os 70 têm IDs únicos e nenhuma entrada repetida. Alguns usam o mesmo valor bruto redondo de testes das rodadas 3–6 (R$ 10.000, R$ 20.000), mas são cenários diferentes.
+
+Os scripts `08_VALIDAR_FIXTURES.py` e `13_VALIDAR_COMPLEMENTARES.py` foram executados à parte (4 e 12 fixtures com a aritmética conferida). Eles não testam o motor e não entram na contagem.
+
+Os 10 testes independentes do pacote são o mesmo arquivo já executado nesta rodada: 9/10 no original e 11/11 na versão adaptada.
+
+**Matriz legislativa.** A `TABELA-APROVACAO.md` e a `MATRIZ-58-REGRAS.md` criticadas vieram do outro projeto e não foram usadas aqui. O banco deste projeto tem 55 regras: 14 conferidas, 6 conferidas em parte, 35 bloqueadas, 0 autorizadas. Todas as 14 conferidas têm a fonte oficial registrada. A nova `Tabela-aprovacao-55-regras-r7.xlsx` é gerada direto do banco, sem marcar nada automaticamente, com uma coluna para cada um dos quatro níveis e colunas de decisão para o senhor.
+
+Commit: `26a0e1f` (branch `mesa-2.0-p0`; a `main` continua em `1debe49`).
