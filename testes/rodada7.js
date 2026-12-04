@@ -167,5 +167,21 @@ async () => {
   await t("IR11-7c","IR11","Precatório federal: art. 35 (cenários de RPV) não se aplica", ()=>{
     inss7(); const D = window.__dbg(); D.leitura.reqTRF = {valAnt:60000, meses:12, valCor:10000, mesesCor:2, deducoes:0, precatorio:true};
     const u = run().ultimo; return {entrada:"requisição de precatório com anos anteriores e corrente", esperado:"sem cenários A/B", produzido:u.irObj && u.irObj.cenarios ? "com cenários" : "sem cenários", ok: !(u.irObj && u.irObj.cenarios)}; });
+  // ============ Homologação 04/12/2026: bases independentes e BPC/LOAS ============
+  await t("BASE7-01","bases","Parcela não tributável do IR não sai da base da previdência (Estado ativo 03/2025: 150.000 × 14,25%)", ()=>{
+    limpa(); set({parcNaoTrib:"30.000,00"}); docBruto("150.000,00"); comps(202503);
+    const u = run().ultimo, esp = 150000*0.1425;
+    return {entrada:"bruto 150.000; parcela não tributável (IR) 30.000; sem parcela sem previdência", esperado:esp, produzido:u.prev, estadoEsperado:"base previdência 150.000", estadoProduzido:"base "+u.bases.previdencia, ok: near(u.prev, esp) && near(u.bases.previdencia, 150000)}; });
+  const loas7 = () => { limpa(); set({ente:"inss", credorTipo:"loas", processo:"5000000-00.2025.8.09.0103", bruto:"24.891,21", expedicao:"2026-11-18"}); const D = window.__dbg(); D.src.bruto = "oficio"; D.leitura.reqTRF = {valAnt:17961.40, meses:13, valCor:6929.81, mesesCor:7, deducoes:0, valor:24891.21}; };
+  await t("LOAS7-01","BPC/LOAS","RPV federal de BPC: cenário A = 3% só do exercício corrente (6.929,81 × 3% = 207,89); B = RRA de 20 meses (zero); sem ano do saque → pendente, sem 3% do crédito inteiro", ()=>{
+    loas7(); const u = run().ultimo, c = u.irObj && u.irObj.cenarios, A = Math.floor(6929.81*3)/100;
+    return {entrada:"anteriores 17.961,40 (13) + corrente 6.929,81 (7)", esperado:`A ${A}; B 0; pendente`, produzido:c ? `A ${c.A}; B ${c.B}; escolhido ${c.escolhido}; ${u.snap.campos.ir.estado}` : "sem cenários",
+      ok: !!c && near(c.A, A) && near(c.B, 0) && c.escolhido===null && u.snap.campos.ir.estado==="PENDENTE"}; });
+  await t("LOAS7-02","BPC/LOAS","Mesmo caso com saque informado em 2027: cenário B (RRA 20 meses) → IR 0", ()=>{
+    loas7(); set({anoSaque:"2027"}); const u = run().ultimo, c = u.irObj.cenarios;
+    return {entrada:"idem, ano do saque 2027", esperado:0, produzido:u.ir, estadoEsperado:"escolhido B", estadoProduzido:"escolhido "+c.escolhido, ok: c.escolhido==="B" && near(u.ir, 0)}; });
+  await t("LOAS7-03","BPC/LOAS","Saque em 2026 (ano da expedição): cenário A = 207,89", ()=>{
+    loas7(); set({anoSaque:"2026"}); const u = run().ultimo, A = Math.floor(6929.81*3)/100;
+    return {entrada:"idem, ano do saque 2026", esperado:A, produzido:u.ir, ok: u.irObj.cenarios.escolhido==="A" && near(u.ir, A)}; });
   return out;
 }

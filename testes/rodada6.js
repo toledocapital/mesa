@@ -41,15 +41,16 @@ async () => {
     return {ok: u.irObj.cenarios.escolhido==="B" && near(u.ir, B), det:{ir:u.ir, B}}; });
   await t("IR11-6c","unidade","Líquido de cada cenário apresentado (bruto − IR do cenário)", ()=>{ inss(); const u = run().ultimo, c = u.irObj.cenarios;
     return {ok: near(c.liqA, 70000 - c.A) && near(c.liqB, 70000 - c.B) && near(c.diferenca, Math.abs(c.A - c.B)), det:c}; });
-  await t("IR11-6d","unidade","Diferença pequena (até R$ 100): sem pendência, cenário B", ()=>{ inss(); const D = window.__dbg(); D.leitura.reqTRF = {valAnt:14653.57, meses:9, valCor:2000, mesesCor:2}; set({bruto:"16.653,57"}); const u = run().ultimo, c = u.irObj.cenarios;
-    // independente: A = 0 + 60,00; B = 0 → diferença 60,00
-    return {ok: c.escolhido==="B" && near(c.A, 60) && near(c.B, 0) && u.snap.campos.ir.estado!=="PENDENTE", det:c}; });
+  // ALTERADO em 04/12/2026 por decisão do Dr. Paulo: retirada a escolha automática por tolerância de R$ 100 (parâmetro não autorizado).
+  // Mesmos cenários independentes (A = 60,00; B = 0); sem o ano do saque, nenhum cenário é escolhido e o IR fica pendente.
+  await t("IR11-6d","unidade","Diferença pequena (R$ 60) sem ano do saque: nenhum cenário escolhido automaticamente; IR pendente com A e B", ()=>{ inss(); const D = window.__dbg(); D.leitura.reqTRF = {valAnt:14653.57, meses:9, valCor:2000, mesesCor:2}; set({bruto:"16.653,57"}); const u = run().ultimo, c = u.irObj.cenarios;
+    return {ok: c.escolhido===null && near(c.A, 60) && near(c.B, 0) && u.snap.campos.ir.estado==="PENDENTE", det:c}; });
   await t("IR11-6e","unidade","Deduções informadas na requisição (art. 34, §3º) saem da base do RRA", ()=>{ limpa(); set({ente:"inss", credorTipo:"beneficio", processo:"5000000-00.2025.4.01.3500", bruto:"120.000,00", rra:"12"}); const D = window.__dbg(); D.leitura.beneficio = "aposentadoria"; D.leitura.reqTRF = {deducoes:5000}; const u = run().ultimo; const e = indep(115000, 12);
     return {ok: near(u.ir, e), det:{ir:u.ir, e}}; });
 
   // ---------- tributação por parcela ----------
   const serv = (verba, extra={}) => { limpa(); set(Object.assign({bruto:"150.000,00", rra:"12", prevOficio:"0,00"}, extra)); const D = window.__dbg(); D.leitura.verba = verba; D.src.prevOficio = "oficio"; return D; };
-  await t("PARC-1","unidade","Dano moral 30.000 + diferenças 120.000: IR só sobre a parte tributável (previdência 14,25% × 120.000 = 17.100)", ()=>{ serv("Indenização por dano moral", {parcNaoTrib:"30.000,00"}); const u = run().ultimo; const e = indep(120000 - 17100, 12);
+  await t("PARC-1","unidade","Dano moral 30.000 + diferenças 120.000: IR só sobre a parte tributável (previdência 14,25% × 120.000 = 17.100)", ()=>{ serv("Indenização por dano moral", {parcNaoTrib:"30.000,00", parcNaoPrev:"30.000,00"}); const u = run().ultimo; const e = indep(120000 - 17100, 12);   // 04/12/2026: bases independentes — a parcela sem previdência passa a ser informada no campo próprio; valores esperados mantidos
     return {ok: !u.verbaAviso && near(u.prev, 17100) && near(u.ir, e), det:{ir:u.ir, e, prev:u.prev}}; });
   await t("PARC-2","unidade","Natureza sem valores por parcela: IR PENDENTE; tributação integral só como simulação de risco", ()=>{ serv("Indenização por dano moral"); const u = run().ultimo, c = u.snap.campos.ir;
     return {ok: c.valor==null && c.estado==="PENDENTE" && /Simulação de risco/.test(c.nota) && /Não é desconto definitivo/.test(c.nota), det:c}; });

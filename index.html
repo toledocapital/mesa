@@ -1081,9 +1081,9 @@ const BASE_LEGAL = [
       /benef[ií]cio\s+assistencial/i,
       /amparo\s+(?:social|assistencial)/i
     ],
-    irIsento: true,
+    irIsento: false, porRRA: true,   // decisão de 04/12/2026: sem isenção universal; IR pelo RRA e retenção conforme Res. CJF 983, arts. 33 a 35
     prevIsento: true,
-    irFund: "Benefício assistencial (LOAS/BPC) não é rendimento tributável.",
+    irFund: "BPC/LOAS: sem isenção presumida. IR pelo RRA (Tema 368/STF; Lei 7.713/88, art. 12-A); em RPV federal, retenção do art. 27 da Lei 10.833/2003 só sobre o exercício corrente quando o saque é no mesmo ano (Res. CJF 983/2026, arts. 33 a 35).",
     prevFund: "Benefício assistencial (LOAS/BPC): não há contribuição previdenciária.",
     cond: null
   },
@@ -1160,7 +1160,7 @@ const BASE_LEGAL_CONF = {
   aux_alimentacao: { conferido:false, irFund:"Auxílio-alimentação pago em dinheiro: não há isenção expressa para servidor na Lei 7.713/88 (o art. 6º, I, trata da alimentação fornecida gratuitamente pelo empregador) e a jurisprudência diverge sobre a natureza. A citação anterior ao art. 6º, V, estava errada (o inciso trata de rescisão e FGTS). Pendência." },
   desapropriacao: { conferido:false, irFund:"Desapropriação: tratamento a conferir (Lei 7.713/88, art. 22, parágrafo único, cuida só da reforma agrária, art. 184, §5º, CF). Pendência." },
   repeticao_indebito: { conferido:false, irFund:"Restituição de desconto indevido: em regra não é renda nova, mas os juros e a correção podem ter tratamento próprio. Conferir a composição. Pendência." },
-  loas: { conferido:false, irFund:"BPC/LOAS: tratamento a conferir em fonte oficial (não consta do art. 6º da Lei 7.713/88). Pendência." },
+  loas: { conferido:false, porRRA:true, irFund:"BPC/LOAS: sem isenção presumida (não consta do art. 6º da Lei 7.713/88). Tratamento definido em 04/12/2026: IR pelo RRA (Tema 368/STF; Lei 7.713/88, art. 12-A) e, em RPV federal, retenção do art. 27 da Lei 10.833/2003 só sobre o exercício corrente quando o saque é no mesmo ano (Res. CJF 983/2026, arts. 33 a 35). Não aplicar 3% sobre o crédito inteiro." },
   dano_estetico: { conferido:false, irFund:"Dano estético: tratamento a conferir (a citação anterior ao art. 6º, V, estava errada). Pendência." },
   dano_material: { conferido:false, irFund:"Dano material: depende do que indeniza (dano emergente × lucro cessante, este tributável). Conferir. Pendência." },
   pensao_alimenticia: { conferido:false, irFund:"Pensão alimentícia: tratamento a conferir (ADI 5422/STF e norma de regência não lidas nesta rodada). Pendência." },
@@ -1243,6 +1243,8 @@ const PREV_LEI = {
 };
 /* Rodada 7: uma regra só serve para uso comercial (valor validado) com os quatro níveis — fundamento conferido, fórmula validada,
    integração documental validada e autorização comercial do Dr. Paulo. "aprovada" sozinho não basta. */
+const BUILD_MESA = {id:"r7-hom2-2026-12-04", base:"9a49766", branch:"mesa-2.0-p0"};   // atualizar a cada entrega de teste
+function rotuloBuild(){ return `Mesa 2.0 P0 · build ${BUILD_MESA.id} (sobre ${BUILD_MESA.base}, ${BUILD_MESA.branch}) · banco legislativo ${BANCO_LEGIS.versao}`; }
 const NIVEIS_VALIDACAO = ["fundamento_conferido","formula_validada","integracao_documental","autorizada_comercial"];
 function nivelRegra(id){ const r = BANCO_LEGIS.regras[id], v = (r && r.validacao) || {}; return NIVEIS_VALIDACAO.reduce((o,k)=>(o[k] = v[k]===true, o), {}); }
 function regraAprovada(id){ const r = BANCO_LEGIS.regras[id]; if(!r) return false; const n = nivelRegra(id); return NIVEIS_VALIDACAO.every(k=>n[k]); }
@@ -1958,7 +1960,9 @@ function nucleo2(u){
       let hc;
       // Rodada 7: destaque pode ser parcial (ex.: contrato sobre o líquido, parte já paga). Saldo = contratado − destacado − pago − dispensado.
       const destV = c(u.hon || hv || 0), pagoV = c(u.honPagoV||0), dispV = c(u.honDispV||0), integral = f.honDestaqueIntegral;
-      if(!u.semDestaque && hv>0 && integral==="sim") hc = m2c(0, eq ? "CONFIRMADO_EQUIPE" : "INFORMADO", origem || "destaque informado como correspondente ao contrato inteiro", eq ? "Destaque = contrato integral (conferido). Não descontar de novo." : "Destaque informado como integral, sem documento: anexar o contrato.");
+      const hcp = leitura.honContratoPct, bateDoc = !u.semDestaque && hv>0 && hcp && hcp.base==="bruto" && Math.abs(Math.round(u.bruto*hcp.pct)/100 - hv) <= 0.05;
+      if(bateDoc && integral!=="nao") hc = m2c(0, "CONFIRMADO_DOCUMENTO", `contrato nos autos: ${pct(hcp.pct)} do ${hcp.rotulo||"valor bruto"} (pág. ${hcp.pag}${hcp.mov ? ", mov. "+hcp.mov : ""})`, `${pct(hcp.pct)} × ${M2.fmt(c(u.bruto))} = ${M2.fmt(c(hv))}, igual ao destaque do requisitório: o destaque cobre o contrato inteiro. Não descontar de novo.`);
+      else if(!u.semDestaque && hv>0 && integral==="sim") hc = m2c(0, eq ? "CONFIRMADO_EQUIPE" : "INFORMADO", origem || "destaque informado como correspondente ao contrato inteiro", eq ? "Destaque = contrato integral (conferido). Não descontar de novo." : "Destaque informado como integral, sem documento: anexar o contrato.");
       else if(!u.semDestaque && hv>0 && (u.honValC>0 || (pc>0 && ["bruto","liquido"].includes(f.honBase)))){
         const tot = u.honValC>0 ? c(u.honValC) : f.honBase==="bruto" ? c(u.bruto*pc/100) : null;
         if(tot==null) hc = m2c(null, "PENDENTE", "—", `Contrato de ${pct(pc)} sobre o líquido com destaque de ${M2.fmt(destV)}: o saldo depende do líquido do requisitório (calculado abaixo).`);
@@ -2016,7 +2020,9 @@ function nucleo2(u){
       else if(risco>0) pend.push(`IR: risco de retenção bancária de ${M2.fmt(c(risco))} se o cedente não entregar a declaração de isenção ao banco (Res. CJF 983/2026, art. 34, §5º). O valor retido volta ao cedente na declaração anual, não ao cessionário: obter a declaração antes do saque.`);
       else avisosPre.push("Mesmo sem a declaração de isenção, a retenção pela tabela daria zero: sem risco de retenção.");
     }
-    else if(u.nm>0 && u.ir===0 && u.irObj && u.irObj.faixa==="isento") C.ir = m2c(0, "CALCULADO_ZERO", `RRA ${u.nm} meses pela tabela`, "Base mensal na faixa isenta.");
+    else if(u.nm>0 && u.ir===0 && u.irObj && u.irObj.faixa==="isento"){   // rodada 7: zero pela tabela também depende da regra aprovada e de não ser projeção
+      const ids = u.irObj.cenarios ? ["IR02","IR11"] : ["IR02"], ok = regrasAprovadas(ids) && !u.irProjetado;
+      C.ir = m2c(0, ok ? "CALCULADO_ZERO" : "ESTIMADO", `RRA ${u.nm} meses pela tabela${u.irAnoTabela ? " de " + u.irAnoTabela : ""}`, "Base mensal na faixa isenta." + (u.irProjetado ? ` Projeção: ${u.irProjetado}.` : "") + (ok ? "" : " Regras " + ids.join(", ") + " sem autorização comercial.")); }
     else { C.ir = m2c(c(u.ir), "ESTIMADO", "calculado pela Mesa (regra não aprovada)", u.irNota);
       if(u.irComp && u.irComp.pendencias.length && c(u.ir)>0) pend.push("IR: componentes não individualizados — " + u.irComp.pendencias.join(" ")); }
     if(u.irComp && (u.leituraSelic>0) && c(u.ir)===0 && u.nm>0 && u.irObj && u.irObj.base>0){ const n = Math.max(1,u.nm);
@@ -2123,6 +2129,8 @@ function nucleo2(u){
   const hash = M2.hashAprovacao(dados);
   const desN = num(f.desagio);
   const gates = M2.gates({financeiro, juridico, base: C.liquido_negociavel ? C.liquido_negociavel.valor : C.liquido ? C.liquido.valor : null, desagio: isNaN(desN) ? null : desN, aprovacao, hash, essenciais_ok: C.bruto.valor!=null});
+  if(leitura.prevPorCertidao && C.prev && C.prev.valor===0) { C.prev.fonte = `certidão da contadoria (CUC), mov. ${leitura.prevPorCertidao}`; C.prev.nota = "Certidão: não incidem deduções legais (previdência e IR) neste crédito."; }
+  if(leitura.irPorCertidao && C.ir && C.ir.valor===0) { C.ir.fonte = `certidão da contadoria (CUC), mov. ${leitura.irPorCertidao}`; C.ir.nota = "Certidão: não incidem deduções legais (previdência e IR) neste crédito. Não é declaração de isenção para a Receita."; }
   return {versao:M2.VERSAO, regras:{release:M2.REGRAS.release, sha256:M2.REGRAS.sha256, ativas:M2.regrasAtivas()}, campos:C, equacoes:eqs, falhas, financeiro, juridico,
     impedimentos:imp, pendencias:pend, avisos, inconclusivo, validacoes:VAL, eventos: EV ? {requisicoes: EV.requisicoes ? {vigentes:EV.requisicoes.resultado.vigentes.length, excluidas:EV.requisicoes.resultado.excluidas, beneficiarios:EV.requisicoes.beneficiarios} : null, cessao: EV.cessao ? {arestas:EV.cessao.arestas, parcial:EV.cessao.parcial} : null, pagamentos: EV.pagamentos ? EV.pagamentos.eventos.map(e=>[e.tipo,e.beneficiario,e.pag]) : [], planilha: EV.planilha||null, obito: EV.obito||null, bruto: EV.bruto||null} : null,
     nivel: imp.length || (conc && conc.erro==="VALOR_INVALIDO") ? "VERMELHO" : (financeiro!=="C" && juridico==="APTO" && !inconclusivo.length) ? "VERDE" : "AMARELO",
@@ -2135,6 +2143,7 @@ function pendSnap(u,k){ const c = u && u.snap && u.snap.campos[k==="outras" ? "s
 function dv(u,k,neg){ if(pendSnap(u,k)) return "pendente"; const v = u[k]||0; return brl(neg ? -v : v); }
 function textoSnap(sn){
   const L = [];
+  L.push(rotuloBuild());
   L.push(`Mesa ${sn.versao} · regras ${sn.regras.release} (sha256 ${sn.regras.sha256.slice(0,12)}…) · regras ativas: ${sn.regras.ativas.length ? sn.regras.ativas.join(", ") : "nenhuma (todas em RASCUNHO)"}`);
   L.push(`Nível: ${sn.nivel}${sn.inconclusivo && sn.inconclusivo.length ? " (INCONCLUSIVA)" : ""} · Gate financeiro: ${sn.financeiro} · Gate jurídico: ${sn.juridico} · Operacional: ${sn.gates.operacional}`);
   { const R = M2.resumoLiquido(sn); L.push(`Líquido do requisitório ${R.tipo}${R.tipo==="ESTIMADO"?" (não é valor definitivo)":""}: ${R.valor==null?"—":M2.fmt(R.valor)}`); L.push(`Líquido disponível para negociação ${R.tipoNegociavel}: ${R.negociavel==null?"—":M2.fmt(R.negociavel)}`); (src.registro||[]).forEach(r=>L.push(`  Complemento da equipe: ${r.campo} = ${r.valor} · ${r.resp} · documento: ${r.origem} · ${new Date(r.em).toLocaleString("pt-BR")}`)); R.pendentes.forEach(p=>L.push(`  • ${p.rubrica}: ${p.rotulo}${p.motivo?" — "+p.motivo:""}`)); }
@@ -2177,7 +2186,7 @@ function calc(){
   if(_todas.length > 1) verbaAviso = `Naturezas diferentes no mesmo crédito (${_todas.map(r=>r.label).join("; ")}), sem valores por parcela: o IR não pode ser fixado pelo crédito inteiro. Separar os valores de cada verba.`;
   else if(_todas.length === 1){
     const r = _todas[0];
-    if(r.conferido!==true) verbaAviso = `Verba indicada: ${r.label}. ${r.irFund||"Fundamento não conferido."}`;
+    if(r.conferido!==true && !(r.porRRA && (f.credorTipo==="loas"))) verbaAviso = `Verba indicada: ${r.label}. ${r.irFund||"Fundamento não conferido."}`;   // BPC: a natureza é única e o IR segue o RRA; não é caso de parcela não individualizada
     else if(r.qualificador && !r.qualificador.test(_txtVerba)) verbaAviso = `Verba indicada: ${r.label}, mas os autos não dizem se as férias foram gozadas ou indenizadas. ${r.irFund}`;
     else if(r.irIsento && !_confirmaDoc) verbaAviso = `Verba indicada: ${r.label} (${r.irFund}) Sem confirmação documental de que o crédito inteiro tem essa natureza (ofício com IR zero ou contadoria sem incidência): IR calculado como tributável, por cautela.`;
     else _regraLegal = r;
@@ -2240,7 +2249,7 @@ function calc(){
     if(regraLegalDetectada && regraLegalDetectada.prevFund) prevRegra = regraLegalDetectada.prevFund;
     else prevRegra = verbaIsenta==="ferias" ? "Férias indenizadas (não gozadas) + 1/3 constitucional: verba indenizatória isenta de contribuição previdenciária (LC 161/2020, art. 19; CF art. 7º, XVII)." : verbaIsenta==="licpremio" ? "Licença-prêmio convertida em pecúnia: verba indenizatória isenta de contribuição previdenciária (LC 161/2020, art. 19)." : verbaIsenta==="danomoral" ? "Indenização por dano moral: não é remuneração, não incide contribuição previdenciária." : "Verba indenizatória isenta de contribuição previdenciária (LC 161/2020, art. 19).";
   }
-  else if(leitura.semIncidencia && (src.prevOficio==="oficio"||src.prevOficio==="autos"||src.prevOficio==="advogado") && !(prevOf>0)){ prev = 0; prevNota = "Não incide"; prevRegra = `A contadoria (CUC) classificou a verba${leitura.verba?" ("+leitura.verba.toLowerCase()+")":""} como sem incidência previdenciária e o ofício traz previdência zero. Regra da casa não aplicada porque o zero tem fundamento no cálculo, não é omissão do ofício.`; }
+  else if(leitura.semIncidencia && (src.prevOficio==="oficio"||src.prevOficio==="autos"||src.prevOficio==="advogado") && !(prevOf>0)){ prev = 0; prevNota = leitura.prevPorCertidao ? `Não incide (certidão da contadoria, mov. ${leitura.prevPorCertidao})` : "Não incide"; prevRegra = `A contadoria (CUC) classificou a verba${leitura.verba?" ("+leitura.verba.toLowerCase()+")":""} como sem incidência previdenciária e o ofício traz previdência zero. Regra da casa não aplicada porque o zero tem fundamento no cálculo, não é omissão do ofício.`; }
   else if(prevOf>0){ prev = prevOf; prevNota = fed ? "PSS do ofício" : (src.prevOficio==="autos" ? "Do cálculo da contadoria" : "Retida no ofício"); prevRegra = fed ? "Valor de PSS informado pelo juízo no ofício, retido no saque (Res. CJF 983/2026, art. 37)." : "Valor de previdência informado no ofício."; }
   else {
     const comps = (leitura.titulo && leitura.titulo.competencias) || [];
@@ -2250,7 +2259,7 @@ function calc(){
       const eqL = lerValoresCompetencia(f.compValores), cucL = [];
       if(!eqL.length && leitura.cucComp){ const ag = new Map(); leitura.cucComp.linhas.filter(x=>!/INSS|Sem Inc/.test(x.regime) && x.principalCorr!=null).forEach(x=>{ const o = ag.get(x.k) || {k:x.k, valor:0, provento:null, retida:null}; o.valor += x.principalCorr; if(x.tipo==="mensal" && x.remun!=null) o.provento = x.remun; if(x.tipo==="mensal" && x.prevFolha!=null) o.retida = x.prevFolha; ag.set(x.k, o); }); cucL.push(...ag.values()); }
       const linhasPrev = eqL.length ? eqL : cucL;
-      const R = regraPrev(f.ente, f.credorTipo, Math.max(0, bruto - pnt - (num(f.parcNaoPrev)||0)), nm, comps, exp || hoje(), {doencaIncap: f.credorTipo==="aposentado" && !!f.doencaIncap, linhas: linhasPrev.length ? linhasPrev : undefined});
+      const R = regraPrev(f.ente, f.credorTipo, Math.max(0, bruto - (num(f.parcNaoPrev)||0)), nm, comps, exp || hoje(), {doencaIncap: f.credorTipo==="aposentado" && !!f.doencaIncap, linhas: linhasPrev.length ? linhasPrev : undefined});
       prevRegrasIds = R.regras || []; prevExato = R.exato; prevMotor = R.motor; prevCob = R.cobertura; prevLinhas = R.linhas; prevOrigemComp = eqL.length ? "equipe" : cucL.length ? "memória da CUC" : null;
       if(R.semLei){ prevSemLei = true; prevNota = "Falta base legal"; prevRegra = R.motivoSemLei + " Informe a previdência do ofício ou envie a lei."; prev = 0; }
       else {
@@ -2271,7 +2280,7 @@ function calc(){
   const irOf = num(f.irOficio);
   if(f.credorTipo==="indenizacao"){ irNota = "Isento"; irRegra = "Indenização por dano moral: não incide imposto de renda."; }
   else if(f.credorTipo==="restituicao"){ irNota = "Não incide"; irRegra = `Restituição de valores descontados indevidamente (${leitura.naturezaIsenta||"devolução de desconto/tributo"}): não é rendimento novo, então não há IR nem previdência. O próprio ofício não traz retenção.`; }
-  else if(f.credorTipo==="loas" && !fed){ irNota = "Isento"; irRegra = "Benefício assistencial (LOAS/BPC) não é rendimento tributável."; }
+  else if(f.credorTipo==="loas" && !fed){ irNota = "Conferir"; irPendente = true; irSemConferencia = true; irRegra = "BPC/LOAS pago fora da Justiça Federal: a Mesa não presume isenção. Pela regra do RRA (Lei 7.713/88, art. 12-A; Tema 368/STF) o imposto depende dos meses e do valor mensal. Informe os meses."; }
   else if(!fed && leitura.semIncidencia){ irNota = "Não incide"; irRegra = `A contadoria (CUC) classificou a verba${leitura.verba?" ("+leitura.verba.toLowerCase()+")":""} como sem incidência de deduções legais${irOf===0?" e o ofício confirma IR zero":""}. IR não aplicado.`; }
   else if(verbaIsenta || (regraLegalDetectada && regraLegalDetectada.irIsento)){
     irNota = "Isento (verba indenizatória)";
@@ -2285,7 +2294,7 @@ function calc(){
   else if(fed){
     // Res. CJF 983/2026 (DOU 20/03/2026): IR retido em nome do CEDENTE com os dados da requisição (art. 32, parágrafo único);
     // a cessão só alcança o valor líquido, depois da provisão do IR (art. 22). A regra antiga de 3% sobre a cessão (Res. 458/2017, art. 29) saiu.
-    const ehRRA = f.credorTipo==="beneficio" || SERVIDOR(f.credorTipo) || TEMPORARIO(f.credorTipo);
+    const ehRRA = f.credorTipo==="beneficio" || f.credorTipo==="loas" || SERVIDOR(f.credorTipo) || TEMPORARIO(f.credorTipo);   // BPC/LOAS: rendimento acumulado pelo regime de competência (Tema 368/STF; Lei 7.713/88, art. 12-A) — sem isenção presumida
     const ced = "IR retido em nome do autor (cedente), com os dados da requisição, mesmo depois da cessão (Res. CJF 983/2026, art. 32, parágrafo único). A cessão só alcança o valor líquido, depois do IR (art. 22), então o IR reduz o que o comprador recebe. ";
     const simplesNota = f.simples ? "A compradora ser do Simples não dispensa mais a retenção: ela é feita em nome do cedente. " : "";
     if(f.ente==="inss" && leitura.beneficioMisto){ irNota = "Conferir"; irSemConferencia = true; irPendente = true; irRegra = `${ced}O crédito reúne espécies com tratamentos diferentes (${leitura.beneficioMisto.join(", ")}). Auxílio-doença e auxílio-acidente pagos pela previdência oficial são isentos (Lei 8.541/1992, art. 48); aposentadoria e pensão são tributáveis (RRA). É preciso separar os valores por espécie e período antes de calcular o IR. ${simplesNota}`; }
@@ -2302,8 +2311,8 @@ function calc(){
       const cenA = Math.floor((ant.ir + R.valCor*0.03)*100 + 1e-6)/100;       // art. 33: 3% sobre o montante pago, sem dedução
       const semMc = !(R.mesesCor>=0) || R.mesesCor==null, tudo = semMc ? {ir:null, mensal:null, faixa:"pendente", base:Math.max(0, tot - prev - ded)} : irRRAc(Math.max(0, tot - prev - ded), R.meses + mc), cenB = tudo.ir;   // sem os meses do exercício corrente, o cenário B fica incompleto (não usa zero)
       const anoExp = (f.expedicao||"").slice(0,4), anoPrev = (f.anoSaque||"").trim(), dif = cenB==null ? null : Math.abs(cenA - cenB);
-      const RELEVANTE = 100;   // parâmetro operacional, não é regra legal: diferença acima de R$ 100 exige saber o ano do saque
-      const cenEsc = anoPrev && anoExp ? (anoPrev===anoExp ? "A" : (cenB==null ? null : "B")) : (dif!=null && dif <= RELEVANTE ? "B" : null);
+      // Rodada 7 (homologação): sem tolerância. Sem o ano do saque, só há escolha quando os dois cenários são iguais.
+      const cenEsc = anoPrev && anoExp ? (anoPrev===anoExp ? "A" : (cenB==null ? null : "B")) : (dif===0 ? "B" : null);
       const liqDe = v => Math.max(0, bruto - hon - prev - v - (num(f.outras)||0));
       irObj = cenEsc==="A" ? {ir:cenA, mensal:ant.mensal, faixa:ant.faixa+" + 3% (ano corrente)", base:R.valAnt - pA} : cenEsc==="B" ? tudo : {ir:0, mensal:0, faixa:"pendente", base:0};
       irObj.cenarios = {mesmoAno: cenA, depois: cenB, A: cenA, B: cenB, liqA: liqDe(cenA), liqB: cenB==null ? null : liqDe(cenB), anoExpedicao: anoExp || null, anoPrevisto: anoPrev || null, escolhido: cenEsc, diferenca: dif};
@@ -2312,7 +2321,7 @@ function calc(){
       irRegra = irRegraMc + `${ced}Requisição com anos anteriores (${brl(R.valAnt)}, ${R.meses} meses) e ano corrente (${brl(R.valCor)}${mc?", "+mc+" meses":""})${ded?`, deduções informadas de ${brl(ded)} (art. 34, §3º)`:""}. Res. CJF 983/2026, art. 35: `
         + `A — saque em ${anoExp||"o ano da expedição"}: IR ${brl(cenA)} (anos anteriores pela tabela × ${R.meses} meses = ${brl(ant.ir)}; 3% sobre o ano corrente = ${brl(R.valCor*0.03)}), líquido ${brl(liqDe(cenA))}. `
         + (cenB==null ? "B — saque em ano posterior: incompleto (faltam os meses do exercício corrente). " : `B — saque em ano posterior: IR ${brl(cenB)} (tabela × ${R.meses + mc} meses), líquido ${brl(liqDe(cenB))}. Diferença: ${brl(dif)}. `)
-        + (anoPrev ? `Ano previsto do saque informado: ${anoPrev} → cenário ${cenEsc}. ` : dif!=null && dif <= RELEVANTE ? `Diferença pequena (até ${brl(RELEVANTE)}): usado o cenário B, sem efeito relevante. ` : `Ano do saque não informado e diferença relevante: IR pendente. O cenário mais caro (${brl(Math.max(cenA,cenB))}) é só análise de risco. `)
+        + (anoPrev ? `Ano previsto do saque informado: ${anoPrev} → cenário ${cenEsc}. ` : dif===0 ? `Os dois cenários dão o mesmo imposto. ` : `Ano do saque não informado e cenários diferentes: IR pendente. O cenário mais caro (${cenB==null ? brl(cenA) : brl(Math.max(cenA,cenB))}) é só análise de risco. `)
         + `Regra IR11: ${statusRegra("IR11")}. ${simplesNota}`;
     }
     else if(ehRRA && nm>0){
@@ -2379,6 +2388,11 @@ function calc(){
   const pg = leitura.pagamento || {};
   if(pg.vencida) add("PROCEDIMENTAL", `RPV vencida sem pagamento (certidão na pág. ${pg.pagVenc}).${pg.sequestro?` Sequestro/bloqueio via SISBAJUD em andamento${pg.dataSeq?" desde "+pg.dataSeq:""} (pág. ${pg.pagSeq}): pagamento pode sair a qualquer momento.`:""}`);
   if(T.tese) add("MÉDIO", T.tese);
+  if(leitura.certNaoIncide){ const q = leitura.certNaoIncide;
+    if(q.contradicao.length) add("MÉDIO", `Certidão de não incidência da contadoria (mov. ${q.mov}) × ${q.contradicao.join(" e ")}: documentos contraditórios. Prevalece o valor do ofício até esclarecer.`);
+    else if(q.generica) add("MÉDIO", `Certidão de não incidência (mov. ${q.mov}) sem identificar os tributos: a Mesa não a aplica sozinha. Conferir se abrange IR e previdência.`);
+    else if(!q.vinculada) add("MÉDIO", `Certidão de não incidência (mov. ${q.mov}) não identifica este processo/crédito: a Mesa não a aplica sozinha.`);
+    else add("PROCEDIMENTAL", `Certidão da contadoria (mov. ${q.mov}): não incidem ${q.tributos.map(t=>t==="IR"?"IR":"previdência").join(" nem ")} neste crédito. Aplicada aos campos sem valor no ofício.`); }
   if(modDivergeValor) add("MÉDIO", modDivergeValor);
   if(fed && leitura.req995){ const q = leitura.req995;   // Res. CJF 995/2026 (vigência 23/10/2026): arts. 9º, XVII e §3º, e 14, parágrafo único
     if(!q.transitoEmbargos && !q.decurso) add("PROCEDIMENTAL", "Requisição federal sem a data do trânsito em julgado dos embargos/impugnação nem a do decurso de prazo (Res. CJF 983, art. 9º, XVII, na redação da Res. CJF 995/2026): o tribunal devolve o ofício (art. 14, parágrafo único). Risco de atraso.");
@@ -2398,6 +2412,7 @@ function calc(){
   const irAplica = !fed && !verbaIsenta && !(regraLegalDetectada && regraLegalDetectada.irIsento) && !["indenizacao","loas","beneficio","restituicao"].includes(f.credorTipo) && !(src.irOficio==="oficio" && irOf>0);
   const pergMeses = irAplica && !(nm>0);
   const pergCred = false;
+  if(f.credorTipo==="loas" && leitura.reqTRF && (leitura.reqTRF.meses||0) + (leitura.reqTRF.mesesCor||0) > 0) add("PROCEDIMENTAL", `BPC/LOAS não tem 13º salário: conferir se as ${(leitura.reqTRF.meses||0) + (leitura.reqTRF.mesesCor||0)} parcelas da requisição (${leitura.reqTRF.meses||0} de anos anteriores + ${leitura.reqTRF.mesesCor||0} do ano corrente) correspondem às competências efetivamente devidas. O número de meses muda o IR pelo RRA.`);
   if(f.credorTipo==="loas") add("MÉDIO", "Crédito de LOAS/BPC (benefício assistencial, Lei 8.742/93): credor idoso ou com deficiência, portanto com superpreferência que se perde na cessão. Há o mesmo debate de cessibilidade dos créditos do INSS (art. 114 da Lei 8.213/91). IR e previdência não incidem.");
   if(semDestaque) add(honCli>0 ? "PROCEDIMENTAL" : "MÉDIO", honCli>0 ? `Sem destaque de honorários contratuais nos autos. O tribunal vai reter previdência e IR sobre o valor cheio; os ${pct(honCliPct)} informados pelo cliente (${brl(honCli)}) saem depois, do que sobrar. Pedir o contrato ou declaração do advogado com o percentual antes da escritura.` : (f.honClienteZero ? "Sem destaque de honorários nos autos e o cliente declarou não ter advogado a pagar. Pedir declaração assinada antes da escritura." : "Sem destaque de honorários contratuais nos autos. Perguntar ao cliente qual percentual combinou com o advogado e descontar do crédito."));
   if(!fed && nm>0 && !(leitura.jurosMora>0) && SERVIDOR(f.credorTipo) && ir>0) add("BAIXO", "Juros de mora não vieram separados no ofício/cálculo: o IR foi calculado sobre o valor cheio (conservador). A contadoria do TJGO tira os juros de mora da base (Tema 808/STF); a SELIC continua tributada.");
@@ -2410,7 +2425,7 @@ function calc(){
   if(src.rra==="texto" && leitura.mesesTexto) add("MÉDIO", `Meses do RRA tirados do texto do processo: "${leitura.mesesTexto}". Conferir.`);
   if(leitura.credNaoSei) add("MÉDIO", "Situação do credor não confirmada: a Mesa usou servidor ativo (maior desconto de previdência). Se ele for aposentado/pensionista ou não for servidor, o líquido real é maior.");
   if(src.rra==="planilha" && leitura.mesesPlanilha) add("MÉDIO", `Meses do RRA contados na planilha de cálculo: ${leitura.mesesPlanilha.n} competências (${leitura.mesesPlanilha.txt}). Contagem sem os 13º salários, o que dá IR igual ou maior que o do tribunal. Conferir.`);
-  if(flagsLidos.cessaoSoHonorarios){ const h = flagsLidos.cessaoSoHonorarios; add("PROCEDIMENTAL", `A cessão registrada nos autos (mov. ${h.mov}, pág. ${h.pag})${h.quem?" a "+h.quem:""} é só dos honorários sucumbenciais do advogado: o crédito principal não foi cedido. Mesmo assim, conferir a escritura antes da proposta.`); }
+  if(flagsLidos.cessaoSoHonorarios){ const h = flagsLidos.cessaoSoHonorarios; add("PROCEDIMENTAL", `A cessão registrada nos autos (mov. ${h.mov}, pág. ${h.pag})${h.quem?" a "+h.quem:""} é só dos honorários do advogado (sucumbenciais ou contratuais): o crédito principal não foi cedido. Não comprar a parcela de honorários; conferir a escritura antes da proposta.`); }
   if(flagsLidos.obito){ const o = flagsLidos.obito; add("ALTO", `CREDOR FALECIDO. Há notícia de óbito/habilitação de herdeiros (mov. ${o.mov}, pág. ${o.pag})${o.espolioCredor?"; a requisição está em nome do ESPÓLIO":""}${o.herdeiros.length?". Herdeiros citados: "+o.herdeiros.join(", "):""}. A cessão precisa ser assinada por TODOS os herdeiros (e cônjuges), por escritura pública. ${o.escInv?"Há escritura de inventário/partilha nos autos: conferir se o precatório foi partilhado; se não foi, é preciso sobrepartilha (CPC, art. 669) para definir a cota de cada herdeiro.":"Conferir inventário/partilha e as cotas de cada herdeiro."}`); }
   { const TT = leitura.titulo;
     if(TT && TT.materia) add("PROCEDIMENTAL", `Matéria da ação: ${TT.materia}.`);
@@ -2433,7 +2448,7 @@ function calc(){
   ultimo = {f, bruto, principal, principalInformado, hon, honPct, prev, prevNota, prevRegra, ir, irObj, irNota, irRegra, outras, base, des, preco, T, mod, modNota, R, nm, fed, liqTrib, liqRecalc, difLiq, divergeLiq, prevCorrigida, prevSemLei, irCorrigido, irSemConferencia, irRefeito, pergMeses, pergCred, irDiverge, liqTribRef, semDestaque, liqComDestaque, irComprador, prevC, irC, honCli, honCliPct, honCliRespondido};
   ultimo.liqRequisitorio = liqRequisitorio; ultimo.liqTribReq = liqTribBase; ultimo.honValC = honValC; ultimo.honZero = honZero; ultimo.honCli = honCli;
   ultimo.anoRec = anoRec; ultimo.irProjetado = irProjetado; ultimo.irAnoTabela = irAnoTabela; ultimo.prevExato = prevExato; ultimo.prevMotor = prevMotor; ultimo.prevCob = prevCob; ultimo.prevLinhas = prevLinhas; ultimo.prevOrigemComp = prevOrigemComp; ultimo.modDivergeValor = modDivergeValor; ultimo.honPagoV = honPagoV; ultimo.honDispV = honDispV;
-  ultimo.bases = {ir: irObj && irObj.base!=null ? irObj.base : null, previdencia: Math.max(0, bruto - pnt - (num(f.parcNaoPrev)||0)), saude: null, honorarios: bruto};
+  ultimo.bases = {ir: irObj && irObj.base!=null ? irObj.base : null, previdencia: Math.max(0, bruto - (num(f.parcNaoPrev)||0)), saude: null, honorarios: bruto};
   ultimo.irPendente = irPendente; ultimo.irIsencaoLegal = irIsencaoLegal; ultimo.irRisco = irRisco; ultimo.leituraSelic = leitura.selic || 0; ultimo.verbaAviso = verbaAviso; ultimo.beneficioMisto = leitura.beneficioMisto || null; ultimo.irComp = irComp; ultimo.rgps = rgps; ultimo.prevRegrasIds = prevRegrasIds;
   try{ ultimo.snap = nucleo2(ultimo); }catch(e){ ultimo.snap = null; console.error(e); }
   if(ultimo.snap){ const g2 = ultimo.snap.gates, lq = ultimo.snap.campos.liquido;
@@ -2507,7 +2522,7 @@ function conferirValores(){
   const irOf = num(f.irOficio);
   const nm = u.nm;
   const fed = u.fed;
-  if(f.credorTipo==="indenizacao" || f.credorTipo==="restituicao" || f.credorTipo==="loas"){
+  if(f.credorTipo==="indenizacao" || f.credorTipo==="restituicao"){   // BPC/LOAS saiu daqui (04/12/2026): sem isenção presumida
     if(irOf > 0) item("ir","ALERTA",0,irOf,"Credor tipo "+CREDOR[f.credorTipo]+" não deveria ter IR, mas ofício traz "+brl(irOf)+".");
     else item("ir","OK",0,0,"Isento/não incide ("+CREDOR[f.credorTipo]+").");
   } else if(fed){
@@ -3033,7 +3048,7 @@ function lerEstruturado(pgs){
       juros: n(grab(T, new RegExp("(?:^|\\n|\\s)Juros\\s*:\\s*"+RV,"i"))),
       selic: n(grab(T, new RegExp("(?:^|\\n|\\s)Selic\\s*:\\s*"+RV,"i"))),
       principalOf: n(grab(T, new RegExp("Valor\\s+Principal\\s*:\\s*"+RV,"i"))),
-      mesesRRA: grab(T, /N[úu]mero\s+de\s+Meses\s+RRA\s*:\s*(\d{1,3})/i),
+      mesesRRA: grab(T, /N[úu]mero\s+de\s+Meses\s+RRA\s*:\s*(\d{1,3})/i) || grab(T, /(?:^|\n)\s*RRA\s*:\s*(\d{1,3})\s*(?:\n|$)/i),   // rodada 7: leiaute "RRA: 15" do ofício de convênio
       honPctOf: grab(T, /Porcentagem\s+a\s+Deduzir\s*:\s*([\d.,]+)\s*%/i),
       condicao: grab(T, /Condi[çc][ãa]o\s*:\s*(Ativo|Inativo|Pensionista|Aposentad[oa])/i),
       aposReserva: n(grab(T, new RegExp("VALOR\\s+AP[ÓO]S\\s+RESERVA\\s+DE\\s+HONOR[ÁA]RIOS\\s*:?\\s*"+RV,"i"))),
@@ -3085,6 +3100,20 @@ function lerEstruturado(pgs){
         trf: /TRIBUNAL\s+REGIONAL\s+FEDERAL/i.test(p),
         sucumb: /Honor[áa]rio\s+sucumbencial|HONOR[ÁA]RIOS\s+ADVOCAT[ÍI]CIOS\s*-\s*SUCUMB/i.test(p),
         contratual: /Tipo\s+de\s+Requisi[çc][ãa]o\s*:\s*Honor[áa]rio\s+contratual/i.test(p) });
+      { // Rodada 7 (homologação): leiaute em que rótulos e valores do RRA saem fora de ordem na extração do PDF.
+        // Recolhe, na área dos quatro rótulos, os valores em R$ (fora o valor da requisição) e os números de parcelas, na ordem do texto
+        // (anteriores antes do corrente). Só usa se forem exatamente 2 + 2 e se anteriores + corrente fechar com o valor da requisição.
+        const r = reqs[reqs.length-1];
+        if(!(r.valAnt>=0) || !(r.valCor>=0)){
+          const labs = [/N[úu]m\.?\s+de\s+parcelas\s+de\s+exerc[íi]cios\s+anteriores\s*:/i, /Valor\s+de\s+exerc[íi]cios\s+anteriores\s*:/i, /N[úu]m\.?\s+de\s+parcelas\s+do\s+exerc[íi]cio\s+corrente\s*:/i, /Valor\s+do\s+exerc[íi]cio\s+corrente\s*:/i];
+          const pos = labs.map(re=>{ const m = p.match(re); return m ? [m.index, m.index + m[0].length] : null; });
+          if(pos.every(Boolean)){
+            const ini = Math.max(0, Math.min(...pos.map(x=>x[0])) - 60), fim = Math.max(...pos.map(x=>x[1]));
+            const area = p.slice(ini, fim).replace(/VALOR\s+DESTA\s+REQUISI[ÇC][ÃA]O\s*:?\s*R\$\s*[\d.]+,\d{2}/gi, " ").replace(/\d{2}\/\d{2}\/\d{4}/g, " ");
+            const mon = [...area.matchAll(/R\$\s*([\d.]+,\d{2})/g)].map(m=>num(m[1]));
+            const ints = [...area.replace(/R\$\s*[\d.]+,\d{2}/g, " ").matchAll(/(?:^|[\s:])(\d{1,3})(?=\s|$)/g)].map(m=>+m[1]);
+            if(mon.length===2 && ints.length===2 && r.valor>0 && Math.round((mon[0] + mon[1])*100)===Math.round(r.valor*100)){
+              r.meses = ints[0]; r.valAnt = mon[0]; r.mesesCor = ints[1]; r.valCor = mon[1]; r.blocoRRA = true; } } } }
     } });
     out.reqsTRF = reqs.slice();
     const principais = reqs.filter(r=>!r.sucumb && !r.contratual && r.valor>0);
@@ -3201,10 +3230,12 @@ function lerEstruturado(pgs){
     condicional, pagPrazo: iPrazo>=0 ? iPrazo+1 : null, dataPrazo: iPrazo>=0 ? (pgs[iPrazo].match(/Goi[âa]nia,\s*(\d{1,2}\s+de\s+\w+\s+de\s+\d{4})/i)||[])[1] || dataPg(iPrazo) : null,
     escritura: iEscr>=0, pagEscr: iEscr>=0 ? iEscr+1 : null,
     defAntes: iDef>=0 && iHab>=0 && iDef < iHab, defHonor: iDef>=0 && /honor[áa]rios\s+(?:advocat[íi]cios\s+)?(?:sucumbenciais|contratuais)?[^.]{0,80}cess|cess[^.]{0,120}honor[áa]rios/i.test(pgs[iDef])} : null;
-  { const blocoC = [iHab, iDef].filter(i=>i>=0).flatMap(i=>pgs.slice(i, Math.min(i+10, pgs.length)).filter(p=>movOf(p)===movOf(pgs[i]))).join("\n");
-    const soHon = /n[ãa]o\s+integrando\s+o\s+objeto\s+da\s+cess[ãa]o\s+os\s+cr[ée]ditos\s+principais|cess[ãa]o\s+de\s+cr[ée]dito\s+de\s+honor[áa]rios\s+advocat[íi]cios\s+sucumbenciais|cess[ãa]o\s+(?:dos|de)\s+honor[áa]rios\s+(?:advocat[íi]cios\s+)?sucumbenciais/i.test(blocoC);
-    const principal = /cess[ãa]o\s+(?:da\s+totalidade\s+)?do\s+cr[ée]dito\s+principal|cedente[^.]{0,60}(?:autor|exequente|herdeir)/i.test(blocoC.replace(/n[ãa]o\s+integrando[^.]*\./gi,""));
-    out.cessaoSoHonorarios = blocoC && soHon && !principal ? {mov: iHab>=0 ? movOf(pgs[iHab]) : movOf(pgs[iDef]), pag: (iHab>=0?iHab:iDef)+1, quem: nomeCess || (pgs.join("\n").match(/cadastrei\s+como\s+Cession[áa]rio[^\n]{0,40}?(?:a\s+empresa\s+)?([A-ZÁÉÍÓÚÂÊÔÃÕÇ][A-ZÁÉÍÓÚÂÊÔÃÕÇ .&-]{4,80}?)(?:\.|,|\s+Do\s+que)/)||[])[1] || null} : null; }
+  { const iCess = pgs.map((p,i)=>/cess[ãa]o\s+de\s+cr[ée]dito/i.test(p) && /honor[áa]rios/i.test(p) ? i : -1).filter(i=>i>=0);   // rodada 7: petição/escritura de cessão de honorários também entra no bloco
+    const blocoC = [...new Set([iHab, iDef, iEscr, ...iCess])].filter(i=>i>=0).flatMap(i=>pgs.slice(i, Math.min(i+10, pgs.length)).filter(p=>movOf(p)===movOf(pgs[i]))).join("\n");
+    const soHon = /n[ãa]o\s+integrando\s+o\s+objeto\s+da\s+cess[ãa]o\s+os\s+cr[ée]ditos\s+principais|cess[ãa]o\s+de\s+cr[ée]dito\s+de\s+honor[áa]rios\s+advocat[íi]cios\s+sucumbenciais|cess[ãa]o\s+(?:dos|de)\s+honor[áa]rios\s+(?:advocat[íi]cios\s+)?(?:sucumbenciais|contratuais)|exclusivamente\s+o\s+cr[ée]dito\s+correspondente\s+aos\s+honor[áa]rios|cr[ée]ditos\s+de\s+honor[áa]rios\s+(?:advocat[íi]cios\s+)?contratuais|direitos\s+credit[óo]rios\s+decorrentes\s+de\s+honor[áa]rios\s+advocat/i.test(blocoC);
+    const principal = /cess[ãa]o\s+(?:da\s+totalidade\s+)?do\s+cr[ée]dito\s+principal|(?:outorgante\s+)?cedente\s*:?\s*[^.]{0,60}(?:autor[ae]?\b|exequente|herdeir)(?![^.]{0,40}(?:patrono|advogad|sociedade\s+de\s+advogados))/i.test(blocoC.replace(/n[ãa]o\s+integrando[^.]*\./gi,""));
+    const iRef = [iHab, iDef, iEscr, ...iCess].find(i=>i>=0);
+    out.cessaoSoHonorarios = blocoC && soHon && !principal && iRef!=null ? {mov: movOf(pgs[iRef]), pag: iRef+1, quem: nomeCess || (pgs.join("\n").match(/cadastrei\s+como\s+Cession[áa]rio[^\n]{0,40}?(?:a\s+empresa\s+)?([A-ZÁÉÍÓÚÂÊÔÃÕÇ][A-ZÁÉÍÓÚÂÊÔÃÕÇ .&-]{4,80}?)(?:\.|,|\s+Do\s+que)/)||[])[1] || null} : null; }
   { const all = pgs.join("\n");
     const credPN = ((out.credorCapa || ((capa.match(/Polo\s+Ativo\s+([A-ZÀ-Ú]+)/)||[])[1]) || "").trim().split(/\s+/)[0] || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
     const reOb = /falecimento\s+d[oa]\s+(?:autor|autora|exequente|requerente|credor|credora)\b|(?:autor|autora|exequente|requerente)\s+veio\s+a\s+falecer|Credor\s*:\s*Esp[óo]lio\s+de|habilita[çc][ãa]o\s+dos\s+herdeiros\s+d[oa]\s+(?:autor|autora|exequente|requerente|de\s+cujus|Sr\.?|Sra\.?)\b/i;
@@ -3360,7 +3391,9 @@ function conferirTitulo(pgs){
     const concordanciaRe = /concorda(?:m|mos|ndo)?\s+com\s+(?:os?\s+)?c[áa]lculos?|anu[íi]mos?\s+(?:com\s+)?(?:os?\s+)?c[áa]lculos?|n[ãa]o\s+(?:tem|h[áa])\s+obje[çc][ãa]o\s+(?:aos?\s+)?c[áa]lculos?|homolog(?:ar?|ue)\s+os?\s+c[áa]lculos?/i;
     const pet = depois.find(n => /Peti[çc][ãa]o|Impugna|Manifesta/i.test(B[n].titulo) && /chamamento\s+do\s+feito\s+[àa]\s+ordem|excesso\s+de\s+execu[çc][ãa]o|(?<!salvo\s)erro\s+material|revis[ãa]o\s+dos\s+c[áa]lculos|impugna[çc][ãa]o\s+(?:ao|aos)\s+c[áa]lculo/i.test(B[n].txt) && /Estado\s+de\s+Goi[áa]s|Procurador|PGE|Munic[íi]pio|INSS|Procuradoria/i.test(B[n].txt) && !concordanciaRe.test(B[n].txt));
     const concordou = depois.find(n => /Peti[çc][ãa]o|Manifesta/i.test(B[n].titulo) && concordanciaRe.test(B[n].txt) && /Estado\s+de\s+Goi[áa]s|Procurador|PGE|Munic[íi]pio|INSS|Procuradoria/i.test(B[n].txt));
-    const susp = depois.find(n => /Decis[ãa]o|Despacho/i.test(B[n].titulo) && /suspen(?:der|s[ãa]o)[^.]{0,160}?(?:RPV|precat[óo]rio|pagamento|requisit|libera[çc][ãa]o)/i.test(B[n].txt));
+    // rodada 7 (homologação): "suspensão dos autos ... aguardando o pagamento" e suspensão condicionada a não haver pagamento não suspendem a RPV
+    const semSuspEspera = t => t.replace(/[^.]{0,200}suspens[ãa]o\s+dos\s+autos[^.]{0,120}aguardando(?:-se)?\s+o\s+pagamento[^.]*\./gi, " ").replace(/N[ãa]o\s+sendo\s+promovido\s+o\s+pagamento[^.]*\./gi, " ");
+    const susp = depois.find(n => /Decis[ãa]o|Despacho/i.test(B[n].titulo) && /suspen(?:der|s[ãa]o)[^.]{0,160}?(?:RPV|precat[óo]rio|pagamento|requisit|libera[çc][ãa]o)/i.test(semSuspEspera(B[n].txt)));
     const conf = depois.find(n => /Decis[ãa]o|Despacho/i.test(B[n].titulo) && /(?:remet|encaminh)\w*[^.]{0,80}?(?:Contadoria|Central\s+[ÚU]nica\s+de\s+Contadores)[^.]{0,200}?(?:confront|confer[êe]ncia|t[íi]tulo\s+executivo)/i.test(B[n].txt));
     R.disputa = pet ? {mov:pet, pag:B[pet].pags[0]} : null;
     R.concordancia = concordou ? {mov:concordou, pag:B[concordou].pags[0]} : null;
@@ -3697,6 +3730,20 @@ function analisarTexto(){
   else { const t = uniq.filter(a=>a.lbl==="total").sort((a,b)=>b.v-a.v)[0]; if(t){ ficha.bruto = numInput(t.v); src.bruto = "autos"; } }
   if(C.principal>0){ ficha.principal = numInput(C.principal); src.principal = "autos"; }
   const cucCertNaoIncide = /[Nn][ãa]o\s+incidem\s+dedu[çc][õo]es\s+legais\s+nesse\s+tipo\s+de\s+c[áa]lculo\s+em\s+raz[ãa]o\s+de\s+sua\s+natureza/i.test(all);
+  /* Rodada 7 (homologação): a certidão da contadoria vale para os tributos que ela nomeia e para o crédito vigente
+     (mesmo processo, juntada antes da requisição vigente ou depois dela sem nova conta). Ofício com valor retido contradiz a certidão: pendência. */
+  leitura.certNaoIncide = null;
+  if(cucCertNaoIncide){ const mm = [...all.matchAll(/N[ãa]o\s+incidem\s+dedu[çc][õo]es\s+legais\s+nesse\s+tipo\s+de\s+c[áa]lculo/gi)].pop(), ini = Math.max(0, mm.index - 3000), jan = all.slice(ini, mm.index + 200);
+    const movs = [...all.slice(0, mm.index).matchAll(/Movimenta[çc]?[ãa]?o\s+(\d+)\s*:/gi)], mov = movs.length ? +movs[movs.length-1][1] : null;
+    const tributos = []; if(/Imposto\s+de\s+Renda/i.test(jan)) tributos.push("IR"); if(/Contribui[çc][ãa]o\s+(?:da\s+)?Previd|previdenci[áa]ri/i.test(jan)) tributos.push("PREV");
+    const req = leitura.modalidadeReq ? leitura.modalidadeReq.mov : null;
+    const contradicao = []; if(O.prev>0 && tributos.includes("PREV")) contradicao.push("previdência de "+brl(O.prev)+" no ofício"); if(O.ir>0 && tributos.includes("IR")) contradicao.push("IR de "+brl(O.ir)+" no ofício");
+    const pc = (jan.match(/Processo\s*n?[ºo°.]*\s*:?\s*(\d{7}-\d{2}\.\d{4}\.\d\.\d{2}\.\d{4})/i)||[])[1] || null, pf = (ficha.processo || "").trim();
+    const vinculada = !!pc && (!pf || pc===pf);
+    leitura.certNaoIncide = {mov, tributos, requisicaoMov:req, processo:pc, vinculada, contradicao, generica: !tributos.length};
+    if(vinculada && !contradicao.length && tributos.length){
+      if(tributos.includes("PREV") && O.prev==null && C.prev==null){ ficha.prevOficio = "0"; src.prevOficio = "autos"; leitura.prevPorCertidao = mov; }
+      if(tributos.includes("IR") && O.ir==null){ ficha.irOficio = "0"; src.irOficio = "autos"; leitura.irPorCertidao = mov; } } }
   leitura.semIncidencia = (O.prev===0 && (O.semIncidencia || C.semIncidencia || cucCertNaoIncide)) || (C.semIncidencia && !(O.prev>0)) || cucCertNaoIncide;
   leitura.verba = C.verba || null;
   if(O.prev!=null){ ficha.prevOficio = numInput(O.prev); src.prevOficio = "oficio"; }
@@ -3767,6 +3814,12 @@ function analisarTexto(){
     leitura.modalidadeReq = best; }
   leitura.honPedidoDestaque = /destaque\s+(?:dos?\s+)?honor[áa]rios(?:\s+advocat[íi]cios)?\s+contratuais|honor[áa]rios(?:\s+advocat[íi]cios)?\s+contratuais[^.]{0,80}destaque|reserva\s+(?:dos?\s+)?honor[áa]rios\s+contratuais/i.test(all);
   leitura.honContrato = /contrato\s+de\s+(?:presta[çc][ãa]o\s+de\s+servi[çc]os\s+advocat[íi]cios|honor[áa]rios)/i.test(all);
+  /* Rodada 7 (homologação): percentual contratual expresso nos autos (contrato, decisão ou petição de destaque) com a base "valor bruto".
+     Só é usado para confirmar que o destaque cobre o contrato inteiro quando percentual × bruto = destaque (centavo a centavo, ±R$ 0,05). */
+  leitura.honContratoPct = null;
+  { const res = [[/honor[áa]rios\s+(?:advocat[íi]cios\s+)?contratuais[^.]{0,220}?(\d{1,2}(?:,\d{1,2})?)\s*%\s*(?:\([^)]{0,40}\))?\s*(?:do|sobre\s+o)\s+valor\s+bruto/i, "valor bruto"],
+      [/honor[áa]rios\s+advocat[íi]cios\s+de\s+(\d{1,2}(?:,\d{1,2})?)\s*%\s*(?:\([^)]{0,40}\))?\s*do\s+proveito\s+econ[ôo]mico[^.]{0,60}contrato/i, "proveito econômico (contrato)"]];
+    outer: for(const [re, rot] of res) for(let i=0;i<paginas.length;i++){ const m = paginas[i].replace(/\s+/g," ").match(re); if(m){ leitura.honContratoPct = {pct: num(m[1]), base:"bruto", rotulo:rot, pag:i+1, mov: (paginas[i].match(/Movimenta[çc]?[ãa]?o\s+(\d+)/i)||[])[1] || null}; break outer; } } }
   leitura.honDestaqueDeferido = /(?:defiro|deferido|autorizo|autorizado|fica\s+autorizado)[^.]{0,80}destaque[^.]{0,40}honor[áa]rios|destaque[^.]{0,40}honor[áa]rios[^.]{0,80}(?:deferido|autorizado)/i.test(all);
   leitura.cAux = (all.match(/aux[íi]lio[- ]acidente|aux[íi]lio[- ]doen[çc]a|aux[íi]lio\s+por\s+incapacidade\s+tempor[áa]ria/gi)||[]).length; leitura.movOficio = O.mov || null; leitura.sucInfo = E.sucInfo || null;
   if(O.saude>0){ ficha.outras = numInput(O.saude); src.outras = "oficio"; }
@@ -4051,7 +4104,8 @@ function gerarPDF(){
   const n = doc.getNumberOfPages();
   for(let i=1;i<=n;i++){ doc.setPage(i); doc.setDrawColor(...GOLD); doc.setLineWidth(.3); doc.line(M,284,W-M,284); doc.setFont("helvetica","normal"); doc.setFontSize(7.2); doc.setTextColor(...MUT);
     doc.text("Agência Toledo Invest Ltda. · CNPJ 69.626.152/0001-09 · Rua Nariño, nº 44, Qd. 245, Lt. 42, Sala 01, Parque Amazônia, Goiânia-GO", W/2, 288, {align:"center"});
-    doc.text("WhatsApp (62) 98274-0971 · agenciatoledocapital@gmail.com", W/2, 291.5, {align:"center"}); doc.setTextColor(...GOLD); doc.text(`Pág. ${i}/${n}`, W-M, 291.5, {align:"right"}); }
+    doc.text("WhatsApp (62) 98274-0971 · agenciatoledocapital@gmail.com", W/2, 291.5, {align:"center"}); doc.setTextColor(...GOLD); doc.text(`Pág. ${i}/${n}`, W-M, 291.5, {align:"right"});
+    doc.setTextColor(...MUT); doc.setFontSize(6.4); doc.text(rotuloBuild(), W/2, 294.8, {align:"center"}); }
   return doc;
 }
 function sintese(u){
@@ -4103,7 +4157,7 @@ function textoDossie(){
   L.push("Líquido do tribunal: "+(u.liqTrib!=null?brl(u.liqTrib):"—")+" · Líquido recalculado pela Mesa: "+(u.liqRecalc!=null?brl(u.liqRecalc):"—"));
   L.push("Honorários contratuais: "+(u.hon>0?brl(u.hon)+(u.honPct?" ("+pct(u.honPct)+")":""):"sem destaque nos autos"));
   if(flagsLidos.obito){ const o = flagsLidos.obito; L.push("CREDOR FALECIDO: mov. "+o.mov+" (pág. "+o.pag+")"+(o.espolioCredor?" · requisição em nome do espólio":"")+(o.herdeiros.length?" · herdeiros: "+o.herdeiros.join(", "):"")+(o.escInv?" · há escritura de inventário/partilha nos autos":"")); }
-  if(flagsLidos.cessaoSoHonorarios){ const h = flagsLidos.cessaoSoHonorarios; L.push("Cessão só dos honorários sucumbenciais: mov. "+h.mov+(h.quem?" a "+h.quem:"")); }
+  if(flagsLidos.cessaoSoHonorarios){ const h = flagsLidos.cessaoSoHonorarios; L.push("Cessão só dos honorários do advogado: mov. "+h.mov+(h.quem?" a "+h.quem:"")); }
   sep("3. Matéria"); L.push(T.materia || "Não identificada pela leitura automática.");
   sep("4. Título (sentença / acórdão — dispositivo)");
   (T.decisoes||[]).forEach(d=>{ L.push("Mov. "+d.mov+" (pág. "+d.pag+") — "+d.titulo); L.push(d.trecho); L.push(""); });
