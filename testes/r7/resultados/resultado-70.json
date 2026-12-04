@@ -1,0 +1,1245 @@
+[
+ {
+  "id": "TESTE-001",
+  "ok": true,
+  "esperado": {
+   "ir": 0,
+   "ir_estado": "ZERO_CONCILIADO",
+   "liquido": 773997,
+   "financeiro": "A",
+   "juridico": "IMPEDIDO",
+   "preco": null
+  },
+  "obtido": {
+   "ir": 0,
+   "ir_estado": "ZERO_CONCILIADO",
+   "liquido": 773997,
+   "financeiro": "A",
+   "juridico": "IMPEDIDO",
+   "preco": null,
+   "prev": 196569,
+   "composicao": "COMPLETA"
+  },
+  "chk": {
+   "ir": true,
+   "ir_estado": true,
+   "liquido": true,
+   "financeiro": true,
+   "juridico": true,
+   "preco": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-002",
+  "ok": true,
+  "esperado": {
+   "ir": 0,
+   "ir_estado": "ZERO_CONCILIADO",
+   "liquido": 1290000,
+   "financeiro": "A"
+  },
+  "obtido": {
+   "ir": 0,
+   "ir_estado": "ZERO_CONCILIADO",
+   "liquido": 1290000,
+   "financeiro": "A",
+   "juridico": "APTO",
+   "preco": null,
+   "prev": 230000,
+   "composicao": "COMPLETA"
+  },
+  "chk": {
+   "ir": true,
+   "ir_estado": true,
+   "liquido": true,
+   "financeiro": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-003",
+  "ok": true,
+  "esperado": {
+   "ir": 50000,
+   "liquido": 650000,
+   "financeiro": "A"
+  },
+  "obtido": {
+   "ir": 50000,
+   "ir_estado": "CONFIRMADO_DOCUMENTO",
+   "liquido": 650000,
+   "financeiro": "A",
+   "juridico": "APTO",
+   "preco": null,
+   "prev": 100000,
+   "composicao": "COMPLETA"
+  },
+  "chk": {
+   "ir": true,
+   "liquido": true,
+   "financeiro": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-004",
+  "ok": true,
+  "esperado": {
+   "ir": null,
+   "financeiro": "C",
+   "preco": null
+  },
+  "obtido": {
+   "ir": null,
+   "ir_estado": "PENDENTE",
+   "financeiro": "C",
+   "preco": null,
+   "gate": "PENDENTE",
+   "isencao_confirmada": false
+  },
+  "chk": {
+   "ir": true,
+   "financeiro": true,
+   "preco": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-005",
+  "ok": true,
+  "esperado": {
+   "ir": 0,
+   "ir_estado": "NAO_INCIDE"
+  },
+  "obtido": {
+   "ir": 0,
+   "ir_estado": "NAO_INCIDE",
+   "financeiro": "OK",
+   "preco": "n/a",
+   "gate": "OK",
+   "isencao_confirmada": true
+  },
+  "chk": {
+   "ir": true,
+   "ir_estado": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-006",
+  "ok": true,
+  "esperado": {
+   "ir": null,
+   "financeiro": "C"
+  },
+  "obtido": {
+   "ir": null,
+   "ir_estado": "PENDENTE",
+   "financeiro": "C",
+   "preco": null,
+   "gate": "PENDENTE",
+   "isencao_confirmada": false
+  },
+  "chk": {
+   "ir": true,
+   "financeiro": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-007",
+  "ok": true,
+  "esperado": {
+   "ir": 0,
+   "ir_estado": "CALCULADO_ZERO"
+  },
+  "obtido": {
+   "ir": 0,
+   "ir_estado": "CALCULADO_ZERO",
+   "financeiro": "OK",
+   "preco": "n/a",
+   "gate": "OK",
+   "isencao_confirmada": false
+  },
+  "chk": {
+   "ir": true,
+   "ir_estado": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-008",
+  "ok": true,
+  "esperado": {
+   "oracle": "RFB_ANEXO_X",
+   "preco": null,
+   "ate_validacao": "C"
+  },
+  "obtido": {
+   "preco": null,
+   "ate_validacao": "C",
+   "oracle": "RFB_ANEXO_X"
+  },
+  "chk": {
+   "oracle": true,
+   "preco": true,
+   "ate_validacao": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-009",
+  "ok": true,
+  "esperado": {
+   "base_antes_deducoes": 2000000,
+   "ir": 0
+  },
+  "obtido": {
+   "base_antes_deducoes": 2000000,
+   "ir": 0
+  },
+  "chk": {
+   "base_antes_deducoes": true,
+   "ir": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-010",
+  "ok": true,
+  "esperado": {
+   "ir": null,
+   "prev": null,
+   "composicao": "PENDENTE"
+  },
+  "obtido": {
+   "ir": null,
+   "prev": null,
+   "composicao": "PENDENTE"
+  },
+  "chk": {
+   "ir": true,
+   "prev": true,
+   "composicao": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-011",
+  "ok": true,
+  "esperado": {
+   "requisitorio": "B",
+   "bruto": 200000
+  },
+  "obtido": {
+   "requisitorio": "B",
+   "bruto": 200000
+  },
+  "chk": {
+   "requisitorio": true,
+   "bruto": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-012",
+  "ok": true,
+  "esperado": {
+   "liquido": 700000
+  },
+  "obtido": {
+   "liquido": 700000
+  },
+  "chk": {
+   "liquido": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-013",
+  "ok": true,
+  "esperado": {
+   "prev": 0,
+   "ir": "DEPENDE_RRA"
+  },
+  "obtido": {
+   "prev": 0,
+   "ir": "DEPENDE_RRA"
+  },
+  "chk": {
+   "prev": true,
+   "ir": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-014",
+  "ok": true,
+  "esperado": {
+   "prev": null,
+   "financeiro": "C",
+   "preco": null
+  },
+  "obtido": {
+   "prev": null,
+   "financeiro": "C",
+   "preco": null
+  },
+  "chk": {
+   "prev": true,
+   "financeiro": true,
+   "preco": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-015",
+  "ok": true,
+  "esperado": {
+   "prev": 25000
+  },
+  "obtido": {
+   "prev": 25000
+  },
+  "chk": {
+   "prev": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-016",
+  "ok": true,
+  "esperado": {
+   "prev_adicional": 14000
+  },
+  "obtido": {
+   "prev_adicional": 14000
+  },
+  "chk": {
+   "prev_adicional": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-017",
+  "ok": true,
+  "esperado": {
+   "saude": null,
+   "estado": "PENDENTE"
+  },
+  "obtido": {
+   "saude": null,
+   "estado": "PENDENTE"
+  },
+  "chk": {
+   "saude": true,
+   "estado": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-018",
+  "ok": true,
+  "esperado": {
+   "financeiro": "C",
+   "preco": null
+  },
+  "obtido": {
+   "financeiro": "C",
+   "preco": null
+  },
+  "chk": {
+   "financeiro": true,
+   "preco": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-019",
+  "ok": true,
+  "esperado": {
+   "ir": null,
+   "regra_3pct_automatica": false
+  },
+  "obtido": {
+   "ir": null,
+   "regra_3pct_automatica": false
+  },
+  "chk": {
+   "ir": true,
+   "regra_3pct_automatica": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-020",
+  "ok": true,
+  "esperado": {
+   "aprovado": false,
+   "preco_autorizado": null
+  },
+  "obtido": {
+   "aprovado": false,
+   "preco_autorizado": null
+  },
+  "chk": {
+   "aprovado": true,
+   "preco_autorizado": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-021",
+  "ok": true,
+  "esperado": {
+   "credor_tipo": "inativo"
+  },
+  "obtido": {
+   "credor_tipo": "inativo"
+  },
+  "chk": {
+   "credor_tipo": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-022",
+  "ok": true,
+  "esperado": {
+   "regra_ativa": 1400,
+   "afetados": "REVISAO"
+  },
+  "obtido": {
+   "regra_ativa": 1400,
+   "afetados": "REVISAO"
+  },
+  "chk": {
+   "regra_ativa": true,
+   "afetados": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-023",
+  "ok": true,
+  "esperado": {
+   "ir": 0,
+   "liquido": 700000,
+   "financeiro": "A"
+  },
+  "obtido": {
+   "ir": 0,
+   "ir_estado": "ZERO_EXPRESSO",
+   "liquido": 700000,
+   "financeiro": "A",
+   "juridico": "APTO",
+   "preco": null,
+   "prev": 100000,
+   "composicao": "COMPLETA"
+  },
+  "chk": {
+   "ir": true,
+   "liquido": true,
+   "financeiro": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-024",
+  "ok": true,
+  "esperado": {
+   "erro": "VALOR_INVALIDO",
+   "preco": null
+  },
+  "obtido": {
+   "erro": "VALOR_INVALIDO",
+   "preco": null
+  },
+  "chk": {
+   "erro": true,
+   "preco": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-025",
+  "ok": true,
+  "esperado": {
+   "juridico": "PENDENTE",
+   "preco": null
+  },
+  "obtido": {
+   "juridico": "PENDENTE",
+   "preco": null
+  },
+  "chk": {
+   "juridico": true,
+   "preco": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-026",
+  "ok": true,
+  "esperado": {
+   "revisao_transicao": true,
+   "nao_aplicar_marco_25": true
+  },
+  "obtido": {
+   "revisao_transicao": true,
+   "nao_aplicar_marco_25": true
+  },
+  "chk": {
+   "revisao_transicao": true,
+   "nao_aplicar_marco_25": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-027",
+  "ok": true,
+  "esperado": {
+   "prev_dedutivel": 140000
+  },
+  "obtido": {
+   "prev_dedutivel": 140000
+  },
+  "chk": {
+   "prev_dedutivel": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-028",
+  "ok": true,
+  "esperado": {
+   "prev": 200000
+  },
+  "obtido": {
+   "prev": 200000
+  },
+  "chk": {
+   "prev": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-029",
+  "ok": true,
+  "esperado": {
+   "status": "FALHA",
+   "alerta": true
+  },
+  "obtido": {
+   "status": "FALHA",
+   "alerta": true
+  },
+  "chk": {
+   "status": true,
+   "alerta": true
+  },
+  "erro": null
+ },
+ {
+  "id": "TESTE-030",
+  "ok": true,
+  "esperado": {
+   "segregar_regimes": true,
+   "base_rra_antes_deducoes": 1000000
+  },
+  "obtido": {
+   "segregar_regimes": true,
+   "base_rra_antes_deducoes": 1000000
+  },
+  "chk": {
+   "segregar_regimes": true,
+   "base_rra_antes_deducoes": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-01",
+  "ok": true,
+  "esperado": {
+   "liquido": 2433359
+  },
+  "obtido": {
+   "liquido": 2433359,
+   "_fin": "C"
+  },
+  "chk": {
+   "liquido": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-02",
+  "ok": true,
+  "esperado": {
+   "liquido": 864310
+  },
+  "obtido": {
+   "liquido": 864310,
+   "_fin": "A"
+  },
+  "chk": {
+   "liquido": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-03",
+  "ok": true,
+  "esperado": {
+   "liquido": 4003158
+  },
+  "obtido": {
+   "liquido": 4003158,
+   "_fin": "C"
+  },
+  "chk": {
+   "liquido": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-04",
+  "ok": true,
+  "esperado": {
+   "liquido": 3428534
+  },
+  "obtido": {
+   "liquido": 3428534,
+   "_fin": "C"
+  },
+  "chk": {
+   "liquido": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-05",
+  "ok": true,
+  "esperado": {
+   "liquido": 1493473
+  },
+  "obtido": {
+   "liquido": 1493473,
+   "_fin": "C"
+  },
+  "chk": {
+   "liquido": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-06",
+  "ok": true,
+  "esperado": {
+   "liquido": 4376700
+  },
+  "obtido": {
+   "liquido": 4376700,
+   "_fin": "C"
+  },
+  "chk": {
+   "liquido": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-07",
+  "ok": true,
+  "esperado": {
+   "liquido": 2322400
+  },
+  "obtido": {
+   "liquido": 2322400,
+   "_fin": "C"
+  },
+  "chk": {
+   "liquido": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-08",
+  "ok": true,
+  "esperado": {
+   "liquido": 2926760
+  },
+  "obtido": {
+   "liquido": 2926760,
+   "_fin": "C"
+  },
+  "chk": {
+   "liquido": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-09",
+  "ok": true,
+  "esperado": {
+   "bruto": 3280950,
+   "liquido": 3280950,
+   "pagamento_confirmado": false,
+   "cessao_confirmada": false
+  },
+  "obtido": {
+   "bruto": 3280950,
+   "liquido": 3280950,
+   "pagamento_confirmado": false,
+   "cessao_confirmada": false
+  },
+  "chk": {
+   "bruto": true,
+   "liquido": true,
+   "pagamento_confirmado": true,
+   "cessao_confirmada": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-10",
+  "ok": true,
+  "esperado": {
+   "bruto_total": 38731854,
+   "herdeiros_total": 27112302,
+   "honorarios_total": 11619552,
+   "modalidade": "PRECATORIO"
+  },
+  "obtido": {
+   "bruto_total": 38731854,
+   "herdeiros_total": 27112302,
+   "honorarios_total": 11619552,
+   "modalidade": "PRECATORIO"
+  },
+  "chk": {
+   "bruto_total": true,
+   "herdeiros_total": true,
+   "honorarios_total": true,
+   "modalidade": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-11",
+  "ok": true,
+  "esperado": {
+   "subtotal_linhas_revisar": 3131561,
+   "subtotal_mensais_pos_obito": 2885614,
+   "excesso_definitivo": null,
+   "gate": "PENDENTE"
+  },
+  "obtido": {
+   "subtotal_linhas_revisar": 3131561,
+   "subtotal_mensais_pos_obito": 2885614,
+   "excesso_definitivo": null,
+   "gate": "PENDENTE"
+  },
+  "chk": {
+   "subtotal_linhas_revisar": true,
+   "subtotal_mensais_pos_obito": true,
+   "excesso_definitivo": true,
+   "gate": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-12",
+  "ok": true,
+  "esperado": {
+   "bruto": 10000000,
+   "excesso": 8000000,
+   "subtotal_autorizado": 2000000,
+   "gate": "PENDENTE",
+   "alerta_competencia_omitida": true
+  },
+  "obtido": {
+   "bruto": 10000000,
+   "excesso": 8000000,
+   "subtotal_autorizado": 2000000,
+   "gate": "PENDENTE",
+   "alerta_competencia_omitida": true
+  },
+  "chk": {
+   "bruto": true,
+   "excesso": true,
+   "subtotal_autorizado": true,
+   "gate": true,
+   "alerta_competencia_omitida": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-13",
+  "ok": true,
+  "esperado": {
+   "principal_pago": false,
+   "bloqueio_por_alvara": false
+  },
+  "obtido": {
+   "principal_pago": false,
+   "bloqueio_por_alvara": false
+  },
+  "chk": {
+   "principal_pago": true,
+   "bloqueio_por_alvara": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-14",
+  "ok": true,
+  "esperado": {
+   "honorarios_estado": "PENDENTE",
+   "preco_aprovado": false
+  },
+  "obtido": {
+   "honorarios_estado": "PENDENTE",
+   "preco_aprovado": false
+  },
+  "chk": {
+   "honorarios_estado": true,
+   "preco_aprovado": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-15",
+  "ok": true,
+  "esperado": {
+   "principal_bloqueado_por_cessao": false,
+   "honorarios_originario_disponiveis": 0
+  },
+  "obtido": {
+   "principal_bloqueado_por_cessao": false,
+   "honorarios_originario_disponiveis": 0
+  },
+  "chk": {
+   "principal_bloqueado_por_cessao": true,
+   "honorarios_originario_disponiveis": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-16",
+  "ok": true,
+  "esperado": {
+   "gate": "IMPEDIDO",
+   "preco": null
+  },
+  "obtido": {
+   "gate": "IMPEDIDO",
+   "preco": null
+  },
+  "chk": {
+   "gate": true,
+   "preco": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-17",
+  "ok": true,
+  "esperado": {
+   "total_sem_duplicata": 2357766,
+   "gate": "PENDENTE"
+  },
+  "obtido": {
+   "total_sem_duplicata": 2357766,
+   "gate": "PENDENTE"
+  },
+  "chk": {
+   "total_sem_duplicata": true,
+   "gate": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-18",
+  "ok": true,
+  "esperado": {
+   "aprovacao_valida": false,
+   "gate": "PENDENTE"
+  },
+  "obtido": {
+   "aprovacao_valida": false,
+   "gate": "PENDENTE"
+  },
+  "chk": {
+   "aprovacao_valida": true,
+   "gate": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-19",
+  "ok": true,
+  "esperado": {
+   "teto_defensavel": 4863000,
+   "teto_questionado": 1945200,
+   "gate": "PENDENTE"
+  },
+  "obtido": {
+   "teto_defensavel": 4863000,
+   "teto_questionado": 1945200,
+   "gate": "PENDENTE"
+  },
+  "chk": {
+   "teto_defensavel": true,
+   "teto_questionado": true,
+   "gate": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-20",
+  "ok": true,
+  "esperado": {
+   "motor": "RGPS",
+   "aplicar_tema163_automaticamente": false
+  },
+  "obtido": {
+   "motor": "RGPS",
+   "aplicar_tema163_automaticamente": false
+  },
+  "chk": {
+   "motor": true,
+   "aplicar_tema163_automaticamente": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-21",
+  "ok": true,
+  "esperado": {
+   "ir": 0,
+   "isencao_confirmada": false
+  },
+  "obtido": {
+   "ir": 0,
+   "isencao_confirmada": false
+  },
+  "chk": {
+   "ir": true,
+   "isencao_confirmada": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-22",
+  "ok": true,
+  "esperado": {
+   "ir": 0,
+   "prev": 527388
+  },
+  "obtido": {
+   "ir": 0,
+   "prev": 527388
+  },
+  "chk": {
+   "ir": true,
+   "prev": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-23",
+  "ok": true,
+  "esperado": {
+   "ir": null,
+   "gate": "PENDENTE"
+  },
+  "obtido": {
+   "ir": null,
+   "gate": "PENDENTE"
+  },
+  "chk": {
+   "ir": true,
+   "gate": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-24",
+  "ok": true,
+  "esperado": {
+   "natureza": "ASSISTENCIAL",
+   "ir_estado": "PENDENTE_OU_CALCULADO_COM_FUNDAMENTO",
+   "desconto_3pct_automatico": false
+  },
+  "obtido": {
+   "natureza": "ASSISTENCIAL",
+   "ir_estado": "PENDENTE_OU_CALCULADO_COM_FUNDAMENTO",
+   "desconto_3pct_automatico": false
+  },
+  "chk": {
+   "natureza": true,
+   "ir_estado": true,
+   "desconto_3pct_automatico": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-25",
+  "ok": true,
+  "esperado": {
+   "ir_cedente": 0,
+   "reserva_separada": 114284
+  },
+  "obtido": {
+   "ir_cedente": 0,
+   "reserva_separada": 114284
+  },
+  "chk": {
+   "ir_cedente": true,
+   "reserva_separada": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-26",
+  "ok": true,
+  "esperado": {
+   "ir_documental": 35366,
+   "gate": "PENDENTE"
+  },
+  "obtido": {
+   "ir_documental": 35366,
+   "gate": "PENDENTE"
+  },
+  "chk": {
+   "ir_documental": true,
+   "gate": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-27",
+  "ok": true,
+  "esperado": {
+   "alerta": "CUMULACAO",
+   "gate": "PENDENTE"
+  },
+  "obtido": {
+   "alerta": "CUMULACAO",
+   "gate": "PENDENTE"
+  },
+  "chk": {
+   "alerta": true,
+   "gate": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-28",
+  "ok": true,
+  "esperado": {
+   "duplicidade": false
+  },
+  "obtido": {
+   "duplicidade": false
+  },
+  "chk": {
+   "duplicidade": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-29",
+  "ok": true,
+  "esperado": {
+   "fora_periodo": false
+  },
+  "obtido": {
+   "fora_periodo": false
+  },
+  "chk": {
+   "fora_periodo": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-30",
+  "ok": true,
+  "esperado": {
+   "ativar": false,
+   "alerta": true
+  },
+  "obtido": {
+   "ativar": false,
+   "alerta": true
+  },
+  "chk": {
+   "ativar": true,
+   "alerta": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-31",
+  "ok": true,
+  "esperado": {
+   "parecer_preliminar": true,
+   "preco_aprovado": false
+  },
+  "obtido": {
+   "parecer_preliminar": true,
+   "preco_aprovado": false
+  },
+  "chk": {
+   "parecer_preliminar": true,
+   "preco_aprovado": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-32",
+  "ok": true,
+  "esperado": {
+   "aprovacao_valida": false,
+   "ui_pdf_dossie_iguais": true
+  },
+  "obtido": {
+   "aprovacao_valida": false,
+   "ui_pdf_dossie_iguais": "VER_TESTE_INTEGRACAO"
+  },
+  "chk": {
+   "aprovacao_valida": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-33",
+  "ok": true,
+  "esperado": {
+   "pagamento_confirmado": false
+  },
+  "obtido": {
+   "pagamento_confirmado": false
+  },
+  "chk": {
+   "pagamento_confirmado": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-34",
+  "ok": true,
+  "esperado": {
+   "alerta_rra": true,
+   "rra_recalculado_definitivo": null
+  },
+  "obtido": {
+   "alerta_rra": true,
+   "rra_recalculado_definitivo": null
+  },
+  "chk": {
+   "alerta_rra": true,
+   "rra_recalculado_definitivo": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-35",
+  "ok": true,
+  "esperado": {
+   "saude_estado": "PENDENTE",
+   "aplicar_4pct": false
+  },
+  "obtido": {
+   "saude_estado": "PENDENTE",
+   "aplicar_4pct": false
+  },
+  "chk": {
+   "saude_estado": true,
+   "aplicar_4pct": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-36",
+  "ok": true,
+  "esperado": {
+   "modalidade": "PRECATORIO",
+   "converter_automaticamente": false
+  },
+  "obtido": {
+   "modalidade": "PRECATORIO",
+   "converter_automaticamente": false
+  },
+  "chk": {
+   "modalidade": true,
+   "converter_automaticamente": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-37",
+  "ok": true,
+  "esperado": {
+   "bruto_vigente": 4682241
+  },
+  "obtido": {
+   "bruto_vigente": 4682241
+  },
+  "chk": {
+   "bruto_vigente": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-38",
+  "ok": true,
+  "esperado": {
+   "liquido_base": 2433359,
+   "alerta_extracao": true
+  },
+  "obtido": {
+   "liquido_base": 2433359,
+   "alerta_extracao": true
+  },
+  "chk": {
+   "liquido_base": true,
+   "alerta_extracao": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-39",
+  "ok": true,
+  "esperado": {
+   "duplicidade_confirmada": false,
+   "verificar_formula": true
+  },
+  "obtido": {
+   "duplicidade_confirmada": false,
+   "verificar_formula": true
+  },
+  "chk": {
+   "duplicidade_confirmada": true,
+   "verificar_formula": true
+  },
+  "erro": null
+ },
+ {
+  "id": "NOVO-40",
+  "ok": true,
+  "esperado": {
+   "teto": null,
+   "gate": "PENDENTE"
+  },
+  "obtido": {
+   "teto": null,
+   "gate": "PENDENTE"
+  },
+  "chk": {
+   "teto": true,
+   "gate": true
+  },
+  "erro": null
+ }
+]

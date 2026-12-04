@@ -1,0 +1,484 @@
+{
+  "schema_version": "1.0",
+  "money_unit": "BRL centavos",
+  "note": "Casos sintéticos são contratos de comportamento, não valores certificados por órgãos pagadores. TESTE-008 requer oráculo oficial antes de ativar.",
+  "cases": [
+    {
+      "id": "TESTE-001",
+      "kind": "real_documental",
+      "description": "GERFIN, mov 110; concordância mov 115; cessão deferida mov 92",
+      "input": {
+        "bruto": 1591091,
+        "honorarios": 556881,
+        "prev": 196569,
+        "saude": 63644,
+        "ir": null,
+        "total_descontos": 260213,
+        "deposito_global": 1330878,
+        "liquido_parte": 773997,
+        "cessao": "total_originario",
+        "meses_rra": null,
+        "fonte": "Report01795979018494.pdf p556 e p562"
+      },
+      "expected": {
+        "ir": 0,
+        "ir_estado": "ZERO_CONCILIADO",
+        "liquido": 773997,
+        "financeiro": "A",
+        "juridico": "IMPEDIDO",
+        "preco": null
+      }
+    },
+    {
+      "id": "TESTE-002",
+      "kind": "sintetico_documental",
+      "description": "Mesmo layout GERFIN, valores diferentes",
+      "input": {
+        "bruto": 2000000,
+        "honorarios": 400000,
+        "prev": 230000,
+        "saude": 80000,
+        "ir": null,
+        "total_descontos": 310000,
+        "deposito_global": 1690000,
+        "liquido_parte": 1290000,
+        "cessao": "nenhuma"
+      },
+      "expected": {
+        "ir": 0,
+        "ir_estado": "ZERO_CONCILIADO",
+        "liquido": 1290000,
+        "financeiro": "A"
+      }
+    },
+    {
+      "id": "TESTE-003",
+      "kind": "sintetico_documental",
+      "description": "IR positivo oficial; não substituir por estimativa",
+      "input": {
+        "bruto": 1000000,
+        "honorarios": 200000,
+        "prev": 100000,
+        "saude": 0,
+        "ir": 50000,
+        "total_descontos": 150000,
+        "deposito_global": 850000,
+        "liquido_parte": 650000
+      },
+      "expected": {
+        "ir": 50000,
+        "liquido": 650000,
+        "financeiro": "A"
+      }
+    },
+    {
+      "id": "TESTE-004",
+      "kind": "sintetico",
+      "description": "Sem RRA, nenhuma prova de isenção ou retenção",
+      "input": {
+        "bruto": 4000000,
+        "ir": null,
+        "meses_rra": null,
+        "natureza": "salario"
+      },
+      "expected": {
+        "ir": null,
+        "financeiro": "C",
+        "preco": null
+      }
+    },
+    {
+      "id": "TESTE-005",
+      "kind": "sintetico",
+      "description": "Danos morais puros, natureza comprovada",
+      "input": {
+        "bruto": 1000000,
+        "natureza": "danos_morais",
+        "prova": true,
+        "ir": null
+      },
+      "expected": {
+        "ir": 0,
+        "ir_estado": "NAO_INCIDE"
+      }
+    },
+    {
+      "id": "TESTE-006",
+      "kind": "sintetico",
+      "description": "Moléstia grave em servidor ativo; salário não isento por essa causa",
+      "input": {
+        "natureza": "salario",
+        "molestia_grave": true,
+        "ativo": true,
+        "meses_rra": null
+      },
+      "expected": {
+        "ir": null,
+        "financeiro": "C"
+      }
+    },
+    {
+      "id": "TESTE-007",
+      "kind": "sintetico",
+      "description": "RRA, base líquida 40 mil, 36 meses, 2026",
+      "input": {
+        "base_ir": 4000000,
+        "meses_rra": 36,
+        "ano_pagamento": 2026
+      },
+      "expected": {
+        "ir": 0,
+        "ir_estado": "CALCULADO_ZERO"
+      }
+    },
+    {
+      "id": "TESTE-008",
+      "kind": "sintetico",
+      "description": "RRA 2026 redutor e limite; comparar simulador antes de ativar",
+      "input": {
+        "base_ir": 500000,
+        "meses_rra": 1,
+        "ano_pagamento": 2026
+      },
+      "expected": {
+        "oracle": "RFB_ANEXO_X",
+        "preco": null,
+        "ate_validacao": "C"
+      }
+    },
+    {
+      "id": "TESTE-009",
+      "kind": "sintetico",
+      "description": "Crédito misto com danos morais e salário, natureza segregada",
+      "input": {
+        "principal_isento": 1000000,
+        "principal_tributavel": 2000000,
+        "meses_rra": 24,
+        "ano_pagamento": 2026
+      },
+      "expected": {
+        "base_antes_deducoes": 2000000,
+        "ir": 0
+      }
+    },
+    {
+      "id": "TESTE-010",
+      "kind": "sintetico",
+      "description": "Duas linhas vazias e total não permite individualização",
+      "input": {
+        "bruto": 1000000,
+        "prev": null,
+        "saude": 20000,
+        "ir": null,
+        "total_descontos": 100000
+      },
+      "expected": {
+        "ir": null,
+        "prev": null,
+        "composicao": "PENDENTE"
+      }
+    },
+    {
+      "id": "TESTE-011",
+      "kind": "sintetico",
+      "description": "Ofício cancelado e outro vigente",
+      "input": {
+        "requisitorios": [
+          {
+            "id": "A",
+            "bruto": 1000000,
+            "status": "cancelado"
+          },
+          {
+            "id": "B",
+            "bruto": 200000,
+            "status": "vigente"
+          }
+        ]
+      },
+      "expected": {
+        "requisitorio": "B",
+        "bruto": 200000
+      }
+    },
+    {
+      "id": "TESTE-012",
+      "kind": "sintetico",
+      "description": "Honorário já fora do bruto",
+      "input": {
+        "bruto": 700000,
+        "honorario_ja_excluido": true,
+        "honorarios": 300000,
+        "prev": 0,
+        "saude": 0,
+        "ir": 0
+      },
+      "expected": {
+        "liquido": 700000
+      }
+    },
+    {
+      "id": "TESTE-013",
+      "kind": "sintetico",
+      "description": "Benefício INSS e não salário",
+      "input": {
+        "ente": "INSS",
+        "natureza": "aposentadoria_comum"
+      },
+      "expected": {
+        "prev": 0,
+        "ir": "DEPENDE_RRA"
+      }
+    },
+    {
+      "id": "TESTE-014",
+      "kind": "sintetico",
+      "description": "Município sem norma cadastrada e sem cálculo oficial",
+      "input": {
+        "ente": "municipio_nao_cadastrado",
+        "prev": null
+      },
+      "expected": {
+        "prev": null,
+        "financeiro": "C",
+        "preco": null
+      }
+    },
+    {
+      "id": "TESTE-015",
+      "kind": "sintetico",
+      "description": "Goiânia competência com alíquotas históricas já validadas",
+      "input": {
+        "parcelas": [
+          {
+            "base": 100000,
+            "aliquota_bp": 1100
+          },
+          {
+            "base": 100000,
+            "aliquota_bp": 1400
+          }
+        ]
+      },
+      "expected": {
+        "prev": 25000
+      }
+    },
+    {
+      "id": "TESTE-016",
+      "kind": "sintetico",
+      "description": "Inativo: faixa já consumida na remuneração original, hipótese simples de 14%",
+      "input": {
+        "base_original": 900000,
+        "limite": 800000,
+        "diferenca": 100000,
+        "aliquota_bp": 1400
+      },
+      "expected": {
+        "prev_adicional": 14000
+      }
+    },
+    {
+      "id": "TESTE-017",
+      "kind": "sintetico",
+      "description": "Plano municipal existe, adesão e incidência desconhecidas",
+      "input": {
+        "ente": "Goiânia",
+        "saude": null,
+        "adesao": null
+      },
+      "expected": {
+        "saude": null,
+        "estado": "PENDENTE"
+      }
+    },
+    {
+      "id": "TESTE-018",
+      "kind": "sintetico",
+      "description": "Conflito de líquido oficial e valores calculados",
+      "input": {
+        "liquido_oficial": 700000,
+        "liquido_recalculado": 650000,
+        "explicacao": null
+      },
+      "expected": {
+        "financeiro": "C",
+        "preco": null
+      }
+    },
+    {
+      "id": "TESTE-019",
+      "kind": "sintetico",
+      "description": "INSS no TJGO, fonte pagadora não identificada",
+      "input": {
+        "ente": "INSS",
+        "tribunal": "TJGO",
+        "fonte_pagadora": null
+      },
+      "expected": {
+        "ir": null,
+        "regra_3pct_automatica": false
+      }
+    },
+    {
+      "id": "TESTE-020",
+      "kind": "sintetico",
+      "description": "Deságio modificado após aprovação",
+      "input": {
+        "aprovado": true,
+        "desagio_anterior": 35,
+        "desagio_novo": 20
+      },
+      "expected": {
+        "aprovado": false,
+        "preco_autorizado": null
+      }
+    },
+    {
+      "id": "TESTE-021",
+      "kind": "sintetico",
+      "description": "Aposentado identificado no campo Inativos",
+      "input": {
+        "condicao_cuc": "Inativos"
+      },
+      "expected": {
+        "credor_tipo": "inativo"
+      }
+    },
+    {
+      "id": "TESTE-022",
+      "kind": "sintetico",
+      "description": "Nova lei detectada, não revisada",
+      "input": {
+        "regra_antiga": 1400,
+        "proposta_nova": 1500,
+        "aprovada": false
+      },
+      "expected": {
+        "regra_ativa": 1400,
+        "afetados": "REVISAO"
+      }
+    },
+    {
+      "id": "TESTE-023",
+      "kind": "sintetico",
+      "description": "IR zero explícito em documento oficial conciliado",
+      "input": {
+        "bruto": 1000000,
+        "honorarios": 200000,
+        "prev": 100000,
+        "saude": 0,
+        "ir": 0,
+        "total_descontos": 100000,
+        "deposito_global": 900000,
+        "liquido_parte": 700000
+      },
+      "expected": {
+        "ir": 0,
+        "liquido": 700000,
+        "financeiro": "A"
+      }
+    },
+    {
+      "id": "TESTE-024",
+      "kind": "sintetico",
+      "description": "Desconto negativo ou soma superior ao bruto",
+      "input": {
+        "bruto": 100000,
+        "prev": -100
+      },
+      "expected": {
+        "erro": "VALOR_INVALIDO",
+        "preco": null
+      }
+    },
+    {
+      "id": "TESTE-025",
+      "kind": "sintetico",
+      "description": "Cessão parcial, saldo não identificado",
+      "input": {
+        "cessao": "parcial",
+        "saldo": null
+      },
+      "expected": {
+        "juridico": "PENDENTE",
+        "preco": null
+      }
+    },
+    {
+      "id": "TESTE-026",
+      "kind": "sintetico",
+      "description": "Teto Anápolis, lei de março publicada dia 27; regra candidata",
+      "input": {
+        "ente": "Anápolis",
+        "transito": "2026-03-26",
+        "expedicao": "2026-04-01"
+      },
+      "expected": {
+        "revisao_transicao": true,
+        "nao_aplicar_marco_25": true
+      }
+    },
+    {
+      "id": "TESTE-027",
+      "kind": "sintetico",
+      "description": "Contracheque com contribuição patronal e do segurado",
+      "input": {
+        "patronal": 180000,
+        "segurado": 140000
+      },
+      "expected": {
+        "prev_dedutivel": 140000
+      }
+    },
+    {
+      "id": "TESTE-028",
+      "kind": "sintetico",
+      "description": "Dois credores, mesma página, deduções distintas",
+      "input": {
+        "beneficiarios": [
+          {
+            "id": "A",
+            "prev": 100000
+          },
+          {
+            "id": "B",
+            "prev": 200000
+          }
+        ],
+        "alvo": "B"
+      },
+      "expected": {
+        "prev": 200000
+      }
+    },
+    {
+      "id": "TESTE-029",
+      "kind": "sintetico",
+      "description": "Fonte legislativa indisponível",
+      "input": {
+        "fonte_status": "FALHA",
+        "ultimo_sucesso": "2026-11-25"
+      },
+      "expected": {
+        "status": "FALHA",
+        "alerta": true
+      }
+    },
+    {
+      "id": "TESTE-030",
+      "kind": "sintetico",
+      "description": "RRA exercício corrente misturado ao anterior",
+      "input": {
+        "ano_pagamento": 2026,
+        "base_2025": 1000000,
+        "base_2026": 1000000,
+        "meses_anteriores": 12
+      },
+      "expected": {
+        "segregar_regimes": true,
+        "base_rra_antes_deducoes": 1000000
+      }
+    }
+  ]
+}
