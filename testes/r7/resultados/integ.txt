@@ -6,7 +6,7 @@
 127.0.0.1 - - [04/Dec/2026 08:04:18] "GET /index.html HTTP/1.1" 200 -
 
 ## real_sei_gerfin.pdf | status encaminhar | Enviar para o Dr. Paulo | fin C jur PENDENTE | erros []
-  ficha {'bruto': '15.910,91', 'prev': '1.965,69', 'ir': '0,00', 'outras': '636,44', 'honModo': 'valor', 'honVal': '5.568,81', 'ente': 'goiania', 'processo': '5712683-55.2023.8.09.0051'}
+  ficha {'bruto': '15.910,91', 'prev': '1.965,69', 'ir': '0,00', 'outras': '636,44', 'honModo': 'valor', 'honVal': '5.568,81', 'ente': 'goiania', 'processo': 'CASO-001'}
   campos {'bruto': [1591091, 'CONFIRMADO_DOCUMENTO'], 'prev': [196569, 'CONFIRMADO_DOCUMENTO'], 'saude': [63644, 'CONFIRMADO_DOCUMENTO'], 'total_descontos': [260213, 'CONFIRMADO_DOCUMENTO'], 'ir': [0, 'ZERO_CONCILIADO'], 'honorarios': [556881, 'CONFIRMADO_DOCUMENTO'], 'deposito_global': [1330878, 'CONFIRMADO_DOCUMENTO'], 'liquido': [773997, 'CONFIRMADO_DOCUMENTO'], 'hon_contratual': [None, 'PENDENTE'], 'liquido_negociavel': [None, 'PENDENTE']}
   eqs [['prev + saude (campo ir em branco) = total de descontos', True], ['bruto − descontos = total a depositar', True], ['total a depositar − honorários = líquido da parte', True]]
   imp [] 

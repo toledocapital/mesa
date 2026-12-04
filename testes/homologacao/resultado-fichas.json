@@ -1,0 +1,777 @@
+[
+ {
+  "id": "CASO-002",
+  "mod": "RPV",
+  "nivel": "AMARELO",
+  "fin": "C",
+  "op": "BLOQUEADO",
+  "campos": {
+   "bruto": {
+    "valor": 37009.34,
+    "estado": "CONFIRMADO_DOCUMENTO",
+    "fonte": "ofício requisitório",
+    "nota": ""
+   },
+   "prev": {
+    "valor": 5273.88,
+    "estado": "CONFIRMADO_DOCUMENTO",
+    "fonte": "ofício requisitório",
+    "nota": ""
+   },
+   "ir": {
+    "valor": 0,
+    "estado": "ZERO_EXPRESSO",
+    "fonte": "ofício requisitório",
+    "nota": "Retenção zero no documento: não prova isenção legal."
+   },
+   "saude": {
+    "valor": null,
+    "estado": "PENDENTE",
+    "fonte": "—",
+    "nota": "Adesão e retenção de plano de saúde não comprovadas (Tema 55/STF): nenhum percentual presumido."
+   },
+   "honorarios": {
+    "valor": 0,
+    "estado": "NAO_APLICAVEL_COM_FUNDAMENTO",
+    "fonte": "requisição expedida sem destaque",
+    "nota": "O requisitório paga o valor sem destaque de honorários. Isso NÃO extingue o contrato do cedente com o advogado (EAOAB, art. 22): ver 'honorários contratuais remanescentes'."
+   },
+   "liquido": {
+    "valor": null,
+    "estado": "PENDENTE",
+    "fonte": "bruto − retenções − honorários",
+    "nota": "Falta rubrica para o líquido."
+   },
+   "hon_contratual": {
+    "valor": 7401.87,
+    "estado": "INFORMADO",
+    "fonte": "20% sobre o bruto (informado)",
+    "nota": "Sem documento: anexar o contrato de honorários."
+   },
+   "liquido_negociavel": {
+    "valor": null,
+    "estado": "PENDENTE",
+    "fonte": "líquido do requisitório − honorários contratuais remanescentes",
+    "nota": "Depende do líquido do requisitório."
+   }
+  },
+  "prevRegras": [],
+  "falhas": [
+   "Saúde: pendente",
+   "Líquido do requisitório: pendente",
+   "Honorários contratuais remanescentes: informado, sem documento",
+   "Líquido para negociação: pendente"
+  ],
+  "pend": [
+   "Devedor não identificado com segurança.",
+   "Trânsito em julgado não localizado.",
+   "Teto da RPV indefinido: Sem data de trânsito: teto não definido."
+  ],
+  "tarefas": [
+   {
+    "cat": "B",
+    "id": "honorarios",
+    "txt": "Anexar o contrato ou o comprovante de quitação dos honorários"
+   },
+   {
+    "cat": "B",
+    "id": "saude",
+    "txt": "Confirmar adesão ao IMAS/IPASGO"
+   },
+   {
+    "cat": "B",
+    "id": "transito",
+    "txt": "Informar a data do trânsito em julgado"
+   },
+   {
+    "cat": "B",
+    "id": "geral",
+    "txt": "Devedor não identificado com segurança."
+   },
+   {
+    "cat": "B",
+    "id": "geral",
+    "txt": "Trânsito em julgado não localizado."
+   },
+   {
+    "cat": "A",
+    "id": "leg",
+    "txt": "Teto da RPV indefinido: Sem data de trânsito: teto não definido."
+   }
+  ],
+  "riscos": [
+   "PROCEDIMENTAL: RPV no TJGO: pedir só o registro da cessão, sem reexpedição, para não reiniciar o prazo e a posição na fila da CCARPV.",
+   "PROCEDIMENTAL: Estado: a cessão só produz efeitos após comunicação ao ente e ao tribunal (Lei 17.034/2010, art. 2º-E, §1º).",
+   "PROCEDIMENTAL: Antes de assinar: certidões do cedente, estado civil e anuência do cônjuge, nova pesquisa de penhora e de cessão anterior. Formalizar por escritura pública.",
+   "PROCEDIMENTAL: Sem destaque de honorários contratuais nos autos. O tribunal vai reter previdência e IR sobre o valor cheio; os 20% informados pelo cliente (R$ 7.401,87) saem depois, do que sobrar. Pedir o contrato o"
+  ],
+  "irNota": "Isento pelo RRA (15 meses)"
+ },
+ {
+  "id": "CASO-003",
+  "mod": "RPV",
+  "nivel": "AMARELO",
+  "fin": "C",
+  "op": "BLOQUEADO",
+  "campos": {
+   "bruto": {
+    "valor": 13150.65,
+    "estado": "CONFIRMADO_DOCUMENTO",
+    "fonte": "ofício requisitório",
+    "nota": ""
+   },
+   "prev": {
+    "valor": 1683.04,
+    "estado": "CONFIRMADO_DOCUMENTO",
+    "fonte": "ofício requisitório",
+    "nota": ""
+   },
+   "ir": {
+    "valor": 194.38,
+    "estado": "CONFIRMADO_DOCUMENTO",
+    "fonte": "ofício requisitório",
+    "nota": ""
+   },
+   "saude": {
+    "valor": 0,
+    "estado": "ZERO_EXPRESSO",
+    "fonte": "ofício requisitório",
+    "nota": ""
+   },
+   "honorarios": {
+    "valor": 0,
+    "estado": "NAO_APLICAVEL_COM_FUNDAMENTO",
+    "fonte": "requisição expedida sem destaque",
+    "nota": "O requisitório paga o valor sem destaque de honorários. Isso NÃO extingue o contrato do cedente com o advogado (EAOAB, art. 22): ver 'honorários contratuais remanescentes'."
+   },
+   "liquido": {
+    "valor": 11273.23,
+    "estado": "CALCULADO_DOCUMENTAL",
+    "fonte": "bruto − retenções − honorários",
+    "nota": ""
+   },
+   "hon_contratual": {
+    "valor": 2630.13,
+    "estado": "INFORMADO",
+    "fonte": "20% sobre o bruto (informado)",
+    "nota": "Sem documento: anexar o contrato de honorários."
+   },
+   "liquido_negociavel": {
+    "valor": 8643.1,
+    "estado": "INFORMADO",
+    "fonte": "líquido do requisitório − honorários contratuais remanescentes",
+    "nota": ""
+   }
+  },
+  "prevRegras": [],
+  "falhas": [
+   "Honorários contratuais remanescentes: informado, sem documento",
+   "Líquido para negociação: informado, sem documento"
+  ],
+  "pend": [
+   "Devedor não identificado com segurança.",
+   "Trânsito em julgado não localizado."
+  ],
+  "tarefas": [
+   {
+    "cat": "B",
+    "id": "honorarios",
+    "txt": "Anexar o contrato ou o comprovante de quitação dos honorários"
+   },
+   {
+    "cat": "B",
+    "id": "transito",
+    "txt": "Informar a data do trânsito em julgado"
+   },
+   {
+    "cat": "B",
+    "id": "geral",
+    "txt": "Devedor não identificado com segurança."
+   },
+   {
+    "cat": "B",
+    "id": "geral",
+    "txt": "Trânsito em julgado não localizado."
+   }
+  ],
+  "riscos": [
+   "PROCEDIMENTAL: RPV no TJGO: pedir só o registro da cessão, sem reexpedição, para não reiniciar o prazo e a posição na fila da CCARPV.",
+   "PROCEDIMENTAL: Antes de assinar: certidões do cedente, estado civil e anuência do cônjuge, nova pesquisa de penhora e de cessão anterior. Formalizar por escritura pública.",
+   "PROCEDIMENTAL: Sem destaque de honorários contratuais nos autos. O tribunal vai reter previdência e IR sobre o valor cheio; os 20% informados pelo cliente (R$ 2.630,13) saem depois, do que sobrar. Pedir o contrato o",
+   "BAIXO: Juros de mora não vieram separados no ofício/cálculo: o IR foi calculado sobre o valor cheio (conservador). A contadoria do TJGO tira os juros de mora da base (Tema 808/STF); a SELIC continua tributad",
+   "MÉDIO: Servidor municipal de Goiânia: há desconto de IMAS (plano de saúde municipal — Lei 8.095/2002) que não está incluído. Verificar no contracheque/cálculo da Prefeitura o valor do IMAS-SAÚDE e lançar no ",
+   "MÉDIO: IR no ajuste anual (informativo): com a dedução legal de honorários/despesas (Lei 7.713/88, art. 12-A, §2º; R$ 2.630,13, proporcional à parte tributável), o IR devido seria R$ 0,00. A retenção na font"
+  ],
+  "irNota": "RRA 4 meses"
+ },
+ {
+  "id": "CASO-004",
+  "mod": "RPV",
+  "nivel": "AMARELO",
+  "fin": "C",
+  "op": "BLOQUEADO",
+  "campos": {
+   "bruto": {
+    "valor": 57187.97,
+    "estado": "CONFIRMADO_DOCUMENTO",
+    "fonte": "ofício requisitório",
+    "nota": ""
+   },
+   "prev": {
+    "valor": 0,
+    "estado": "ESTIMADO",
+    "fonte": "classificação do credor pela leitura automática",
+    "nota": "Benefício do RGPS pago pelo INSS: não há contribuição."
+   },
+   "ir": {
+    "valor": 0,
+    "estado": "ESTIMADO",
+    "fonte": "IR10: isenção legal (Lei 8.541/1992, art. 48) — CONFERIDA — aguardando aprovação individual [fundamento conferido; fórmula não validada; integração não validada; uso comercial não autorizado]",
+    "nota": "Rendimento isento por lei. A falta da declaração de isenção NÃO o torna tributável: só pode levar o banco a reter na fonte (Res. CJF 983/2026, arts. 33, §1º, e 34, §5º), em nome do cedente, que recupera na declaração anual. A tributação do próprio cessionário sobre o ganho na cessão é outra questão, fora deste campo."
+   },
+   "saude": {
+    "valor": 0,
+    "estado": "ESTIMADO",
+    "fonte": "classificação do credor pela leitura automática",
+    "nota": ""
+   },
+   "honorarios": {
+    "valor": 0,
+    "estado": "NAO_APLICAVEL_COM_FUNDAMENTO",
+    "fonte": "requisição expedida sem destaque",
+    "nota": "O requisitório paga o valor sem destaque de honorários. Isso NÃO extingue o contrato do cedente com o advogado (EAOAB, art. 22): ver 'honorários contratuais remanescentes'."
+   },
+   "liquido": {
+    "valor": 57187.97,
+    "estado": "ESTIMADO",
+    "fonte": "bruto − retenções − honorários",
+    "nota": ""
+   },
+   "hon_contratual": {
+    "valor": 17156.39,
+    "estado": "INFORMADO",
+    "fonte": "30% sobre o bruto (informado)",
+    "nota": "Sem documento: anexar o contrato de honorários."
+   },
+   "liquido_negociavel": {
+    "valor": 40031.58,
+    "estado": "INFORMADO",
+    "fonte": "líquido do requisitório − honorários contratuais remanescentes",
+    "nota": ""
+   }
+  },
+  "prevRegras": [],
+  "falhas": [
+   "Previdência: estimativa (regra não aprovada)",
+   "IR: estimativa (regra não aprovada)",
+   "Saúde: estimativa (regra não aprovada)",
+   "Líquido do requisitório: estimativa (regra não aprovada)",
+   "Honorários contratuais remanescentes: informado, sem documento",
+   "Líquido para negociação: informado, sem documento"
+  ],
+  "pend": [
+   "IR: benefício isento, mas sem os meses do RRA não dá para medir o risco de retenção bancária se faltar a declaração de isenção.",
+   "Devedor não identificado com segurança."
+  ],
+  "tarefas": [
+   {
+    "cat": "B",
+    "id": "honorarios",
+    "txt": "Anexar o contrato ou o comprovante de quitação dos honorários"
+   },
+   {
+    "cat": "B",
+    "id": "declIsencao",
+    "txt": "Obter a declaração de isenção do cedente para o banco"
+   },
+   {
+    "cat": "A",
+    "id": "regra-prev",
+    "txt": "Previdência: calculado por regra ainda não aprovada"
+   },
+   {
+    "cat": "A",
+    "id": "regra-ir",
+    "txt": "IR: calculado por regra ainda não aprovada"
+   },
+   {
+    "cat": "B",
+    "id": "geral",
+    "txt": "Devedor não identificado com segurança."
+   }
+  ],
+  "riscos": [
+   "MÉDIO: Crédito previdenciário: art. 114 da Lei 8.213/91. Divergência entre o IRDR 34 do TRF4 e o REsp 1.896.515/RS, sem tese vinculante no TRF1.",
+   "PROCEDIMENTAL: Antes de assinar: certidões do cedente, estado civil e anuência do cônjuge, nova pesquisa de penhora e de cessão anterior. Formalizar por escritura pública.",
+   "PROCEDIMENTAL: Sem destaque de honorários contratuais nos autos. O tribunal vai reter previdência e IR sobre o valor cheio; os 30% informados pelo cliente (R$ 17.156,39) saem depois, do que sobrar. Pedir o contrato "
+  ],
+  "irNota": "Isento"
+ },
+ {
+  "id": "CASO-005",
+  "mod": "RPV",
+  "nivel": "AMARELO",
+  "fin": "C",
+  "op": "BLOQUEADO",
+  "campos": {
+   "bruto": {
+    "valor": 38094.82,
+    "estado": "CONFIRMADO_DOCUMENTO",
+    "fonte": "ofício requisitório",
+    "nota": ""
+   },
+   "prev": {
+    "valor": 0,
+    "estado": "ESTIMADO",
+    "fonte": "classificação do credor pela leitura automática",
+    "nota": "Benefício do RGPS pago pelo INSS: não há contribuição."
+   },
+   "ir": {
+    "valor": 0,
+    "estado": "ESTIMADO",
+    "fonte": "IR10: isenção legal (Lei 8.541/1992, art. 48) — CONFERIDA — aguardando aprovação individual [fundamento conferido; fórmula não validada; integração não validada; uso comercial não autorizado]",
+    "nota": "Rendimento isento por lei. A falta da declaração de isenção NÃO o torna tributável: só pode levar o banco a reter na fonte (Res. CJF 983/2026, arts. 33, §1º, e 34, §5º), em nome do cedente, que recupera na declaração anual. A tributação do próprio cessionário sobre o ganho na cessão é outra questão, fora deste campo."
+   },
+   "saude": {
+    "valor": 0,
+    "estado": "ESTIMADO",
+    "fonte": "classificação do credor pela leitura automática",
+    "nota": ""
+   },
+   "honorarios": {
+    "valor": 0,
+    "estado": "NAO_APLICAVEL_COM_FUNDAMENTO",
+    "fonte": "requisição expedida sem destaque",
+    "nota": "O requisitório paga o valor sem destaque de honorários. Isso NÃO extingue o contrato do cedente com o advogado (EAOAB, art. 22): ver 'honorários contratuais remanescentes'."
+   },
+   "liquido": {
+    "valor": 38094.82,
+    "estado": "ESTIMADO",
+    "fonte": "bruto − retenções − honorários",
+    "nota": ""
+   },
+   "hon_contratual": {
+    "valor": 3809.48,
+    "estado": "INFORMADO",
+    "fonte": "10% sobre o bruto (informado)",
+    "nota": "Sem documento: anexar o contrato de honorários."
+   },
+   "liquido_negociavel": {
+    "valor": 34285.34,
+    "estado": "INFORMADO",
+    "fonte": "líquido do requisitório − honorários contratuais remanescentes",
+    "nota": ""
+   }
+  },
+  "prevRegras": [],
+  "falhas": [
+   "Previdência: estimativa (regra não aprovada)",
+   "IR: estimativa (regra não aprovada)",
+   "Saúde: estimativa (regra não aprovada)",
+   "Líquido do requisitório: estimativa (regra não aprovada)",
+   "Honorários contratuais remanescentes: informado, sem documento",
+   "Líquido para negociação: informado, sem documento"
+  ],
+  "pend": [
+   "Devedor não identificado com segurança."
+  ],
+  "tarefas": [
+   {
+    "cat": "B",
+    "id": "honorarios",
+    "txt": "Anexar o contrato ou o comprovante de quitação dos honorários"
+   },
+   {
+    "cat": "A",
+    "id": "regra-prev",
+    "txt": "Previdência: calculado por regra ainda não aprovada"
+   },
+   {
+    "cat": "A",
+    "id": "regra-ir",
+    "txt": "IR: calculado por regra ainda não aprovada"
+   },
+   {
+    "cat": "B",
+    "id": "geral",
+    "txt": "Devedor não identificado com segurança."
+   }
+  ],
+  "riscos": [
+   "MÉDIO: Crédito previdenciário: art. 114 da Lei 8.213/91. Divergência entre o IRDR 34 do TRF4 e o REsp 1.896.515/RS, sem tese vinculante no TRF1.",
+   "PROCEDIMENTAL: Antes de assinar: certidões do cedente, estado civil e anuência do cônjuge, nova pesquisa de penhora e de cessão anterior. Formalizar por escritura pública.",
+   "PROCEDIMENTAL: Sem destaque de honorários contratuais nos autos. O tribunal vai reter previdência e IR sobre o valor cheio; os 10% informados pelo cliente (R$ 3.809,48) saem depois, do que sobrar. Pedir o contrato o",
+   "MÉDIO: Mesmo sem a declaração de isenção, a retenção pela tabela daria zero: sem risco de retenção."
+  ],
+  "irNota": "Isento"
+ },
+ {
+  "id": "CASO-007",
+  "mod": "RPV",
+  "nivel": "AMARELO",
+  "fin": "C",
+  "op": "BLOQUEADO",
+  "campos": {
+   "bruto": {
+    "valor": 24891.21,
+    "estado": "CONFIRMADO_DOCUMENTO",
+    "fonte": "ofício requisitório",
+    "nota": ""
+   },
+   "prev": {
+    "valor": 0,
+    "estado": "ESTIMADO",
+    "fonte": "classificação do credor pela leitura automática",
+    "nota": "Benefício assistencial (LOAS/BPC): não há contribuição previdenciária."
+   },
+   "ir": {
+    "valor": 746.74,
+    "estado": "ESTIMADO",
+    "fonte": "calculado pela Mesa (regra não aprovada)",
+    "nota": "Estimativa 3% (Lei 10.833/2003, art. 27; regra não aprovada)"
+   },
+   "saude": {
+    "valor": 0,
+    "estado": "ESTIMADO",
+    "fonte": "classificação do credor pela leitura automática",
+    "nota": ""
+   },
+   "honorarios": {
+    "valor": 0,
+    "estado": "NAO_APLICAVEL_COM_FUNDAMENTO",
+    "fonte": "requisição expedida sem destaque",
+    "nota": "O requisitório paga o valor sem destaque de honorários. Isso NÃO extingue o contrato do cedente com o advogado (EAOAB, art. 22): ver 'honorários contratuais remanescentes'."
+   },
+   "liquido": {
+    "valor": 24144.47,
+    "estado": "ESTIMADO",
+    "fonte": "bruto − retenções − honorários",
+    "nota": ""
+   },
+   "hon_contratual": {
+    "valor": 9956.48,
+    "estado": "INFORMADO",
+    "fonte": "40% sobre o bruto (informado)",
+    "nota": "Sem documento: anexar o contrato de honorários."
+   },
+   "liquido_negociavel": {
+    "valor": 14187.99,
+    "estado": "INFORMADO",
+    "fonte": "líquido do requisitório − honorários contratuais remanescentes",
+    "nota": ""
+   }
+  },
+  "prevRegras": [],
+  "falhas": [
+   "Previdência: estimativa (regra não aprovada)",
+   "IR: estimativa (regra não aprovada)",
+   "Saúde: estimativa (regra não aprovada)",
+   "Líquido do requisitório: estimativa (regra não aprovada)",
+   "Honorários contratuais remanescentes: informado, sem documento",
+   "Líquido para negociação: informado, sem documento"
+  ],
+  "pend": [
+   "Devedor não identificado com segurança."
+  ],
+  "tarefas": [
+   {
+    "cat": "B",
+    "id": "honorarios",
+    "txt": "Anexar o contrato ou o comprovante de quitação dos honorários"
+   },
+   {
+    "cat": "A",
+    "id": "regra-ir",
+    "txt": "IR: calculado por regra ainda não aprovada"
+   },
+   {
+    "cat": "B",
+    "id": "geral",
+    "txt": "Devedor não identificado com segurança."
+   }
+  ],
+  "riscos": [
+   "MÉDIO: Crédito previdenciário: art. 114 da Lei 8.213/91. Divergência entre o IRDR 34 do TRF4 e o REsp 1.896.515/RS, sem tese vinculante no TRF1.",
+   "PROCEDIMENTAL: Antes de assinar: certidões do cedente, estado civil e anuência do cônjuge, nova pesquisa de penhora e de cessão anterior. Formalizar por escritura pública.",
+   "MÉDIO: Crédito de LOAS/BPC (benefício assistencial, Lei 8.742/93): credor idoso ou com deficiência, portanto com superpreferência que se perde na cessão. Há o mesmo debate de cessibilidade dos créditos do IN",
+   "PROCEDIMENTAL: Sem destaque de honorários contratuais nos autos. O tribunal vai reter previdência e IR sobre o valor cheio; os 40% informados pelo cliente (R$ 9.956,48) saem depois, do que sobrar. Pedir o contrato o",
+   "MÉDIO: IR no ajuste anual (informativo): com a dedução legal de honorários/despesas (Lei 7.713/88, art. 12-A, §2º; R$ 9.956,48, proporcional à parte tributável), o IR devido seria R$ 0,00. A retenção na font"
+  ],
+  "irNota": "Estimativa 3% (Lei 10.833/2003, art. 27; regra não aprovada)"
+ },
+ {
+  "id": "CASO-010",
+  "mod": "RPV",
+  "nivel": "AMARELO",
+  "fin": "C",
+  "op": "BLOQUEADO",
+  "campos": {
+   "bruto": {
+    "valor": 46822.41,
+    "estado": "CONFIRMADO_DOCUMENTO",
+    "fonte": "ofício requisitório",
+    "nota": ""
+   },
+   "prev": {
+    "valor": 3508.09,
+    "estado": "CONFIRMADO_DOCUMENTO",
+    "fonte": "ofício requisitório",
+    "nota": ""
+   },
+   "ir": {
+    "valor": 0,
+    "estado": "ZERO_EXPRESSO",
+    "fonte": "ofício requisitório",
+    "nota": "Retenção zero no documento: não prova isenção legal."
+   },
+   "saude": {
+    "valor": null,
+    "estado": "PENDENTE",
+    "fonte": "—",
+    "nota": "Adesão e retenção de plano de saúde não comprovadas (Tema 55/STF): nenhum percentual presumido."
+   },
+   "honorarios": {
+    "valor": 14046.72,
+    "estado": "CONFIRMADO_DOCUMENTO",
+    "fonte": "ofício requisitório (30%)",
+    "nota": ""
+   },
+   "liquido": {
+    "valor": null,
+    "estado": "PENDENTE",
+    "fonte": "bruto − retenções − honorários",
+    "nota": "Falta rubrica para o líquido."
+   },
+   "hon_contratual": {
+    "valor": null,
+    "estado": "PENDENTE",
+    "fonte": "—",
+    "nota": "Há destaque de R$ 14.046,72 no requisitório, mas não está confirmado que ele corresponde ao contrato inteiro. Sem o contrato (valor total ou percentual e base), o saldo a pagar ao advogado é desconhecido — não é zero."
+   },
+   "liquido_negociavel": {
+    "valor": null,
+    "estado": "PENDENTE",
+    "fonte": "líquido do requisitório − honorários contratuais remanescentes",
+    "nota": "Depende dos honorários contratuais remanescentes."
+   }
+  },
+  "prevRegras": [],
+  "falhas": [
+   "Saúde: pendente",
+   "Líquido do requisitório: pendente",
+   "Honorários contratuais remanescentes: pendente",
+   "Líquido para negociação: pendente"
+  ],
+  "pend": [
+   "Devedor não identificado com segurança."
+  ],
+  "tarefas": [
+   {
+    "cat": "B",
+    "id": "honorarios",
+    "txt": "Confirmar os honorários contratuais do advogado"
+   },
+   {
+    "cat": "B",
+    "id": "saude",
+    "txt": "Confirmar adesão ao IMAS/IPASGO"
+   },
+   {
+    "cat": "B",
+    "id": "geral",
+    "txt": "Devedor não identificado com segurança."
+   }
+  ],
+  "riscos": [
+   "PROCEDIMENTAL: RPV no TJGO: pedir só o registro da cessão, sem reexpedição, para não reiniciar o prazo e a posição na fila da CCARPV.",
+   "PROCEDIMENTAL: Estado: a cessão só produz efeitos após comunicação ao ente e ao tribunal (Lei 17.034/2010, art. 2º-E, §1º).",
+   "PROCEDIMENTAL: Antes de assinar: certidões do cedente, estado civil e anuência do cônjuge, nova pesquisa de penhora e de cessão anterior. Formalizar por escritura pública.",
+   "ALTO: FALTA BASE LEGAL para a previdência: Contratado temporário ou ocupante só de cargo em comissão: vinculado ao RGPS (CF, art. 40, §13), não ao RPPS. A contribuição segue as alíquotas progressivas do RGP"
+  ],
+  "irNota": "Isento pelo RRA (55 meses)"
+ },
+ {
+  "id": "CASO-002b",
+  "mod": "Indefinida",
+  "nivel": "AMARELO",
+  "fin": "C",
+  "op": "BLOQUEADO",
+  "campos": {
+   "bruto": {
+    "valor": 37009.34,
+    "estado": "CONFIRMADO_DOCUMENTO",
+    "fonte": "ofício requisitório",
+    "nota": ""
+   },
+   "prev": {
+    "valor": 5273.88,
+    "estado": "CONFIRMADO_DOCUMENTO",
+    "fonte": "ofício requisitório",
+    "nota": ""
+   },
+   "ir": {
+    "valor": 0,
+    "estado": "ZERO_EXPRESSO",
+    "fonte": "ofício requisitório",
+    "nota": "Retenção zero no documento: não prova isenção legal."
+   },
+   "saude": {
+    "valor": 0,
+    "estado": "ZERO_EXPRESSO",
+    "fonte": "ofício requisitório",
+    "nota": ""
+   },
+   "honorarios": {
+    "valor": 0,
+    "estado": "NAO_APLICAVEL_COM_FUNDAMENTO",
+    "fonte": "requisição expedida sem destaque",
+    "nota": "O requisitório paga o valor sem destaque de honorários. Isso NÃO extingue o contrato do cedente com o advogado (EAOAB, art. 22): ver 'honorários contratuais remanescentes'."
+   },
+   "liquido": {
+    "valor": 31735.46,
+    "estado": "CALCULADO_DOCUMENTAL",
+    "fonte": "bruto − retenções − honorários",
+    "nota": ""
+   },
+   "hon_contratual": {
+    "valor": 7401.87,
+    "estado": "INFORMADO",
+    "fonte": "20% sobre o bruto (informado)",
+    "nota": "Sem documento: anexar o contrato de honorários."
+   },
+   "liquido_negociavel": {
+    "valor": 24333.59,
+    "estado": "INFORMADO",
+    "fonte": "líquido do requisitório − honorários contratuais remanescentes",
+    "nota": ""
+   }
+  },
+  "prevRegras": [],
+  "falhas": [
+   "Honorários contratuais remanescentes: informado, sem documento",
+   "Líquido para negociação: informado, sem documento"
+  ],
+  "pend": [
+   "Devedor não identificado com segurança.",
+   "Trânsito em julgado não localizado.",
+   "Teto da RPV indefinido: Sem data de trânsito: teto não definido."
+  ],
+  "tarefas": [
+   {
+    "cat": "B",
+    "id": "honorarios",
+    "txt": "Anexar o contrato ou o comprovante de quitação dos honorários"
+   },
+   {
+    "cat": "B",
+    "id": "transito",
+    "txt": "Informar a data do trânsito em julgado"
+   },
+   {
+    "cat": "B",
+    "id": "geral",
+    "txt": "Devedor não identificado com segurança."
+   },
+   {
+    "cat": "B",
+    "id": "geral",
+    "txt": "Trânsito em julgado não localizado."
+   },
+   {
+    "cat": "A",
+    "id": "leg",
+    "txt": "Teto da RPV indefinido: Sem data de trânsito: teto não definido."
+   }
+  ],
+  "riscos": [
+   "PROCEDIMENTAL: Estado: a cessão só produz efeitos após comunicação ao ente e ao tribunal (Lei 17.034/2010, art. 2º-E, §1º).",
+   "PROCEDIMENTAL: Antes de assinar: certidões do cedente, estado civil e anuência do cônjuge, nova pesquisa de penhora e de cessão anterior. Formalizar por escritura pública.",
+   "PROCEDIMENTAL: Sem destaque de honorários contratuais nos autos. O tribunal vai reter previdência e IR sobre o valor cheio; os 20% informados pelo cliente (R$ 7.401,87) saem depois, do que sobrar. Pedir o contrato o"
+  ],
+  "irNota": "Isento pelo RRA (15 meses)"
+ },
+ {
+  "id": "CASO-010b",
+  "mod": "RPV",
+  "nivel": "AMARELO",
+  "fin": "C",
+  "op": "BLOQUEADO",
+  "campos": {
+   "bruto": {
+    "valor": 46822.41,
+    "estado": "CONFIRMADO_DOCUMENTO",
+    "fonte": "ofício requisitório",
+    "nota": ""
+   },
+   "prev": {
+    "valor": 3508.09,
+    "estado": "CONFIRMADO_DOCUMENTO",
+    "fonte": "ofício requisitório",
+    "nota": ""
+   },
+   "ir": {
+    "valor": 0,
+    "estado": "ZERO_EXPRESSO",
+    "fonte": "ofício requisitório",
+    "nota": "Retenção zero no documento: não prova isenção legal."
+   },
+   "saude": {
+    "valor": 0,
+    "estado": "ZERO_EXPRESSO",
+    "fonte": "ofício requisitório",
+    "nota": ""
+   },
+   "honorarios": {
+    "valor": 14046.72,
+    "estado": "CONFIRMADO_DOCUMENTO",
+    "fonte": "ofício requisitório (30%)",
+    "nota": ""
+   },
+   "liquido": {
+    "valor": 29267.6,
+    "estado": "CALCULADO_DOCUMENTAL",
+    "fonte": "bruto − retenções − honorários",
+    "nota": ""
+   },
+   "hon_contratual": {
+    "valor": 0,
+    "estado": "INFORMADO",
+    "fonte": "destaque informado como correspondente ao contrato inteiro",
+    "nota": "Destaque informado como integral, sem documento: anexar o contrato."
+   },
+   "liquido_negociavel": {
+    "valor": 29267.6,
+    "estado": "INFORMADO",
+    "fonte": "líquido do requisitório − honorários contratuais remanescentes",
+    "nota": ""
+   }
+  },
+  "prevRegras": [],
+  "falhas": [
+   "Honorários contratuais remanescentes: informado, sem documento",
+   "Líquido para negociação: informado, sem documento"
+  ],
+  "pend": [
+   "Devedor não identificado com segurança."
+  ],
+  "tarefas": [
+   {
+    "cat": "B",
+    "id": "honorarios",
+    "txt": "Anexar o contrato ou o comprovante de quitação dos honorários"
+   },
+   {
+    "cat": "B",
+    "id": "geral",
+    "txt": "Devedor não identificado com segurança."
+   }
+  ],
+  "riscos": [
+   "PROCEDIMENTAL: RPV no TJGO: pedir só o registro da cessão, sem reexpedição, para não reiniciar o prazo e a posição na fila da CCARPV.",
+   "PROCEDIMENTAL: Estado: a cessão só produz efeitos após comunicação ao ente e ao tribunal (Lei 17.034/2010, art. 2º-E, §1º).",
+   "PROCEDIMENTAL: Antes de assinar: certidões do cedente, estado civil e anuência do cônjuge, nova pesquisa de penhora e de cessão anterior. Formalizar por escritura pública.",
+   "ALTO: FALTA BASE LEGAL para a previdência: Contratado temporário ou ocupante só de cargo em comissão: vinculado ao RGPS (CF, art. 40, §13), não ao RPPS. A contribuição segue as alíquotas progressivas do RGP"
+  ],
+  "irNota": "Isento pelo RRA (55 meses)"
+ }
+]

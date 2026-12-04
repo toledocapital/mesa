@@ -1,0 +1,101 @@
+{
+ "processo": null,
+ "ente": "goiania",
+ "credorTipo": "ativo",
+ "mod": "RPV",
+ "nivel": "AMARELO",
+ "fin": "C",
+ "op": "BLOQUEADO",
+ "campos": {
+  "bruto": {
+   "valor": 15910.91,
+   "estado": "CONFIRMADO_DOCUMENTO",
+   "fonte": "cálculo GERFIN 12106388/2026 (pág. 1)",
+   "nota": null
+  },
+  "prev": {
+   "valor": 1965.69,
+   "estado": "CONFIRMADO_DOCUMENTO",
+   "fonte": "cálculo GERFIN 12106388/2026 (pág. 1)",
+   "nota": null
+  },
+  "ir": {
+   "valor": 0,
+   "estado": "ZERO_CONCILIADO",
+   "fonte": "cálculo GERFIN 12106388/2026 (pág. 1)",
+   "nota": "Campo em branco no documento; as demais rubricas somam exatamente o total de descontos. Não é declaração de isenção."
+  },
+  "saude": {
+   "valor": 636.44,
+   "estado": "CONFIRMADO_DOCUMENTO",
+   "fonte": "cálculo GERFIN 12106388/2026 (pág. 1)",
+   "nota": null
+  },
+  "honorarios": {
+   "valor": 5568.81,
+   "estado": "CONFIRMADO_DOCUMENTO",
+   "fonte": "cálculo GERFIN 12106388/2026 (pág. 1)",
+   "nota": null
+  },
+  "liquido": {
+   "valor": 7739.97,
+   "estado": "CONFIRMADO_DOCUMENTO",
+   "fonte": "cálculo GERFIN 12106388/2026 (pág. 1)",
+   "nota": "Parcela líquida do documento oficial."
+  },
+  "hon_contratual": {
+   "valor": null,
+   "estado": "PENDENTE",
+   "fonte": "—",
+   "nota": "Há destaque de R$ 5.568,81 no requisitório, mas não está confirmado que ele corresponde ao contrato inteiro. Sem o contrato (valor total ou percentual e base), o saldo a pagar ao advogado é desconhecido — não é zero."
+  },
+  "liquido_negociavel": {
+   "valor": null,
+   "estado": "PENDENTE",
+   "fonte": "líquido do requisitório − honorários contratuais remanescentes",
+   "nota": "Depende dos honorários contratuais remanescentes."
+  }
+ },
+ "regras": {
+  "release": "draft-2026-11-29",
+  "sha256": "d7d9e489a8588e191f3e392a3ebc89f961d554b4ca36bf85e959b8872ec7f026",
+  "ativas": []
+ },
+ "prevRegras": [],
+ "falhas": [
+  "Honorários contratuais remanescentes: pendente",
+  "Líquido para negociação: pendente"
+ ],
+ "pend": [
+  "O cálculo GERFIN traz \"CESSÃO DE CRÉDITO\" no campo do interessado: confirmar cedente, cessionário e saldo.",
+  "Trânsito em julgado não localizado."
+ ],
+ "tarefas": [
+  {
+   "cat": "B",
+   "id": "honorarios",
+   "txt": "Confirmar os honorários contratuais do advogado"
+  },
+  {
+   "cat": "B",
+   "id": "transito",
+   "txt": "Informar a data do trânsito em julgado"
+  },
+  {
+   "cat": "C",
+   "id": "adv",
+   "txt": "O cálculo GERFIN traz \"CESSÃO DE CRÉDITO\" no campo do interessado: confirmar cedente, cessionário e saldo."
+  },
+  {
+   "cat": "B",
+   "id": "geral",
+   "txt": "Trânsito em julgado não localizado."
+  }
+ ],
+ "status": null,
+ "riscos": [
+  "PROCEDIMENTAL: RPV no TJGO: pedir só o registro da cessão, sem reexpedição, para não reiniciar o prazo e a posição na fila da CCARPV.",
+  "PROCEDIMENTAL: Antes de assinar: certidões do cedente, estado civil e anuência do cônjuge, nova pesquisa de penhora e de cessão anterior. Formalizar por escritura pública."
+ ],
+ "id": "CASO-001 (PDF real)"
+}

@@ -6,7 +6,7 @@
     {
       "id": "NOVO-01",
       "kind": "documental_ou_condicional",
-      "description": "Moacir: retenção expressa; IR zero apenas conciliado",
+      "description": "CASO-002: retenção expressa; IR zero apenas conciliado",
       "input": {
         "bruto": 3700934,
         "prev": 527388,
@@ -25,7 +25,7 @@
     {
       "id": "NOVO-02",
       "kind": "documental_ou_condicional",
-      "description": "Talita: IMAS descredenciado",
+      "description": "CASO-003: IMAS descredenciado",
       "input": {
         "bruto": 1315065,
         "prev": 168304,
@@ -42,7 +42,7 @@
     {
       "id": "NOVO-03",
       "kind": "documental_ou_condicional",
-      "description": "Silvio: hipótese de 30% contratual",
+      "description": "CASO-004: hipótese de 30% contratual",
       "input": {
         "bruto": 5718797,
         "prev": 0,
@@ -58,7 +58,7 @@
     {
       "id": "NOVO-04",
       "kind": "documental_ou_condicional",
-      "description": "Cinthia: hipótese 10% e dispensa de retenção",
+      "description": "CASO-005: hipótese 10% e dispensa de retenção",
       "input": {
         "bruto": 3809482,
         "prev": 0,
@@ -74,7 +74,7 @@
     {
       "id": "NOVO-05",
       "kind": "documental_ou_condicional",
-      "description": "Gleiciane: hipótese 40% e IR zero",
+      "description": "CASO-007: hipótese 40% e IR zero",
       "input": {
         "bruto": 2489121,
         "prev": 0,
@@ -90,7 +90,7 @@
     {
       "id": "NOVO-06",
       "kind": "documental_ou_condicional",
-      "description": "Maristela: somente RPV após renúncia",
+      "description": "CASO-008: somente RPV após renúncia",
       "input": {
         "bruto": 4863000,
         "prev": 0,
@@ -108,7 +108,7 @@
     {
       "id": "NOVO-07",
       "kind": "documental_ou_condicional",
-      "description": "Victor: reproduzir retenção oficial, não validar alíquota",
+      "description": "CASO-009: reproduzir retenção oficial, não validar alíquota",
       "input": {
         "bruto": 2357766,
         "prev": 0,
@@ -125,7 +125,7 @@
     {
       "id": "NOVO-08",
       "kind": "documental_ou_condicional",
-      "description": "Angela: retenção INSS e destaque de 30%",
+      "description": "CASO-010: retenção INSS e destaque de 30%",
       "input": {
         "bruto": 4682241,
         "prev": 350809,
@@ -143,7 +143,7 @@
     {
       "id": "NOVO-09",
       "kind": "documental",
-      "description": "Edimilton: comprovante agendado, IR zero e código 5928",
+      "description": "CASO-006: comprovante agendado, IR zero e código 5928",
       "input": {
         "capital": 3260149,
         "rendimento": 20801,
@@ -161,7 +161,7 @@
     {
       "id": "NOVO-10",
       "kind": "documental",
-      "description": "Dermeval: seis precatórios, destaque por titular",
+      "description": "CASO-011: seis precatórios, destaque por titular",
       "input": {
         "n": 6,
         "bruto_unit": 6455309,
@@ -178,7 +178,7 @@
     {
       "id": "NOVO-11",
       "kind": "documental",
-      "description": "Dermeval: linhas pós-óbito, abono integral incluído; revisão parcial não definitiva",
+      "description": "CASO-011: linhas pós-óbito, abono integral incluído; revisão parcial não definitiva",
       "input": {
         "obito": "2024-02-20",
         "dcB": "2024-02-20",
@@ -396,7 +396,7 @@
     {
       "id": "NOVO-19",
       "kind": "sintetico",
-      "description": "Maristela trânsito antigo e expedição nova",
+      "description": "CASO-008 trânsito antigo e expedição nova",
       "input": {
         "ente": "ANAPOLIS",
         "transito": "2025-01-27",

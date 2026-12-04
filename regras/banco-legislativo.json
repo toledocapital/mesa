@@ -231,7 +231,7 @@
     "autorizada_comercial": false,
     "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
    },
-   "testes": "TESTE-025; NOVO-15/16; regressão (Cleuton, Flávia)",
+   "testes": "TESTE-025; NOVO-15/16; regressão (CASO-001, CASO-013)",
    "pendencias": "Ler tese/texto oficial e alcance"
   },
   {
@@ -1305,7 +1305,7 @@
     "nota": "Fundamento conferido não libera uso comercial: falta validar a fórmula, a integração documental e a autorização do Dr. Paulo."
    },
    "testes": "Regressão (quando há caso)",
-   "pendencias": "Conferir regra de transição; caso Maristela"
+   "pendencias": "Conferir regra de transição; caso CASO-008"
   },
   {
    "id": "N02",
