@@ -1,5 +1,5 @@
 {
- "data": "2026-12-04T07:51:48-03:00",
+ "data": "2026-12-05T07:47:59-03:00",
  "versao_fontes": "2026-12-03-r6",
  "resultados": [
   {
@@ -17,7 +17,7 @@
    "hash": "b4d9aa7bcf053696f288f1f7845fcefdfe207038595cf69d7ee1a3c3eacfc02a",
    "tamanho": 223359,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-03T08:43:35-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-04T07:51:48-03:00"
   },
   {
    "fonte": "rfb-tabela-2026",
@@ -32,7 +32,7 @@
    "hash": "ee964cb9b4c67d11c83f9b5306fe131018f00da82b0f1c216422a55ceb771e23",
    "tamanho": 20687,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-03T08:43:35-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-04T07:51:48-03:00"
   },
   {
    "fonte": "rfb-tabela-2027",
@@ -58,9 +58,8 @@
    "http": 200,
    "hash": "ed5bc96d51de17226e13378e9edb94fd1f116c3a17e905fdb1b8d4115bcf339c",
    "tamanho": 38953,
-   "estado": "ALTERAÇÃO IDENTIFICADA",
-   "alteracao": "texto alterado desde 2026-12-03T08:43:35-03:00",
-   "trecho": "mento de Benefícios - CGPAG (01.500.5) Coordenação-Geral de Monitoramento, Análise e Inteligência de Dados - CGMAIND (01.500.6) Coordenação-Geral de Apuração e Cobrança Administrativa de Benefícios - CGACB (01.500.7) Coordenação-Geral de Gestão das Centrais de Análise - CGCEA (01.500.9) Diretoria de"
+   "estado": "SEM ALTERAÇÃO",
+   "alteracao": "texto igual ao da consulta de 2026-12-04T07:51:48-03:00"
   },
   {
    "fonte": "gyn-lc312",
@@ -76,7 +75,7 @@
    "hash": "ff6f8bc73e70a0858d1812e81b384319536979c398cb841f3743b32313084964",
    "tamanho": 162767,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-03T08:43:35-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-04T07:51:48-03:00"
   },
   {
    "fonte": "gyn-lei8095",
@@ -90,7 +89,7 @@
    "hash": "54b18b8cd468362b1c97914023fa740d887a847cbfa0695ba4833071a7031518",
    "tamanho": 168120,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-03T08:43:35-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-04T07:51:48-03:00"
   },
   {
    "fonte": "gyn-lc378",
@@ -104,7 +103,7 @@
    "hash": "a3e27de54ded91525529d41b36b7778feb5038d75bb289a34953c1f7b08453b9",
    "tamanho": 5454,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-03T08:43:35-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-04T07:51:48-03:00"
   },
   {
    "fonte": "go-lc161",
@@ -119,7 +118,7 @@
    "hash": "e427b58c7994650086aa37815aea4d099621e2b7fff3da69364bce9d022bcef0",
    "tamanho": 153698,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-03T07:50:36-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-04T07:51:48-03:00"
   },
   {
    "fonte": "go-lc77",
@@ -135,7 +134,7 @@
    "hash": "d13a42a7f8846d0effdc07048d5bfa97be7507a90cb2323150ef6b7939b8c190",
    "tamanho": 201213,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-03T07:50:36-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-04T07:51:48-03:00"
   },
   {
    "fonte": "lei8541-camara",
@@ -149,7 +148,7 @@
    "hash": "a1a208fd6f1a2f43db6976c82e310f9c08d7104e62f468765c9b4967e06a128c",
    "tamanho": 42590,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-03T08:43:35-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-04T07:51:48-03:00"
   },
   {
    "fonte": "cjf-res983-dou",
@@ -165,7 +164,7 @@
    "hash": "219fec432227d84fe4ba28cba1a833360cbb9ff0229493e02266509325ac8448",
    "tamanho": 82721,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-03T08:43:35-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-04T07:51:48-03:00"
   },
   {
    "fonte": "go-lei21880",
@@ -178,13 +177,11 @@
    "http": 200,
    "hash": "28d9d4726c9af602d28fe6789cb3bf83df5d745566928311c5aeed4bade98ecb",
    "tamanho": 35883,
-   "estado": "LINHA DE BASE",
-   "alteracao": "primeira consulta registrada"
+   "estado": "SEM ALTERAÇÃO",
+   "alteracao": "texto igual ao da consulta de 2026-12-04T07:51:48-03:00"
   }
  ],
  "resumo": {
-  "SEM ALTERAÇÃO": 10,
-  "ALTERAÇÃO IDENTIFICADA": 1,
-  "LINHA DE BASE": 1
+  "SEM ALTERAÇÃO": 12
  }
 }
