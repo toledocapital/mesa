@@ -1243,7 +1243,7 @@ const PREV_LEI = {
 };
 /* Rodada 7: uma regra só serve para uso comercial (valor validado) com os quatro níveis — fundamento conferido, fórmula validada,
    integração documental validada e autorização comercial do Dr. Paulo. "aprovada" sozinho não basta. */
-const BUILD_MESA = {id:"r7-hom3-2026-12-10", base:"954e0a3", branch:"mesa-2.0-p0"};   // atualizar a cada entrega de teste
+const BUILD_MESA = {id:"r7-hom3fix-2026-12-10", base:"c2ea68a", branch:"mesa-2.0-p0"};   // atualizar a cada entrega de teste
 function rotuloBuild(){ return `Mesa 2.0 P0 · build ${BUILD_MESA.id} (sobre ${BUILD_MESA.base}, ${BUILD_MESA.branch}) · banco legislativo ${BANCO_LEGIS.versao}`; }
 const NIVEIS_VALIDACAO = ["fundamento_conferido","formula_validada","integracao_documental","autorizada_comercial"];
 function nivelRegra(id){ const r = BANCO_LEGIS.regras[id], v = (r && r.validacao) || {}; return NIVEIS_VALIDACAO.reduce((o,k)=>(o[k] = v[k]===true, o), {}); }
@@ -3472,7 +3472,12 @@ function especieBeneficio(fonteBen){
   if(/(?:^|\|)\s*(?:31|91)\s*-|aux[íi]lio[- ]doen[çc]a|incapacidade\s+tempor[áa]ria/i.test(fonteBen)) esp.push("auxílio-doença");
   if(/(?:^|\|)\s*(?:32|92)\s*-|aposentadoria/i.test(fonteBen)) esp.push("aposentadoria");
   if(/pens[ãa]o\s+por\s+morte|(?:^|\|)\s*21\s*-/i.test(fonteBen)) esp.push("pensão por morte");
-  const isen = esp.filter(e=>/aux/.test(e)), trib = esp.filter(e=>!/aux/.test(e)), misto = (isen.length && trib.length) ? esp : null;
+  /* rodada 7 hom3-fix: registrar BPC/LOAS e salário-maternidade como espécies tributáveis
+     para que a detecção de natureza mista funcione quando combinadas com espécies isentas */
+  if(/benef[íi]cio\s+assistencial|LOAS|\bBPC\b|(?:^|\|)\s*(?:87|88)\s*-/i.test(fonteBen)) esp.push("BPC/LOAS");
+  if(/sal[áa]rio[- ]maternidade/i.test(fonteBen)) esp.push("salário-maternidade");
+  /* natureza mista: isentas (auxílio-*) coexistindo com tributáveis (tudo o mais) */
+  const isen = esp.filter(e=>/aux[íi]lio/.test(e)), trib = esp.filter(e=>!/aux[íi]lio/.test(e)), misto = (isen.length && trib.length) ? esp : null;
   let ben = null;
   if(/(?:^|\|)\s*(?:94|36)\s*-|aux[íi]lio[- ]acidente/i.test(fonteBen)) ben = "auxílio-acidente";
   else if(/(?:^|\|)\s*(?:31|91)\s*-|aux[íi]lio[- ]doen[çc]a|incapacidade\s+tempor[áa]ria/i.test(fonteBen)) ben = "auxílio-doença";

@@ -228,5 +228,21 @@ async () => {
   await t("IR10-7k","IR10 cálculo","Aposentadoria por incapacidade permanente: a IR10 não se estende", ()=>{
     limpa(); set({ente:"inss", credorTipo:"beneficio", bruto:"38.094,82", rra:"45"}); const D = window.__dbg(); D.src.bruto = "oficio"; D.leitura.beneficio = "aposentadoria por incapacidade permanente"; D.leitura.beneficioIsento = null;
     const u = run().ultimo; return {entrada:"INSS, aposentadoria por incapacidade permanente", esperado:"sem IR10", produzido:String(u.irIsencaoLegal), ok: u.irIsencaoLegal!=="IR10"}; });
+
+  // ============ IR10 hom3-fix: natureza mista com espécies tributáveis (BPC, salário-maternidade) ============
+  // Auditoria ChatGPT: especieBeneficio não registrava BPC/LOAS nem salário-maternidade no array de espécies,
+  // impedindo a detecção de natureza mista. A isenção só alcança parcelas documentalmente identificadas.
+  await t("IR10-8a","IR10 espécie","Auxílio-doença + BPC: natureza mista, impede isenção integral", ()=>{ const r = E("auxílio-doença | BPC");
+    return {entrada:"auxílio-doença | BPC", misto:r.misto, isento:r.isento, ok: !!r.misto && r.isento===null}; });
+  await t("IR10-8b","IR10 espécie","Auxílio-acidente + salário-maternidade: natureza mista, impede isenção integral", ()=>{ const r = E("auxílio-acidente | salário-maternidade");
+    return {entrada:"auxílio-acidente | salário-maternidade", misto:r.misto, isento:r.isento, ok: !!r.misto && r.isento===null}; });
+  await t("IR10-8c","IR10 espécie","Auxílio-doença + aposentadoria: natureza mista (já funcionava, controle)", ()=>{ const r = E("auxílio-doença | aposentadoria");
+    return {entrada:"auxílio-doença | aposentadoria", misto:r.misto, isento:r.isento, ok: !!r.misto && r.isento===null}; });
+  await t("IR10-8d","IR10 espécie","Auxílio-acidente + pensão por morte: natureza mista", ()=>{ const r = E("auxílio-acidente | pensão por morte");
+    return {entrada:"auxílio-acidente | pensão por morte", misto:r.misto, isento:r.isento, ok: !!r.misto && r.isento===null}; });
+  await t("IR10-8e","IR10 espécie","Auxílio-doença + auxílio-acidente: ambas isentas, NÃO é misto", ()=>{ const r = E("auxílio-doença | auxílio-acidente");
+    return {entrada:"auxílio-doença | auxílio-acidente", misto:r.misto, isento:r.isento, ok: r.misto===null && r.isento==="auxílio-acidente e auxílio-doença"}; });
+  await t("IR10-8f","IR10 espécie","Espécie desconhecida (texto genérico): sem isenção, sem misto", ()=>{ const r = E("benefício previdenciário genérico");
+    return {entrada:"benefício previdenciário genérico", beneficio:r.beneficio, misto:r.misto, isento:r.isento, ok: r.misto===null && r.isento===null && r.beneficio===null}; });
   return out;
 }
