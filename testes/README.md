@@ -12,7 +12,7 @@ Todos os testes de motor rodam no Chrome real (Playwright), contra o `index.html
 | Rodada 5 | 22 | `rodada5.js` | honorários, IR10/IR11, banco |
 | Rodada 6 | 24 | `rodada6.js` | dois líquidos, painel, prescrição |
 | **Total da regressão original** | **201** | | |
-| Rodada 7 (inclui homologação: bases independentes e BPC/LOAS) | 37 | `rodada7.js` (entrada, esperado independente, produzido, estado, regras) | correções da rodada 7 |
+| Rodada 7 (inclui homologação: bases, BPC/LOAS, resultado único, simulação, IR10) | 54 | `rodada7.js` (entrada, esperado independente, produzido, estado, regras) | correções da rodada 7 |
 | Auditoria independente (ChatGPT) | 10 (11 na versão adaptada) | `r7/auditoria-independente-r7-original.js` e `-adaptada.js` | teste de unidade em Node (não é E2E) |
 | Ponta a ponta com PDF | 26 | `r7/e2e_r7.py` | upload → cálculo → painel → tela → dossiê → PDF → bloqueio comercial |
 | Aprovação e fila (isolada) | 6 | `r7/aprov7.py` | aprovação, invalidação, divergência |

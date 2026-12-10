@@ -183,5 +183,50 @@ async () => {
   await t("LOAS7-03","BPC/LOAS","Saque em 2026 (ano da expedição): cenário A = 207,89", ()=>{
     loas7(); set({anoSaque:"2026"}); const u = run().ultimo, A = Math.floor(6929.81*3)/100;
     return {entrada:"idem, ano do saque 2026", esperado:A, produzido:u.ir, ok: u.irObj.cenarios.escolhido==="A" && near(u.ir, A)}; });
+  // ============ Homologação 3: resultado financeiro único, simulação, documento × recálculo ============
+  const docH = () => { set({bruto:"20.000,00", prevOficio:"0,00", irOficio:"0,00", outras:"0,00"}); const D = window.__dbg(); for(const k of ["bruto","prevOficio","irOficio","outras","honModo"]) D.src[k] = "oficio"; };
+  await t("FIN7-01","resultado único","Sem contrato conhecido: base = líquido para negociação (pendente), nunca o líquido do requisitório; sem base autorizada", ()=>{
+    limpa(); docH(); const u = run().ultimo, F = window.__fin();
+    return {entrada:"bruto 20.000 documental, sem destaque, contrato não informado", esperado:"base null; liqReq 20.000; base autorizada null", produzido:`base ${F.base}; liqReq ${F.F.liqReq}; aut ${F.baseAut}`,
+      ok: F.base===null && near(F.F.liqReq, 20000) && F.baseAut===null && F.L.some(([a,b])=>a==="Base comercial autorizada" && /não autorizada/.test(b))}; });
+  await t("FIN7-02","resultado único","Contrato informado (20%): base = 16.000 estimada; preço só como simulação; base autorizada continua nula", ()=>{
+    limpa(); docH(); set({honStatus:"contrato", honCliente:"20", honBase:"bruto", desagio:"30"}); const u = run().ultimo, F = window.__fin();
+    return {entrada:"idem + contrato 20% informado sem documento", esperado:"base 16.000; aut null", produzido:`base ${F.base} (${u.baseEstado}); aut ${F.baseAut}; preço sim ${F.F.precoSimulado}`,
+      ok: near(F.base, 16000) && F.baseAut===null && F.F.precoAutorizado===null}; });
+  await t("SIM7-01","simulação","Complemento registrado como simulação permanece estimado e não libera preço", ()=>{
+    limpa(); docH(); set({honModo:"valor", honVal:"4.000,00", desagio:"30"}); window.__dbg().src.honVal = "oficio";
+    window.__registrar("honorarios", {honDestaqueIntegral:"sim"}, "contrato a conferir", "Equipe", {simulacao:true});
+    const S = window.__dbg().ultimo.snap, C = S.campos;
+    return {entrada:"destaque 4.000; 'destaque = contrato' registrado como simulação", esperado:"hon_contratual ESTIMADO; negociável ESTIMADO; financeiro C; sem preço", produzido:`${C.hon_contratual.estado}; ${C.liquido_negociavel.estado}; ${S.financeiro}; preço ${S.gates.preco_simulado}`,
+      ok: C.hon_contratual.estado==="ESTIMADO" && C.liquido_negociavel.estado==="ESTIMADO" && S.financeiro==="C" && S.gates.preco_simulado===null}; });
+  await t("SIM7-02","simulação","O mesmo registro com documento confirma (controle positivo)", ()=>{
+    limpa(); docH(); set({honModo:"valor", honVal:"4.000,00", desagio:"30"}); window.__dbg().src.honVal = "oficio";
+    window.__registrar("honorarios", {honDestaqueIntegral:"sim"}, "contrato de honorários, fls. 12", "Equipe");
+    const C = window.__dbg().ultimo.snap.campos;
+    return {entrada:"idem, com documento", esperado:"CONFIRMADO_EQUIPE", produzido:C.hon_contratual.estado, ok: C.hon_contratual.estado==="CONFIRMADO_EQUIPE" && near(cv(C.liquido_negociavel), 16000)}; });
+  await t("SIM7-03","simulação","Texto 'simulação' na origem também é tratado como simulação", ()=>{
+    limpa(); docH(); set({honModo:"valor", honVal:"4.000,00"}); window.__dbg().src.honVal = "oficio";
+    window.__registrar("honorarios", {honDestaqueIntegral:"sim"}, "SIMULAÇÃO DA COLABORADORA", "Equipe");
+    const C = window.__dbg().ultimo.snap.campos; return {entrada:"origem com a palavra simulação", esperado:"ESTIMADO", produzido:C.hon_contratual.estado, ok: C.hon_contratual.estado==="ESTIMADO"}; });
+  await t("DOC7-01","documento × recálculo","IR do ofício (194,38) é o adotado; o recálculo da Mesa aparece separado e não substitui", ()=>{
+    limpa(); set({ente:"goiania", bruto:"13.150,65", prevOficio:"1.683,04", irOficio:"194,38", outras:"0,00", rra:"4", honModo:"valor", honVal:"2.630,13"}); const D = window.__dbg(); for(const k of ["bruto","prevOficio","irOficio","outras","honModo","honVal"]) D.src[k] = "oficio";
+    const u = run().ultimo, F = window.__fin(), ir = F.L.find(x=>x[0]==="(−) Imposto de renda")[1];
+    return {entrada:"ofício com IR 194,38; Mesa recalcula pelo RRA", esperado:"linha IR = 194,38; recálculo separado", produzido:`${ir}; recálculo: ${JSON.stringify(F.F.recalculo)}`,
+      ok: /194,38/.test(ir) && near(F.F.ir, 194.38) && (F.F.recalculo.length===0 || F.F.recalculo.every(r=>!near(r[1], r[2])))}; });
+
+  // ============ IR10: identificação da espécie (positivos e negativos) ============
+  const E = t2 => window.__especie(t2);
+  const casosE = [["IR10-7a","94 - AUXÍLIO-ACIDENTE PREVIDENCIÁRIO","auxílio-acidente"],["IR10-7b","31 - AUXÍLIO-DOENÇA PREVIDENCIÁRIO","auxílio-doença"],["IR10-7c","benefício por incapacidade temporária","auxílio-doença"],
+    ["IR10-7d","32 - APOSENTADORIA POR INVALIDEZ PREVIDENCIÁRIA",null],["IR10-7e","aposentadoria por incapacidade permanente",null],["IR10-7f","21 - PENSÃO POR MORTE",null],["IR10-7g","DEFICIENTE - BENEFÍCIO ASSISTENCIAL (ART. 203,V CF/88)",null],
+    ["IR10-7h","salário-maternidade",null],["IR10-7i","auxílio-doença | aposentadoria por invalidez",null]];
+  for(const [id, txt, isento] of casosE) await t(id, "IR10 espécie", `Espécie "${txt}" → ${isento ? "isenta ("+isento+")" : "não isenta"}`, ()=>{ const r = E(txt);
+    return {entrada:txt, esperado:isento, produzido:r.isento, estadoEsperado: id==="IR10-7i" ? "misto" : null, estadoProduzido: r.misto ? "misto" : r.beneficio, ok: r.isento===isento && (id!=="IR10-7i" || !!r.misto)}; });
+  await t("IR10-7j","IR10 cálculo","Auxílio-acidente (INSS): IR 0 por isenção legal, ESTIMADO enquanto a IR10 não tiver os quatro níveis; risco bancário separado", ()=>{
+    limpa(); set({ente:"inss", credorTipo:"beneficio", bruto:"38.094,82", rra:"45"}); const D = window.__dbg(); D.src.bruto = "oficio"; D.leitura.beneficio = "auxílio-acidente"; D.leitura.beneficioIsento = "auxílio-acidente";
+    const u = run().ultimo, C = u.snap.campos;
+    return {entrada:"INSS, auxílio-acidente, 45 meses", esperado:"IR 0; IR10; ESTIMADO", produzido:`IR ${cv(C.ir)}; ${u.irIsencaoLegal}; ${C.ir.estado}; risco ${u.irRisco}`, ok: cv(C.ir)===0 && u.irIsencaoLegal==="IR10" && C.ir.estado==="ESTIMADO"}; });
+  await t("IR10-7k","IR10 cálculo","Aposentadoria por incapacidade permanente: a IR10 não se estende", ()=>{
+    limpa(); set({ente:"inss", credorTipo:"beneficio", bruto:"38.094,82", rra:"45"}); const D = window.__dbg(); D.src.bruto = "oficio"; D.leitura.beneficio = "aposentadoria por incapacidade permanente"; D.leitura.beneficioIsento = null;
+    const u = run().ultimo; return {entrada:"INSS, aposentadoria por incapacidade permanente", esperado:"sem IR10", produzido:String(u.irIsencaoLegal), ok: u.irIsencaoLegal!=="IR10"}; });
   return out;
 }

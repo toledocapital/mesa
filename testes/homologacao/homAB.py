@@ -5,7 +5,7 @@ ST="""()=>{const D=window.__dbg(),U=D.ultimo,S=U&&U.snap; if(!S) return {erro:do
  return {status:document.getElementById('status').textContent.slice(0,120), ente:U.f.ente, credorTipo:U.f.credorTipo, mod:U.mod, nivel:S.nivel, fin:S.gates.financeiro, op:S.gates.operacional, proposta_bloqueada:document.getElementById('btnProposta').disabled,
   campos:Object.fromEntries(['bruto','prev','ir','saude','honorarios','liquido','hon_contratual','liquido_negociavel'].map(k=>[k,v(k)])),
   src:Object.assign({},D.src), registro:(D.src.registro||[]), irObj:U.irObj?{cenarios:U.irObj.cenarios||null}:null, irRegra:U.irRegra||null, prevRegras:U.prevRegrasIds,
-  falhas:S.falhas, pend:S.pendencias, tarefas:window.__tarefasCaso(U).map(t=>({cat:t.cat,id:t.id,txt:t.titulo||t.t})), riscos:(U.R||[]).map(r=>r[0]+': '+r[1]), hash:S.hash}}"""
+  falhas:S.falhas, pend:S.pendencias, fin:window.__fin(), tarefas:window.__tarefasCaso(U).map(t=>({cat:t.cat,id:t.id,txt:t.titulo||t.t})), riscos:(U.R||[]).map(r=>r[0]+': '+r[1]), hash:S.hash}}"""
 CASOS={
  '310a53b1':('CASO-001',[('honorarios',{'honDestaqueIntegral':'sim'},'SIMULAÇÃO DA COLABORADORA: contrato a conferir (registro 02/12: destaque GERFIN)')]),
  'CASO-002':('CASO-002',[('honorarios',{'honStatus':'contrato','honCliente':'20','honBase':'bruto'},'SIMULAÇÃO DA COLABORADORA: contrato 20% do bruto (registro 02/12, honorários informados)')]),
@@ -31,7 +31,7 @@ with sync_playwright() as p:
         if comp:
             for g,vals,orig in comp:
                 vals={k:(ano if v=='ANO' else v) for k,v in vals.items()}
-                r=pg.evaluate("([g,v,o])=>window.__registrar(g,v,o,'Homologação — simulação (não é a colaboradora)')", [g,vals,orig])
+                r=pg.evaluate("([g,v,o])=>window.__registrar(g,v,o,'Homologação — simulação (não é a colaboradora)',{simulacao:true})", [g,vals,orig])
             pg.wait_for_timeout(800)
             tag='B' if ano is None else 'B'+ano
             res[tag]=pg.evaluate(ST); pdf(pg, f'{out}/{cid}-{tag}-parecer.pdf'); open(f'{out}/{cid}-{tag}-dossie.txt','w').write(pg.evaluate("()=>window.__dossie()"))

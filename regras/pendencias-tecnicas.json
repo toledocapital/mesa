@@ -1,0 +1,45 @@
+{
+  "versao": "2026-12-10",
+  "nota": "Registro de requisitos técnicos e legislativos a estudar. Nada aqui altera cálculo: cada item depende de fonte oficial conferida e de aprovação individual. Casos de referência identificados só por código; a correspondência com o processo fica fora do repositório.",
+  "itens": [
+    {
+      "id": "PT-01",
+      "tema": "Auditoria da legalidade dos descontos de Goiânia no GERFIN (previdência e IMAS)",
+      "caso_referencia": "CASO-001",
+      "valores_documentais": {"bruto": 15910.91, "honorarios_destacados": 5568.81, "previdencia": 1965.69, "imas": 636.44, "ir": 0, "liquido": 7739.97},
+      "observado": "O GERFIN aplicou 4% de IMAS sobre todo o bruto atualizado.",
+      "investigar": ["Tema 163/STF (contribuição sobre verbas não incorporáveis)", "LC municipal 312/2018, arts. 80 e 94", "alíquotas previdenciárias por competência", "adicional de insalubridade", "terço constitucional de férias", "adicional de incentivo funcional e eventual incorporação", "base de cálculo e adesão ao IMAS", "Lei municipal 8.095/2002, art. 103", "Resolução IMAS 004/2016, art. 49 — confirmar vigência e aplicabilidade em fonte oficial"],
+      "regra_de_tratamento": "Não alterar o líquido documental (R$ 7.739,97). Eventual recuperação aparece como cenário separado, sujeito a validação.",
+      "situacao": "PENDENTE — estudo jurídico; sem fonte oficial conferida no projeto"
+    },
+    {
+      "id": "PT-02",
+      "tema": "RGPS histórico (competências anteriores a 2019) para temporários",
+      "caso_referencia": "CASO-REF-RGPS",
+      "observado": "A contadoria calculou INSS de R$ 4.252,16 sobre 40 parcelas; a apuração nominal independente deu R$ 1.665,16, usando diferenças nominais, remunerações históricas e contribuições já recolhidas. A contadoria usou valores judicialmente atualizados para recompor o salário histórico e definir a faixa.",
+      "metodologia_a_estudar": ["remuneração nominal original", "diferença remuneratória nominal", "contribuição anteriormente recolhida", "tabela histórica de cada competência", "13º em base própria, quando aplicável", "limite contributivo", "atualização legal da contribuição apurada"],
+      "tabelas": "Cadastrar tabelas históricas do RGPS (antes de 2019) só com fonte oficial (portarias interministeriais), separando as alíquotas não progressivas anteriores à EC 103/2019 das progressivas posteriores (a partir de 03/2020).",
+      "situacao": "PENDENTE — tabelas 2016–2018 não cadastradas; o banco só tem RGPS a partir de 2019"
+    },
+    {
+      "id": "PT-03",
+      "tema": "Auditoria do título em execução individual de sentença coletiva",
+      "caso_referencia": "CASO-REF-RGPS",
+      "observado": "A contadoria incluiu R$ 11.995,24 de 2015, mas o dispositivo da sentença coletiva menciona 2012, 2013, 2014 e 2016; a fundamentação indica litispendência parcial com outra ação coletiva (edital de 2015).",
+      "exposicao": {"bruto_homologado": 36870.05, "parcelas_2015": 11995.24, "bruto_sem_2015": 24874.81},
+      "verificar": ["anos e competências abrangidos pelo título", "exclusões expressas", "editais e contratos abrangidos", "limites subjetivos", "outra ação coletiva sobre o mesmo período", "risco de pagamento em duplicidade"],
+      "regra_de_tratamento": "Não criar regra genérica excluindo 2015. Demonstrar a exposição financeira quando o título e a memória divergirem; exclusão só após análise jurídica do título e das decisões posteriores.",
+      "situacao": "PENDENTE — análise jurídica"
+    },
+    {
+      "id": "PT-04",
+      "tema": "Teto da RPV e renúncia ao excedente",
+      "caso_referencia": "CASO-REF-RGPS",
+      "distinguir": ["trânsito da fase de conhecimento", "trânsito da ação coletiva", "homologação dos cálculos individuais", "lei definidora do teto", "salário mínimo na expedição", "renúncia requerida", "renúncia homologada", "requisição efetivamente expedida"],
+      "fundamento": "Tema 792/STF; Consulta CNJ 0000621-21.2023.2.00.0000",
+      "observado": "Limite judicialmente adotado: 20 SM. Se expedida em 2026: R$ 32.420,00 (SM R$ 1.621,00).",
+      "regra_de_tratamento": "Não presumir renúncia homologada nem requisição expedida. Após a renúncia, apurar de novo honorários, previdência e IR; o rateio proporcional não é necessariamente definitivo.",
+      "situacao": "PENDENTE — modelagem dos marcos processuais"
+    }
+  ]
+}
