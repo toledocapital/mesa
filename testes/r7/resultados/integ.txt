@@ -1,0 +1,60 @@
+127.0.0.1 - - [04/Dec/2026 08:04:08] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 08:04:10] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 08:04:12] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 08:04:14] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 08:04:16] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [04/Dec/2026 08:04:18] "GET /index.html HTTP/1.1" 200 -
+
+## real_sei_gerfin.pdf | status encaminhar | Enviar para o Dr. Paulo | fin C jur PENDENTE | erros []
+  ficha {'bruto': '15.910,91', 'prev': '1.965,69', 'ir': '0,00', 'outras': '636,44', 'honModo': 'valor', 'honVal': '5.568,81', 'ente': 'goiania', 'processo': 'CASO-001'}
+  campos {'bruto': [1591091, 'CONFIRMADO_DOCUMENTO'], 'prev': [196569, 'CONFIRMADO_DOCUMENTO'], 'saude': [63644, 'CONFIRMADO_DOCUMENTO'], 'total_descontos': [260213, 'CONFIRMADO_DOCUMENTO'], 'ir': [0, 'ZERO_CONCILIADO'], 'honorarios': [556881, 'CONFIRMADO_DOCUMENTO'], 'deposito_global': [1330878, 'CONFIRMADO_DOCUMENTO'], 'liquido': [773997, 'CONFIRMADO_DOCUMENTO'], 'hon_contratual': [None, 'PENDENTE'], 'liquido_negociavel': [None, 'PENDENTE']}
+  eqs [['prev + saude (campo ir em branco) = total de descontos', True], ['bruto − descontos = total a depositar', True], ['total a depositar − honorários = líquido da parte', True]]
+  imp [] 
+  pend ['O cálculo GERFIN traz "CESSÃO DE CRÉDITO" no campo do interessado: confirmar cedente, cessionário e saldo.', 'Trânsito em julgado não localizado.'] 
+  falhas ['Honorários contratuais remanescentes: pendente', 'Líquido para negociação: pendente']
+  UI=dossiê=PDF: True [] hash pdf/dossie True True selo ['NÃO AUTORIZADO']
+
+## sint_002.pdf | status equipe | Equipe: completar as pendências | fin C jur PENDENTE | erros []
+  ficha {'bruto': '20.000,00', 'prev': '2.300,00', 'ir': '0,00', 'outras': '800,00', 'honModo': 'valor', 'honVal': '4.000,00', 'ente': 'goiania', 'processo': '5000000-01.2024.8.09.0051'}
+  campos {'bruto': [2000000, 'CONFIRMADO_DOCUMENTO'], 'prev': [230000, 'CONFIRMADO_DOCUMENTO'], 'saude': [80000, 'CONFIRMADO_DOCUMENTO'], 'total_descontos': [310000, 'CONFIRMADO_DOCUMENTO'], 'ir': [0, 'ZERO_CONCILIADO'], 'honorarios': [400000, 'CONFIRMADO_DOCUMENTO'], 'deposito_global': [1690000, 'CONFIRMADO_DOCUMENTO'], 'liquido': [1290000, 'CONFIRMADO_DOCUMENTO'], 'hon_contratual': [None, 'PENDENTE'], 'liquido_negociavel': [None, 'PENDENTE']}
+  eqs [['prev + saude (campo ir em branco) = total de descontos', True], ['bruto − descontos = total a depositar', True], ['total a depositar − honorários = líquido da parte', True]]
+  imp [] 
+  pend ['Trânsito em julgado não localizado.'] 
+  falhas ['Honorários contratuais remanescentes: pendente', 'Líquido para negociação: pendente']
+  UI=dossiê=PDF: True [] hash pdf/dossie True True selo ['NÃO AUTORIZADO']
+
+## sint_003.pdf | status equipe | Equipe: completar as pendências | fin C jur PENDENTE | erros []
+  ficha {'bruto': '10.000,00', 'prev': '1.000,00', 'ir': '500,00', 'outras': '', 'honModo': 'valor', 'honVal': '2.000,00', 'ente': 'goiania', 'processo': '5000000-02.2024.8.09.0051'}
+  campos {'bruto': [1000000, 'CONFIRMADO_DOCUMENTO'], 'ir': [50000, 'CONFIRMADO_DOCUMENTO'], 'prev': [100000, 'CONFIRMADO_DOCUMENTO'], 'saude': [0, 'ZERO_EXPRESSO'], 'total_descontos': [150000, 'CONFIRMADO_DOCUMENTO'], 'honorarios': [200000, 'CONFIRMADO_DOCUMENTO'], 'deposito_global': [850000, 'CONFIRMADO_DOCUMENTO'], 'liquido': [650000, 'CONFIRMADO_DOCUMENTO'], 'hon_contratual': [None, 'PENDENTE'], 'liquido_negociavel': [None, 'PENDENTE']}
+  eqs [['IR + previdência + saúde = total de descontos', True], ['bruto − descontos = total a depositar', True], ['total a depositar − honorários = líquido da parte', True]]
+  imp [] 
+  pend ['Trânsito em julgado não localizado.'] 
+  falhas ['Honorários contratuais remanescentes: pendente', 'Líquido para negociação: pendente']
+  UI=dossiê=PDF: True [] hash pdf/dossie True True selo ['NÃO AUTORIZADO']
+
+## sint_010.pdf | status encaminhar | Enviar para o Dr. Paulo | fin C jur PENDENTE | erros []
+  ficha {'bruto': '10.000,00', 'prev': '', 'ir': '', 'outras': '200,00', 'honModo': 'valor', 'honVal': '2.000,00', 'ente': 'goiania', 'processo': '5000000-04.2024.8.09.0051'}
+  campos {'bruto': [1000000, 'CONFIRMADO_DOCUMENTO'], 'saude': [20000, 'CONFIRMADO_DOCUMENTO'], 'total_descontos': [100000, 'CONFIRMADO_DOCUMENTO'], 'ir': [None, 'PENDENTE'], 'prev': [None, 'PENDENTE'], 'honorarios': [200000, 'CONFIRMADO_DOCUMENTO'], 'deposito_global': [900000, 'CONFIRMADO_DOCUMENTO'], 'liquido': [700000, 'CONFIRMADO_DOCUMENTO'], 'hon_contratual': [None, 'PENDENTE'], 'liquido_negociavel': [None, 'PENDENTE']}
+  eqs [['bruto − descontos = total a depositar', True], ['total a depositar − honorários = líquido da parte', True]]
+  imp [] 
+  pend ['Trânsito em julgado não localizado.'] 
+  falhas ['Previdência: pendente', 'IR: pendente', 'Honorários contratuais remanescentes: pendente', 'Líquido para negociação: pendente', 'composição pendente']
+  UI=dossiê=PDF: True [] hash pdf/dossie True True selo ['NÃO AUTORIZADO']
+
+## sint_023.pdf | status equipe | Equipe: completar as pendências | fin C jur PENDENTE | erros []
+  ficha {'bruto': '10.000,00', 'prev': '1.000,00', 'ir': '0,00', 'outras': '', 'honModo': 'valor', 'honVal': '2.000,00', 'ente': 'goiania', 'processo': '5000000-03.2024.8.09.0051'}
+  campos {'bruto': [1000000, 'CONFIRMADO_DOCUMENTO'], 'ir': [0, 'ZERO_EXPRESSO'], 'prev': [100000, 'CONFIRMADO_DOCUMENTO'], 'saude': [0, 'ZERO_EXPRESSO'], 'total_descontos': [100000, 'CONFIRMADO_DOCUMENTO'], 'honorarios': [200000, 'CONFIRMADO_DOCUMENTO'], 'deposito_global': [900000, 'CONFIRMADO_DOCUMENTO'], 'liquido': [700000, 'CONFIRMADO_DOCUMENTO'], 'hon_contratual': [None, 'PENDENTE'], 'liquido_negociavel': [None, 'PENDENTE']}
+  eqs [['IR + previdência + saúde = total de descontos', True], ['bruto − descontos = total a depositar', True], ['total a depositar − honorários = líquido da parte', True]]
+  imp [] 
+  pend ['Trânsito em julgado não localizado.'] 
+  falhas ['Honorários contratuais remanescentes: pendente', 'Líquido para negociação: pendente']
+  UI=dossiê=PDF: True [] hash pdf/dossie True True selo ['NÃO AUTORIZADO']
+
+## sint_diverge.pdf | status encaminhar | Enviar para o Dr. Paulo | fin C jur PENDENTE | erros []
+  ficha {'bruto': '10.000,00', 'prev': '800,00', 'ir': '0,00', 'outras': '200,00', 'honModo': 'valor', 'honVal': '2.000,00', 'ente': 'goiania', 'processo': '5000000-05.2024.8.09.0051'}
+  campos {'bruto': [1000000, 'CONFIRMADO_DOCUMENTO'], 'prev': [80000, 'CONFIRMADO_DOCUMENTO'], 'saude': [20000, 'CONFIRMADO_DOCUMENTO'], 'total_descontos': [100000, 'CONFIRMADO_DOCUMENTO'], 'ir': [0, 'ZERO_CONCILIADO'], 'honorarios': [200000, 'CONFIRMADO_DOCUMENTO'], 'deposito_global': [900000, 'CONFIRMADO_DOCUMENTO'], 'liquido': [710000, 'DIVERGENTE'], 'hon_contratual': [None, 'PENDENTE'], 'liquido_negociavel': [None, 'PENDENTE']}
+  eqs [['prev + saude (campo ir em branco) = total de descontos', True], ['bruto − descontos = total a depositar', True], ['total a depositar − honorários = líquido da parte', False]]
+  imp [] 
+  pend ['Trânsito em julgado não localizado.'] 
+  falhas ['Líquido do requisitório: divergente', 'Honorários contratuais remanescentes: pendente', 'Líquido para negociação: pendente', 'equação não fecha']
+  UI=dossiê=PDF: True [] hash pdf/dossie True True selo ['NÃO AUTORIZADO']

@@ -1,0 +1,629 @@
+{
+ "versao": "2026-12-03-r7",
+ "prev": {
+  "estado": {
+   "ativo": [
+    [
+     0,
+     199608,
+     null,
+     "anterior à Lei 12.872/1996 (lei não está no projeto)",
+     null
+    ],
+    [
+     199609,
+     200007,
+     6,
+     "Lei 12.872/1996, art. 1º (D.O. 17/05/1996; vigência após 90 dias, art. 4º)",
+     null
+    ],
+    [
+     200008,
+     201001,
+     11,
+     "LC 29/2000, art. 31 (D.O. 18/04/2000; exigível após 90 dias, §2º); Lei 13.903/2001, art. 95",
+     null
+    ],
+    [
+     201002,
+     201303,
+     11,
+     "LC 77/2010, art. 23, I (redação original)",
+     "G01"
+    ],
+    [
+     201304,
+     201703,
+     13.25,
+     "LC 100/2012, arts. 1º e 2º (efeitos a partir de 01/04/2013)",
+     "G02"
+    ],
+    [
+     201704,
+     202012,
+     14.25,
+     "LC 77/2010, art. 23, I, red. LC 126/2016 (arts. 2º e 6º, I; 90 dias após 29/12/2016); base dividida pela LC 137/2017 (art. 23, I, a e b)",
+     "G03"
+    ],
+    [
+     202101,
+     999912,
+     14.25,
+     "LC 161/2020, art. 18, I (revogou a LC 77/2010)",
+     "G04"
+    ]
+   ],
+   "apos": [
+    [
+     0,
+     200404,
+     0,
+     "não havia contribuição de aposentado/pensionista antes da LC 46/2004",
+     null
+    ],
+    [
+     200405,
+     201001,
+     11,
+     "LC 46/2004, art. 1º, parágrafo único, I (D.O. 27/01/2004; cobrança após 90 dias, art. 5º)",
+     null
+    ]
+   ]
+  },
+  "goiania": {
+   "ativo": [
+    [
+     0,
+     200602,
+     null,
+     "Lei 8.095/2002, art. 22, redação original (9,5%): data de exigibilidade ainda não conferida",
+     null
+    ],
+    [
+     200603,
+     201809,
+     11,
+     "Lei 8.095/2002, art. 22, red. Lei 8.347/2005 (publicada em 01/12/2005; aumento exigível após 90 dias, CF art. 195, §6º); mantida pela Lei 9.484/2014; revogado pela LC 312/2018, art. 168, II",
+     "M04"
+    ],
+    [
+     201810,
+     202104,
+     11,
+     "LC 312/2018, art. 78, redação original (DOM nº 6906, de 28/09/2018)",
+     "M01"
+    ],
+    [
+     202105,
+     999912,
+     14,
+     "LC 312/2018, art. 78, red. LC 336/2021 (DOM 7475, de 29/01/2021; cobrança após 90 dias, CF art. 195, §6º — a partir de 05/2021, conforme histórico do GoiâniaPrev)",
+     "M02"
+    ]
+   ],
+   "apos": [
+    [
+     0,
+     201809,
+     null,
+     "aposentado/pensionista antes da LC 312/2018: redação da Lei 8.095/2002 não conferida",
+     null
+    ],
+    [
+     201810,
+     202104,
+     11,
+     "LC 312/2018, art. 81, redação original (11% sobre o que excede o teto do RGPS; texto original ainda não conferido)",
+     "M01"
+    ],
+    [
+     202105,
+     999912,
+     14,
+     "LC 312/2018, art. 81, red. LC 336/2021 (14% sobre o que excede o teto do RGPS)",
+     "M02"
+    ]
+   ]
+  },
+  "aparecida": {
+   "ativo": [
+    [
+     0,
+     200506,
+     11,
+     "LC 007/2002 (regime anterior)",
+     "A01"
+    ],
+    [
+     200507,
+     202103,
+     11,
+     "LC 010/2005, art. 80, I (redação original)",
+     "A01"
+    ],
+    [
+     202104,
+     999912,
+     14,
+     "LC 010/2005, art. 80, I, red. LC 180/2020 (DOM 28/12/2020; cobrança após 90 dias, CF art. 195, §6º); LC 243/2025, art. 4º",
+     "A01"
+    ]
+   ]
+  },
+  "anapolis": {
+   "ativo": [
+    [
+     0,
+     200312,
+     null,
+     "anterior à LC 77/2003 (lei não está no projeto)",
+     "N02"
+    ],
+    [
+     200401,
+     200503,
+     8.5,
+     "LC 77/2003, art. 82, §2º (redação original)",
+     "N02"
+    ],
+    [
+     200504,
+     202103,
+     11,
+     "LC 77/2003, art. 82, §2º, red. LC 98/2004 (igual à da União, 11%; cobrança após 90 dias, CF art. 195, §6º) e LC 153/2007 (11%)",
+     "N02"
+    ],
+    [
+     202104,
+     999912,
+     14,
+     "LC 457/2020, art. 5º, §2º (29/12/2020; cobrança após 90 dias, CF art. 195, §6º)",
+     "N02"
+    ]
+   ],
+   "apos": [
+    [
+     0,
+     200503,
+     0,
+     "não havia contribuição de aposentado/pensionista antes da LC 98/2004",
+     "N02"
+    ]
+   ]
+  },
+  "rioverde": {
+   "ativo": [
+    [
+     0,
+     200705,
+     null,
+     "anterior à Lei 5.304/2007 (Lei 4.691/2003 não está no projeto)",
+     "R03"
+    ],
+    [
+     200706,
+     202009,
+     11,
+     "Lei 5.304/2007, art. 8º",
+     "R03"
+    ],
+    [
+     202010,
+     999912,
+     14,
+     "Lei 5.304/2007, art. 8º, red. Lei 7.089/2020 (vigência após 90 dias, a partir de 01/10/2020, art. 2º)",
+     "R03"
+    ]
+   ]
+  }
+ },
+ "ir": {
+  "2026": {
+   "regra": "IR02",
+   "fonte": "tabela mensal 2026 × meses, conferida no simulador oficial RRA da Receita em 02/12/2026",
+   "validada": true,
+   "limites": [
+    242880,
+    282665,
+    375105,
+    466468
+   ],
+   "aliqs": [
+    0,
+    750,
+    1500,
+    2250,
+    2750
+   ]
+  }
+ },
+ "rgps": [
+  {
+   "de": 201901,
+   "ate": 201912,
+   "modo": "unica",
+   "faixas": [
+    [
+     175181,
+     8
+    ],
+    [
+     291972,
+     9
+    ],
+    [
+     583945,
+     11
+    ]
+   ],
+   "teto": 583945,
+   "fonte": "Portaria ME nº 9/2019, Anexo II (tabela divulgada pelo eSocial/gov.br)",
+   "regra": "RGPS01"
+  },
+  {
+   "de": 202001,
+   "ate": 202002,
+   "modo": "unica",
+   "faixas": [
+    [
+     183029,
+     8
+    ],
+    [
+     305052,
+     9
+    ],
+    [
+     610106,
+     11
+    ]
+   ],
+   "teto": 610106,
+   "fonte": "Portaria SEPRT/ME nº 3.659/2020, Anexo II (01/01 a 29/02/2020)",
+   "regra": "RGPS01"
+  },
+  {
+   "de": 202003,
+   "ate": 202012,
+   "modo": "progressiva",
+   "faixas": [
+    [
+     104500,
+     7.5
+    ],
+    [
+     208960,
+     9
+    ],
+    [
+     313440,
+     12
+    ],
+    [
+     610106,
+     14
+    ]
+   ],
+   "teto": 610106,
+   "fonte": "Portaria SEPRT/ME nº 3.659/2020, Anexo III (desde 03/2020)",
+   "regra": "RGPS01"
+  },
+  {
+   "de": 202101,
+   "ate": 202112,
+   "modo": "progressiva",
+   "faixas": [
+    [
+     110000,
+     7.5
+    ],
+    [
+     220348,
+     9
+    ],
+    [
+     330522,
+     12
+    ],
+    [
+     643357,
+     14
+    ]
+   ],
+   "teto": 643357,
+   "fonte": "Portaria SEPRT/ME nº 477/2021, Anexo II",
+   "regra": "RGPS01"
+  },
+  {
+   "de": 202201,
+   "ate": 202212,
+   "modo": "progressiva",
+   "faixas": [
+    [
+     121200,
+     7.5
+    ],
+    [
+     242735,
+     9
+    ],
+    [
+     364103,
+     12
+    ],
+    [
+     708722,
+     14
+    ]
+   ],
+   "teto": 708722,
+   "fonte": "Portaria Interministerial MTP/ME nº 12/2022, Anexo II",
+   "regra": "RGPS01"
+  },
+  {
+   "de": 202301,
+   "ate": 202304,
+   "modo": "progressiva",
+   "faixas": [
+    [
+     130200,
+     7.5
+    ],
+    [
+     257129,
+     9
+    ],
+    [
+     385694,
+     12
+    ],
+    [
+     750749,
+     14
+    ]
+   ],
+   "teto": 750749,
+   "fonte": "Portaria Interministerial MPS/MF nº 26/2023, Anexo II",
+   "regra": "RGPS01"
+  },
+  {
+   "de": 202305,
+   "ate": 202312,
+   "modo": "progressiva",
+   "faixas": [
+    [
+     132000,
+     7.5
+    ],
+    [
+     257129,
+     9
+    ],
+    [
+     385694,
+     12
+    ],
+    [
+     750749,
+     14
+    ]
+   ],
+   "teto": 750749,
+   "fonte": "Portaria Interministerial MPS/MF nº 26/2023, Anexo II-A (red. Portaria nº 27/2023)",
+   "regra": "RGPS01"
+  },
+  {
+   "de": 202401,
+   "ate": 202412,
+   "modo": "progressiva",
+   "faixas": [
+    [
+     141200,
+     7.5
+    ],
+    [
+     266668,
+     9
+    ],
+    [
+     400003,
+     12
+    ],
+    [
+     778602,
+     14
+    ]
+   ],
+   "teto": 778602,
+   "fonte": "Portaria Interministerial MPS/MF nº 2/2024, Anexo II",
+   "regra": "RGPS01"
+  },
+  {
+   "de": 202501,
+   "ate": 202512,
+   "modo": "progressiva",
+   "faixas": [
+    [
+     151800,
+     7.5
+    ],
+    [
+     279388,
+     9
+    ],
+    [
+     419083,
+     12
+    ],
+    [
+     815741,
+     14
+    ]
+   ],
+   "teto": 815741,
+   "fonte": "Portaria Interministerial MPS/MF nº 6/2025, Anexo II",
+   "regra": "RGPS01"
+  },
+  {
+   "de": 202601,
+   "ate": 202612,
+   "modo": "progressiva",
+   "faixas": [
+    [
+     162100,
+     7.5
+    ],
+    [
+     290284,
+     9
+    ],
+    [
+     435427,
+     12
+    ],
+    [
+     847555,
+     14
+    ]
+   ],
+   "teto": 847555,
+   "fonte": "Portaria Interministerial MPS/MF nº 13/2026, Anexo II",
+   "regra": "RGPS01"
+  }
+ ],
+ "teto_rgps": [
+  [
+   199605,
+   957.56
+  ],
+  [
+   199706,
+   1031.87
+  ],
+  [
+   199806,
+   1081.5
+  ],
+  [
+   199812,
+   1200
+  ],
+  [
+   199906,
+   1255.32
+  ],
+  [
+   200006,
+   1328.25
+  ],
+  [
+   200106,
+   1430
+  ],
+  [
+   200206,
+   1561.56
+  ],
+  [
+   200306,
+   1869.34
+  ],
+  [
+   200401,
+   2400
+  ],
+  [
+   200405,
+   2508.72
+  ],
+  [
+   200505,
+   2668.15
+  ],
+  [
+   200604,
+   2801.56
+  ],
+  [
+   200704,
+   2894.28
+  ],
+  [
+   200803,
+   3038.99
+  ],
+  [
+   200902,
+   3218.9
+  ],
+  [
+   201001,
+   3467.4
+  ],
+  [
+   201101,
+   3691.74
+  ],
+  [
+   201201,
+   3916.2
+  ],
+  [
+   201301,
+   4159
+  ],
+  [
+   201401,
+   4390.24
+  ],
+  [
+   201501,
+   4663.75
+  ],
+  [
+   201601,
+   5189.82
+  ],
+  [
+   201701,
+   5531.31
+  ],
+  [
+   201801,
+   5645.8
+  ],
+  [
+   201901,
+   5839.45
+  ],
+  [
+   202001,
+   6101.06
+  ],
+  [
+   202101,
+   6433.57
+  ],
+  [
+   202201,
+   7087.22
+  ],
+  [
+   202301,
+   7507.49
+  ],
+  [
+   202401,
+   7786.02
+  ],
+  [
+   202501,
+   8157.41
+  ],
+  [
+   202601,
+   8475.55
+  ]
+ ],
+ "nota": "Fonte única: o HTML lê estas tabelas do banco. Cada linha aponta a regra que a autoriza; linha sem regra só gera estimativa."
+}

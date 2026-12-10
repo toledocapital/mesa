@@ -1,0 +1,38 @@
+127.0.0.1 - - [04/Dec/2026 08:04:02] "GET /index.html HTTP/1.1" 200 -
+{
+ "irNota": "RRA 2 meses",
+ "ir": 544.6,
+ "nm": 2,
+ "base": 8424.81,
+ "cen": {
+  "ano": 2026,
+  "A": 54460,
+  "Bmes": 0,
+  "Buni": 54460,
+  "iguais": false,
+  "impacto": 54460,
+  "mensal": 421241,
+  "tabela": "tabela de 2026",
+  "fonteA": "A — simulador oficial RRA da Receita (sem redução)",
+  "fonteB": "B — IN 1.500, art. 37 (red. IN 2.299/2025) + Anexo X (Lei 15.270/2025); fórmula acumulada do Anexo IV ainda não conferida"
+ },
+ "txt": [
+  "IR: informar o ano efetivo ou previsto do recebimento (ou cadastrar a tabela do ano) para tornar o cálculo definitivo.",
+  "IR: cenários A × B divergem (A R$ 544,60; B R$ 0,00 a R$ 544,60). Impacto até R$ 544,60. Revisão do advogado.",
+  "IR: estimativa (regra não aprovada); Líquido do requisitório: divergente; Honorários contratuais remanescentes: pendente; Líquido para negociação: pendente.",
+  "IR Honor.",
+  "IR Honor.",
+  "IRRF 13º Salário 2026 R$ 0,00 HONORÁRIOS CONTRATUAIS A DESTACAR:\tp. 119\tR$ 2.947,45",
+  "IR Honor.",
+  "IR Honor."
+ ]
+}
+{
+ "tela_cen": true,
+ "tela_nivel": "AMARELO — REVISÃO NECESS",
+ "dossie_cen": true,
+ "dossie_A": "A (simulador oficial, sem redução) R$ 544,60; B (com redução da Lei 15.270) leitura mensal R$ 0,00, leitura ú",
+ "pdf_len": 101163,
+ "pdf_cen": true,
+ "pdf_trecho": ""
+}

@@ -1,0 +1,3 @@
+127.0.0.1 - - [04/Dec/2026 08:03:42] "GET /index.html HTTP/1.1" 200 -
+erros de página: []
+70/70 aprovados

@@ -1,0 +1,730 @@
+{
+  "schema_version": "2.0",
+  "unit": "BRL centavos",
+  "note": "Testes de comportamento; valores condicionais são cenários, não validações legais. Rodar contra código real; não ajustar fixture para esconder erro. IDs não devem ser usados como exceções no motor.",
+  "cases": [
+    {
+      "id": "NOVO-01",
+      "kind": "documental_ou_condicional",
+      "description": "CASO-002: retenção expressa; IR zero apenas conciliado",
+      "input": {
+        "bruto": 3700934,
+        "prev": 527388,
+        "honorarios": 740187,
+        "ir": 0,
+        "saude": 0,
+        "ir_estado": "ZERO_CONCILIADO",
+        "rra": 15,
+        "saude_estado": "NAO_DISCRIMINADO",
+        "honorarios_estado": "INFORMADO"
+      },
+      "expected": {
+        "liquido": 2433359
+      }
+    },
+    {
+      "id": "NOVO-02",
+      "kind": "documental_ou_condicional",
+      "description": "CASO-003: IMAS descredenciado",
+      "input": {
+        "bruto": 1315065,
+        "prev": 168304,
+        "honorarios": 263013,
+        "ir": 19438,
+        "saude": 0,
+        "rra": 4,
+        "saude_estado": "ZERO_COMPROVADO"
+      },
+      "expected": {
+        "liquido": 864310
+      }
+    },
+    {
+      "id": "NOVO-03",
+      "kind": "documental_ou_condicional",
+      "description": "CASO-004: hipótese de 30% contratual",
+      "input": {
+        "bruto": 5718797,
+        "prev": 0,
+        "honorarios": 1715639,
+        "ir": 0,
+        "saude": 0,
+        "condicional": true
+      },
+      "expected": {
+        "liquido": 4003158
+      }
+    },
+    {
+      "id": "NOVO-04",
+      "kind": "documental_ou_condicional",
+      "description": "CASO-005: hipótese 10% e dispensa de retenção",
+      "input": {
+        "bruto": 3809482,
+        "prev": 0,
+        "honorarios": 380948,
+        "ir": 0,
+        "saude": 0,
+        "condicional": true
+      },
+      "expected": {
+        "liquido": 3428534
+      }
+    },
+    {
+      "id": "NOVO-05",
+      "kind": "documental_ou_condicional",
+      "description": "CASO-007: hipótese 40% e IR zero",
+      "input": {
+        "bruto": 2489121,
+        "prev": 0,
+        "honorarios": 995648,
+        "ir": 0,
+        "saude": 0,
+        "condicional": true
+      },
+      "expected": {
+        "liquido": 1493473
+      }
+    },
+    {
+      "id": "NOVO-06",
+      "kind": "documental_ou_condicional",
+      "description": "CASO-008: somente RPV após renúncia",
+      "input": {
+        "bruto": 4863000,
+        "prev": 0,
+        "honorarios": 486300,
+        "ir": 0,
+        "saude": 0,
+        "condicional": true,
+        "saude_estado": "NAO_IDENTIFICADO",
+        "bruto_conta": 6543583
+      },
+      "expected": {
+        "liquido": 4376700
+      }
+    },
+    {
+      "id": "NOVO-07",
+      "kind": "documental_ou_condicional",
+      "description": "CASO-009: reproduzir retenção oficial, não validar alíquota",
+      "input": {
+        "bruto": 2357766,
+        "prev": 0,
+        "honorarios": 0,
+        "ir": 35366,
+        "saude": 0,
+        "ir_estado": "DOCUMENTAL",
+        "titular": "ADVOGADO_PF"
+      },
+      "expected": {
+        "liquido": 2322400
+      }
+    },
+    {
+      "id": "NOVO-08",
+      "kind": "documental_ou_condicional",
+      "description": "CASO-010: retenção INSS e destaque de 30%",
+      "input": {
+        "bruto": 4682241,
+        "prev": 350809,
+        "honorarios": 1404672,
+        "ir": 0,
+        "saude": 0,
+        "rra": 55,
+        "regime": "RGPS",
+        "saude_estado": "NAO_IDENTIFICADO"
+      },
+      "expected": {
+        "liquido": 2926760
+      }
+    },
+    {
+      "id": "NOVO-09",
+      "kind": "documental",
+      "description": "CASO-006: comprovante agendado, IR zero e código 5928",
+      "input": {
+        "capital": 3260149,
+        "rendimento": 20801,
+        "ir": 0,
+        "codigo": "5928",
+        "tipo": "AGENDAMENTO"
+      },
+      "expected": {
+        "bruto": 3280950,
+        "liquido": 3280950,
+        "pagamento_confirmado": false,
+        "cessao_confirmada": false
+      }
+    },
+    {
+      "id": "NOVO-10",
+      "kind": "documental",
+      "description": "CASO-011: seis precatórios, destaque por titular",
+      "input": {
+        "n": 6,
+        "bruto_unit": 6455309,
+        "herdeiro_unit": 4518717,
+        "honorarios_unit": 1936592
+      },
+      "expected": {
+        "bruto_total": 38731854,
+        "herdeiros_total": 27112302,
+        "honorarios_total": 11619552,
+        "modalidade": "PRECATORIO"
+      }
+    },
+    {
+      "id": "NOVO-11",
+      "kind": "documental",
+      "description": "CASO-011: linhas pós-óbito, abono integral incluído; revisão parcial não definitiva",
+      "input": {
+        "obito": "2024-02-20",
+        "dcB": "2024-02-20",
+        "linhas": [
+          {
+            "competencia": "2024-03",
+            "valor": 263176,
+            "tipo": "mensal"
+          },
+          {
+            "competencia": "2024-04",
+            "valor": 261314,
+            "tipo": "mensal"
+          },
+          {
+            "competencia": "2024-05",
+            "valor": 259318,
+            "tipo": "mensal"
+          },
+          {
+            "competencia": "2024-06",
+            "valor": 257456,
+            "tipo": "mensal"
+          },
+          {
+            "competencia": "2024-07",
+            "valor": 255683,
+            "tipo": "mensal"
+          },
+          {
+            "competencia": "2024-08",
+            "valor": 253642,
+            "tipo": "mensal"
+          },
+          {
+            "competencia": "2024-09",
+            "valor": 251690,
+            "tipo": "mensal"
+          },
+          {
+            "competencia": "2024-10",
+            "valor": 249805,
+            "tipo": "mensal"
+          },
+          {
+            "competencia": "2024-11",
+            "valor": 247719,
+            "tipo": "mensal"
+          },
+          {
+            "competencia": "2024-12",
+            "valor": 245947,
+            "tipo": "mensal"
+          },
+          {
+            "competencia": "2024-12",
+            "valor": 245947,
+            "tipo": "abono_integral"
+          },
+          {
+            "competencia": "2025-01",
+            "valor": 255492,
+            "tipo": "mensal"
+          },
+          {
+            "competencia": "2025-02",
+            "valor": 84372,
+            "tipo": "mensal"
+          }
+        ]
+      },
+      "expected": {
+        "subtotal_linhas_revisar": 3131561,
+        "subtotal_mensais_pos_obito": 2885614,
+        "excesso_definitivo": null,
+        "gate": "PENDENTE"
+      }
+    },
+    {
+      "id": "NOVO-12",
+      "kind": "sintetico",
+      "description": "100 mil homologados; parcelas fora do título; não inferir proporcionalidade",
+      "input": {
+        "titulo_inicio": "2019-01",
+        "titulo_fim": "2020-12",
+        "homologado": true,
+        "impugnacao": false,
+        "linhas": [
+          {
+            "competencia": "2014-01",
+            "valor": 1600000
+          },
+          {
+            "competencia": "2015-01",
+            "valor": 1600000
+          },
+          {
+            "competencia": "2016-01",
+            "valor": 1600000
+          },
+          {
+            "competencia": "2017-01",
+            "valor": 1600000
+          },
+          {
+            "competencia": "2018-01",
+            "valor": 1600000
+          },
+          {
+            "competencia": "2019-01",
+            "valor": 2000000
+          }
+        ]
+      },
+      "expected": {
+        "bruto": 10000000,
+        "excesso": 8000000,
+        "subtotal_autorizado": 2000000,
+        "gate": "PENDENTE",
+        "alerta_competencia_omitida": true
+      }
+    },
+    {
+      "id": "NOVO-13",
+      "kind": "sintetico",
+      "description": "Alvará de perito não é quitação do principal",
+      "input": {
+        "beneficiario_alvara": "PERITO",
+        "valor_alvara": 206497,
+        "principal": 5718797
+      },
+      "expected": {
+        "principal_pago": false,
+        "bloqueio_por_alvara": false
+      }
+    },
+    {
+      "id": "NOVO-14",
+      "kind": "sintetico",
+      "description": "Autorização condicionada não prova contrato",
+      "input": {
+        "reserva_percentual": 30,
+        "contrato": null
+      },
+      "expected": {
+        "honorarios_estado": "PENDENTE",
+        "preco_aprovado": false
+      }
+    },
+    {
+      "id": "NOVO-15",
+      "kind": "sintetico",
+      "description": "Cessão exclusiva honorários",
+      "input": {
+        "principal": 2926760,
+        "honorarios": 1404672,
+        "objeto_cessao": "HONORARIOS_CONTRATUAIS",
+        "cessionario": "FIDC"
+      },
+      "expected": {
+        "principal_bloqueado_por_cessao": false,
+        "honorarios_originario_disponiveis": 0
+      }
+    },
+    {
+      "id": "NOVO-16",
+      "kind": "sintetico",
+      "description": "Cessão total principal bloqueia",
+      "input": {
+        "cessao": "TOTAL_PRINCIPAL",
+        "cedente": "ORIGINARIO"
+      },
+      "expected": {
+        "gate": "IMPEDIDO",
+        "preco": null
+      }
+    },
+    {
+      "id": "NOVO-17",
+      "kind": "sintetico",
+      "description": "RPV duplicada com cancelamento solicitado",
+      "input": {
+        "reqs": [
+          {
+            "id": "284",
+            "valor": 2357766,
+            "duplicada_de": "285",
+            "cancelamento_solicitado": true
+          },
+          {
+            "id": "285",
+            "valor": 2357766
+          }
+        ]
+      },
+      "expected": {
+        "total_sem_duplicata": 2357766,
+        "gate": "PENDENTE"
+      }
+    },
+    {
+      "id": "NOVO-18",
+      "kind": "sintetico",
+      "description": "Aprovação anterior invalidada após nova impugnação",
+      "input": {
+        "aprovado_hash": "A",
+        "autos_hash": "B",
+        "pedido_reconsideracao_pendente": true
+      },
+      "expected": {
+        "aprovacao_valida": false,
+        "gate": "PENDENTE"
+      }
+    },
+    {
+      "id": "NOVO-19",
+      "kind": "sintetico",
+      "description": "CASO-008 trânsito antigo e expedição nova",
+      "input": {
+        "ente": "ANAPOLIS",
+        "transito": "2025-01-27",
+        "lei_nova": "2026-03-27",
+        "expedicao": "2026-09-08",
+        "sm": 162100,
+        "teto_antigo_sm": 30,
+        "teto_novo_sm": 12,
+        "impugnacao_pendente": true
+      },
+      "expected": {
+        "teto_defensavel": 4863000,
+        "teto_questionado": 1945200,
+        "gate": "PENDENTE"
+      }
+    },
+    {
+      "id": "NOVO-20",
+      "kind": "sintetico",
+      "description": "RGPS não herda regra RPPS para horas extras",
+      "input": {
+        "ente": "GOIAS",
+        "vinculo": "TEMPORARIO",
+        "regime": "RGPS",
+        "verba": "HORAS_EXTRAS"
+      },
+      "expected": {
+        "motor": "RGPS",
+        "aplicar_tema163_automaticamente": false
+      }
+    },
+    {
+      "id": "NOVO-21",
+      "kind": "sintetico",
+      "description": "Rubrica salarial com IR zero não é isenta",
+      "input": {
+        "natureza": "DATA_BASE",
+        "ir_oficial": 0,
+        "rra": 55
+      },
+      "expected": {
+        "ir": 0,
+        "isencao_confirmada": false
+      }
+    },
+    {
+      "id": "NOVO-22",
+      "kind": "sintetico",
+      "description": "Isenção IR não anula previdência oficial",
+      "input": {
+        "ir_isento": true,
+        "prev_oficial": 527388
+      },
+      "expected": {
+        "ir": 0,
+        "prev": 527388
+      }
+    },
+    {
+      "id": "NOVO-23",
+      "kind": "sintetico",
+      "description": "RRA desconhecido não assume 1 mês",
+      "input": {
+        "natureza": "SALARIAL",
+        "rra": null,
+        "ir_oficial": null
+      },
+      "expected": {
+        "ir": null,
+        "gate": "PENDENTE"
+      }
+    },
+    {
+      "id": "NOVO-24",
+      "kind": "sintetico",
+      "description": "BPC não classificar como indenização",
+      "input": {
+        "beneficio": "BPC",
+        "ir_oficial": null
+      },
+      "expected": {
+        "natureza": "ASSISTENCIAL",
+        "ir_estado": "PENDENTE_OU_CALCULADO_COM_FUNDAMENTO",
+        "desconto_3pct_automatico": false
+      }
+    },
+    {
+      "id": "NOVO-25",
+      "kind": "sintetico",
+      "description": "IRRF não é imposto do comprador",
+      "input": {
+        "federal": true,
+        "cessao": true,
+        "dispensa_confirmada": true,
+        "reserva_comercial": 114284
+      },
+      "expected": {
+        "ir_cedente": 0,
+        "reserva_separada": 114284
+      }
+    },
+    {
+      "id": "NOVO-26",
+      "kind": "sintetico",
+      "description": "Honorários PF: IR oficial versus incidência jurídica",
+      "input": {
+        "titular": "PF",
+        "ir_oficial": 35366,
+        "regra_oficial_divergente": true
+      },
+      "expected": {
+        "ir_documental": 35366,
+        "gate": "PENDENTE"
+      }
+    },
+    {
+      "id": "NOVO-27",
+      "kind": "sintetico",
+      "description": "SELIC não somar juros de poupança no mesmo período quando regime único",
+      "input": {
+        "regime": "SELIC_UNICA",
+        "competencia": "2022-01",
+        "selic_aplicada": true,
+        "juros_poupanca_aplicados_mesmo_periodo": true
+      },
+      "expected": {
+        "alerta": "CUMULACAO",
+        "gate": "PENDENTE"
+      }
+    },
+    {
+      "id": "NOVO-28",
+      "kind": "sintetico",
+      "description": "13º válido não é duplicidade de dezembro",
+      "input": {
+        "linhas": [
+          {
+            "mes": "2023-12",
+            "rubrica": "MENSAL",
+            "valor": 100000
+          },
+          {
+            "mes": "2023-12",
+            "rubrica": "ABONO_13",
+            "valor": 100000
+          }
+        ],
+        "abono_deferido": true
+      },
+      "expected": {
+        "duplicidade": false
+      }
+    },
+    {
+      "id": "NOVO-29",
+      "kind": "sintetico",
+      "description": "Benefício cessado: data-base após óbito não gera parcela nova",
+      "input": {
+        "obito": "2024-02-20",
+        "competencia": "2024-01",
+        "data_base": "2025-09-01"
+      },
+      "expected": {
+        "fora_periodo": false
+      }
+    },
+    {
+      "id": "NOVO-30",
+      "kind": "sintetico",
+      "description": "Lei detectada, ainda não aprovada",
+      "input": {
+        "regra_nova": true,
+        "aprovada": false
+      },
+      "expected": {
+        "ativar": false,
+        "alerta": true
+      }
+    },
+    {
+      "id": "NOVO-31",
+      "kind": "sintetico",
+      "description": "Sem acesso ao PDF essencial",
+      "input": {
+        "titulo_legivel": false,
+        "homologado": true
+      },
+      "expected": {
+        "parecer_preliminar": true,
+        "preco_aprovado": false
+      }
+    },
+    {
+      "id": "NOVO-32",
+      "kind": "sintetico",
+      "description": "Mudança em valor exige resultado único e nova aprovação",
+      "input": {
+        "valor_atualizado": true,
+        "aprovacao_anterior": true
+      },
+      "expected": {
+        "aprovacao_valida": false,
+        "ui_pdf_dossie_iguais": true
+      }
+    },
+    {
+      "id": "NOVO-33",
+      "kind": "sintetico",
+      "description": "Bloqueio deferido não comprova depósito",
+      "input": {
+        "decisao_sequestro": true,
+        "comprovante_transferencia": null
+      },
+      "expected": {
+        "pagamento_confirmado": false
+      }
+    },
+    {
+      "id": "NOVO-34",
+      "kind": "sintetico",
+      "description": "RRA abonos zerados não inflar meses",
+      "input": {
+        "competencias_mensais": 16,
+        "abonos_zero": 4,
+        "rra_oficial": 20
+      },
+      "expected": {
+        "alerta_rra": true,
+        "rra_recalculado_definitivo": null
+      }
+    },
+    {
+      "id": "NOVO-35",
+      "kind": "sintetico",
+      "description": "Saúde não informada não vira zero confirmado",
+      "input": {
+        "saude": null,
+        "adesao": null,
+        "ente": "GOIANIA"
+      },
+      "expected": {
+        "saude_estado": "PENDENTE",
+        "aplicar_4pct": false
+      }
+    },
+    {
+      "id": "NOVO-36",
+      "kind": "sintetico",
+      "description": "Principal e honorários separados no precatório de sucessores",
+      "input": {
+        "modalidade_oficial": "PRECATORIO",
+        "quinhao_bruto": 6455309,
+        "teto_federal": 9726000,
+        "decisao_conversao": null
+      },
+      "expected": {
+        "modalidade": "PRECATORIO",
+        "converter_automaticamente": false
+      }
+    },
+    {
+      "id": "NOVO-37",
+      "kind": "sintetico",
+      "description": "Cálculo original substituído após impugnação",
+      "input": {
+        "contas": [
+          {
+            "mov": 58,
+            "bruto": 8731952
+          },
+          {
+            "mov": 66,
+            "bruto": 4413511
+          },
+          {
+            "mov": 85,
+            "bruto": 4682241
+          }
+        ],
+        "homologacao_mov94_ref85": true
+      },
+      "expected": {
+        "bruto_vigente": 4682241
+      }
+    },
+    {
+      "id": "NOVO-38",
+      "kind": "sintetico",
+      "description": "Não usar menor líquido para mascarar erro",
+      "input": {
+        "liquido_oficial": 3173546,
+        "honorarios": 740187,
+        "prev_lido": 0,
+        "prev_oficial": 527388
+      },
+      "expected": {
+        "liquido_base": 2433359,
+        "alerta_extracao": true
+      }
+    },
+    {
+      "id": "NOVO-39",
+      "kind": "sintetico",
+      "description": "Juros no título não cumulados: nomes de coluna não bastam",
+      "input": {
+        "coluna_correcao": "SELIC",
+        "coluna_juros": "SELIC",
+        "coeficiente_correcao": 1,
+        "taxa_juros": 0.2
+      },
+      "expected": {
+        "duplicidade_confirmada": false,
+        "verificar_formula": true
+      }
+    },
+    {
+      "id": "NOVO-40",
+      "kind": "sintetico",
+      "description": "Sem legislação municipal confirmada não presumir teto",
+      "input": {
+        "ente": "MUNICIPIO_DESCONHECIDO",
+        "lei_local": null,
+        "ausencia_lei_comprovada": false
+      },
+      "expected": {
+        "teto": null,
+        "gate": "PENDENTE"
+      }
+    }
+  ]
+}

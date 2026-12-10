@@ -1,0 +1,445 @@
+[
+ {
+  "id": "PREV7-01",
+  "cat": "previdência",
+  "desc": "Goiânia ativo, 04/2021 = 1.000 e 05/2021 = 10.000 informados no campo: cálculo exato por competência (ponta a ponta)",
+  "entrada": "Goiânia, ativo, bruto 11.000; 202104=1.000; 202105=10.000",
+  "esperado": 1510.0000000000002,
+  "produzido": 1510,
+  "estadoEsperado": "motor POR_COMPETENCIA; ESTIMADO (regras sem autorização comercial)",
+  "estadoProduzido": "POR_COMPETENCIA; ESTIMADO",
+  "regras": [
+   "M01",
+   "M02"
+  ],
+  "ok": true
+ },
+ {
+  "id": "PREV7-02",
+  "cat": "previdência",
+  "desc": "Mesmo caso sem os valores: só estimativa (rateio), pendência e tarefa no painel",
+  "entrada": "Goiânia, ativo, bruto 11.000; 2 competências sem valor",
+  "esperado": 1375,
+  "produzido": 1375,
+  "estadoEsperado": "ESTIMATIVA_MEDIA; ESTIMADO; tarefa 'competencias'",
+  "estadoProduzido": "ESTIMATIVA_MEDIA; ESTIMADO; tarefas=rra,honorarios,saude,vinculo,competencias,regra-prev,adv,geral",
+  "regras": [
+   "M01",
+   "M02"
+  ],
+  "ok": true
+ },
+ {
+  "id": "PREV7-03",
+  "cat": "previdência",
+  "desc": "Estado aposentado, provento 5.000 + diferença 1.000 (01/2025): fórmula diferencial",
+  "entrada": "Estado, aposentado, 202501: provento 5.000, diferença 1.000",
+  "esperado": 142.5,
+  "produzido": 142.5,
+  "estadoEsperado": "DIFERENCIAL; ESTIMADO",
+  "estadoProduzido": "DIFERENCIAL; ESTIMADO",
+  "regras": [
+   "G04",
+   "G05"
+  ],
+  "ok": true
+ },
+ {
+  "id": "PREV7-04",
+  "cat": "previdência",
+  "desc": "Estado aposentado, provento 2.500 + diferença 1.000: só o que passa do piso de R$ 3.000 (500 × 14,25%)",
+  "entrada": "Estado, aposentado, 202501: provento 2.500, diferença 1.000",
+  "esperado": 71.25,
+  "produzido": 71.25,
+  "estadoEsperado": "DIFERENCIAL",
+  "estadoProduzido": "DIFERENCIAL",
+  "regras": [
+   "G04",
+   "G05"
+  ],
+  "ok": true
+ },
+ {
+  "id": "PREV7-05",
+  "cat": "previdência",
+  "desc": "Aposentado sem provento original: não é exato (ESTIMATIVA_PARCIAL)",
+  "entrada": "Estado, aposentado, 202501: diferença 1.000, sem provento",
+  "esperado": "prev não exato",
+  "produzido": "ESTIMATIVA_PARCIAL",
+  "estadoEsperado": "ESTIMATIVA_PARCIAL; ESTIMADO",
+  "estadoProduzido": "ESTIMATIVA_PARCIAL; ESTIMADO",
+  "regras": [
+   "G04",
+   "G05"
+  ],
+  "ok": true
+ },
+ {
+  "id": "PREV7-06",
+  "cat": "previdência",
+  "desc": "Goiânia aposentado com doença incapacitante (05/2025): M02 e M03 cumulativas",
+  "entrada": "regraPrev goiania aposentado 202505 doença",
+  "esperado": [
+   "M02",
+   "M03"
+  ],
+  "produzido": [
+   "M02",
+   "M03"
+  ],
+  "estadoEsperado": null,
+  "estadoProduzido": null,
+  "regras": [
+   "M02",
+   "M03"
+  ],
+  "ok": true
+ },
+ {
+  "id": "PREV7-07",
+  "cat": "previdência",
+  "desc": "Parcela sem incidência previdenciária sai da base (Estado ativo 03/2025: 10.000 − 2.000 = 8.000 × 14,25%)",
+  "entrada": "Estado ativo, bruto 10.000, parcela sem incidência 2.000, 1 competência",
+  "esperado": 1140,
+  "produzido": 1140,
+  "estadoEsperado": "base previdência 8.000",
+  "estadoProduzido": "base 8000",
+  "regras": [
+   "G04"
+  ],
+  "ok": true
+ },
+ {
+  "id": "PREV7-08",
+  "cat": "previdência",
+  "desc": "Competência informada fora do título: não é exato",
+  "entrada": "3 valores, 1 fora das competências do título",
+  "esperado": "ESTIMATIVA_PARCIAL; prev null",
+  "produzido": "ESTIMATIVA_PARCIAL; prev null",
+  "estadoEsperado": null,
+  "estadoProduzido": null,
+  "regras": [
+   "M01",
+   "M02"
+  ],
+  "ok": true
+ },
+ {
+  "id": "PREV7-09",
+  "cat": "previdência",
+  "desc": "Leitura do campo de competências (MM/AAAA; valor; provento; retida)",
+  "entrada": "3 linhas, uma com mês inválido",
+  "esperado": 2,
+  "produzido": 2,
+  "estadoEsperado": null,
+  "estadoProduzido": null,
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "CUC7-01",
+  "cat": "memória CUC",
+  "desc": "Leitura linha a linha da memória de cálculo da CUC (competência, regime, remuneração, base, previdência a pagar)",
+  "entrada": "3 linhas + total geral (sintético no layout da CUC)",
+  "esperado": "3 linhas; 201607 INSS remun 1.657,86 base 4.853,56 a pagar 384,68; 13º Sem Inc em 201906",
+  "produzido": "201607 INSS 384.68 | 201906 INSS 556.1 | 201906 Sem Inc null",
+  "estadoEsperado": null,
+  "estadoProduzido": null,
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "CUC7-02",
+  "cat": "memória CUC",
+  "desc": "Conciliação INSS 06/2019: 11% × 5.531,31 − 52,34 = 556,10 confere; 2016 sem tabela do RGPS no banco (não confere nem diverge)",
+  "entrada": "memória sintética",
+  "esperado": "conferem 2 (06/2019 e 13º sem incidência); semTabela 1 (2016); 06/2019 = 556.1",
+  "produzido": "conferem 2; divergem 0; semTabela 1",
+  "estadoEsperado": null,
+  "estadoProduzido": null,
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "IR7-01",
+  "cat": "IR",
+  "desc": "Tabela 2026: R$ 60 mil em 12 meses (simulador oficial)",
+  "entrada": "irRRA(60000,12,2026)",
+  "esperado": 5595.34,
+  "produzido": 5595.34,
+  "estadoEsperado": "definitivo",
+  "estadoProduzido": "definitivo",
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "IR7-02",
+  "cat": "IR",
+  "desc": "Ano 2027 sem tabela: imposto definitivo desconhecido (null), projeção separada pela tabela de 2026",
+  "entrada": "irRRA(60000,12,2027)",
+  "esperado": "ir null; projeção 5.595,34 (tabela 2026)",
+  "produzido": "ir null; projeção 5595.34 (2026)",
+  "estadoEsperado": "pendente: tabela",
+  "estadoProduzido": "tabela",
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "IR7-03",
+  "cat": "IR",
+  "desc": "Meses do RRA ausentes: não vira 1 mês nem zero",
+  "entrada": "irRRA(60000,0,2026)",
+  "esperado": null,
+  "produzido": null,
+  "estadoEsperado": "pendente: meses",
+  "estadoProduzido": "meses",
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "IR7-04",
+  "cat": "IR",
+  "desc": "Ano do recebimento: informado prevalece; RPV = expedição + 2 meses; precatório pela regra de 1º/02",
+  "entrada": "7 combinações",
+  "esperado": [
+   2028,
+   2026,
+   2027,
+   2027,
+   2028,
+   null,
+   null
+  ],
+  "produzido": [
+   2028,
+   2026,
+   2027,
+   2027,
+   2028,
+   null,
+   null
+  ],
+  "estadoEsperado": null,
+  "estadoProduzido": null,
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "IR7-05",
+  "cat": "IR",
+  "desc": "Ponta a ponta: recebimento informado em 2027 → IR é projeção (ESTIMADO) com pendência; nunca zero",
+  "entrada": "Estado, servidor ativo, bruto 60.000, 12 meses, previdência zerada no ofício (recalculada pela lei: 14,25%), ano 2027",
+  "esperado": 3470.4,
+  "produzido": 3470.4,
+  "estadoEsperado": "ESTIMADO (projeção)",
+  "estadoProduzido": "ESTIMADO — RRA 12 meses — projeção",
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "IR7-06",
+  "cat": "IR",
+  "desc": "Ponta a ponta: recebimento em 2026 → tabela de 2026 (cálculo definitivo da tabela, não projeção); nunca validado sem autorização comercial",
+  "entrada": "idem, ano 2026",
+  "esperado": 3470.4,
+  "produzido": 3470.4,
+  "estadoEsperado": "não validado (ESTIMADO ou DIVERGENTE A×B); fonte cita tabela 2026; sem projeção",
+  "estadoProduzido": "DIVERGENTE — RRA 12 meses × tabela 2026 — cenários A × B",
+  "regras": [
+   "IR02"
+  ],
+  "ok": true
+ },
+ {
+  "id": "IR7-07",
+  "cat": "IR",
+  "desc": "Ponta a ponta: sem meses do RRA → IR PENDENTE, valor desconhecido (não zero)",
+  "entrada": "Estado, bruto 60.000, sem meses",
+  "esperado": null,
+  "produzido": null,
+  "estadoEsperado": "PENDENTE",
+  "estadoProduzido": "PENDENTE",
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "BANCO7-01",
+  "cat": "banco",
+  "desc": "Toda regra tem os quatro níveis; nenhuma tem uso comercial autorizado; 14 com fundamento conferido",
+  "entrada": "55 regras",
+  "esperado": "4 níveis em todas; 0 autorizadas; 14 com fundamento",
+  "produzido": "4 níveis em todas: true; autorizadas 0; fundamento 14",
+  "estadoEsperado": null,
+  "estadoProduzido": null,
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "BANCO7-02",
+  "cat": "banco",
+  "desc": "Tabelas ligadas ao banco: alíquotas do motor = linhas do banco, com a regra de cada linha; faixas do IR derivadas",
+  "entrada": "PREV_LEI × banco; IR_FAIXAS × tabela 2026 anterior",
+  "esperado": "mesmo objeto; linha 202101 com G04; faixas iguais às oficiais (5 casas)",
+  "produzido": "ligado true; G04; faixas true",
+  "estadoEsperado": null,
+  "estadoProduzido": null,
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "BANCO7-03",
+  "cat": "banco",
+  "desc": "Regra aprovada nos quatro níveis não transforma estimativa em valor validado",
+  "entrada": "M01 e M02 marcadas como validadas (só neste teste, em memória)",
+  "esperado": "sem valores: ESTIMADO; com valores: CALCULADO_POSITIVO",
+  "produzido": "ESTIMADO; CALCULADO_POSITIVO",
+  "estadoEsperado": null,
+  "estadoProduzido": null,
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "MOD7-01",
+  "cat": "modalidade",
+  "desc": "Requisição expedida como RPV acima do teto: prevalece a requisição, com alerta",
+  "entrada": "Estado, bruto 90.000, mov. 62 'RPV Expedida'",
+  "esperado": "RPV + alerta",
+  "produzido": "RPV + alerta",
+  "estadoEsperado": null,
+  "estadoProduzido": null,
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "MOD7-02",
+  "cat": "modalidade",
+  "desc": "Sem requisição expedida: classificação pelo valor continua",
+  "entrada": "Estado, bruto 90.000, sem modalidade expressa",
+  "esperado": "Precatório",
+  "produzido": "Precatório",
+  "estadoEsperado": null,
+  "estadoProduzido": null,
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "HON7-01",
+  "cat": "honorários",
+  "desc": "Destaque 4.000; contrato total 10.000; já pago 1.000 → saldo 5.000",
+  "entrada": "bruto 20.000, destaque 4.000, contrato 10.000, pago 1.000",
+  "esperado": 5000,
+  "produzido": 5000,
+  "estadoEsperado": "INFORMADO",
+  "estadoProduzido": "INFORMADO",
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "HON7-02",
+  "cat": "honorários",
+  "desc": "Destaque 4.000; contrato 30% sobre o líquido → 30% × 20.000 = 6.000 − 4.000 = 2.000",
+  "entrada": "bruto 20.000, líquido 16.000, destaque 4.000, 30% sobre o líquido antes do destaque",
+  "esperado": 2000,
+  "produzido": 2000,
+  "estadoEsperado": "INFORMADO",
+  "estadoProduzido": "INFORMADO",
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "HON7-03",
+  "cat": "honorários",
+  "desc": "Sem destaque: contrato 10.000 − pago 2.000 − dispensado 1.000 = 7.000",
+  "entrada": "bruto 20.000 sem destaque",
+  "esperado": 7000,
+  "produzido": 7000,
+  "estadoEsperado": null,
+  "estadoProduzido": null,
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "HON7-04",
+  "cat": "honorários",
+  "desc": "Destaque sem contrato conhecido: saldo desconhecido (não zero), negociável pendente",
+  "entrada": "destaque 4.000, sem contrato",
+  "esperado": null,
+  "produzido": null,
+  "estadoEsperado": "PENDENTE",
+  "estadoProduzido": "PENDENTE",
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "R995-01",
+  "cat": "Res. CJF 995",
+  "desc": "Requisição federal sem data do trânsito dos embargos nem do decurso: risco de devolução",
+  "entrada": "INSS, campos da Res. 995 vazios",
+  "esperado": "PROCEDIMENTAL",
+  "produzido": "PROCEDIMENTAL",
+  "estadoEsperado": null,
+  "estadoProduzido": null,
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "R995-02",
+  "cat": "Res. CJF 995",
+  "desc": "Cumprimento provisório: risco ALTO",
+  "entrada": "leitura: cumprimento provisório",
+  "esperado": "ALTO",
+  "produzido": "ALTO",
+  "estadoEsperado": null,
+  "estadoProduzido": null,
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "R995-03",
+  "cat": "Res. CJF 995",
+  "desc": "Datas preenchidas e sem impugnação: nenhum risco da Res. 995",
+  "entrada": "INSS com trânsito dos embargos",
+  "esperado": "sem risco",
+  "produzido": 0,
+  "estadoEsperado": null,
+  "estadoProduzido": null,
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "IR11-7a",
+  "cat": "IR11",
+  "desc": "RPV federal sem 'parcelas do exercício corrente': cenário B incompleto (não usa zero meses); sem ano do saque → pendente",
+  "entrada": "anos anteriores 60.000 (12 meses) + corrente 10.000, meses do corrente ausentes",
+  "esperado": "B null; escolhido null; IR PENDENTE",
+  "produzido": "B null; escolhido null; PENDENTE",
+  "estadoEsperado": null,
+  "estadoProduzido": null,
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "IR11-7b",
+  "cat": "IR11",
+  "desc": "Mesmo caso com saque no ano da expedição: cenário A não depende dos meses do corrente",
+  "entrada": "idem, ano do saque 2026 = ano da expedição",
+  "esperado": 5895.34,
+  "produzido": 5895.34,
+  "estadoEsperado": "escolhido A",
+  "estadoProduzido": "escolhido A",
+  "regras": null,
+  "ok": true
+ },
+ {
+  "id": "IR11-7c",
+  "cat": "IR11",
+  "desc": "Precatório federal: art. 35 (cenários de RPV) não se aplica",
+  "entrada": "requisição de precatório com anos anteriores e corrente",
+  "esperado": "sem cenários A/B",
+  "produzido": "sem cenários",
+  "estadoEsperado": null,
+  "estadoProduzido": null,
+  "regras": null,
+  "ok": true
+ }
+]

@@ -1,0 +1,32 @@
+127.0.0.1 - - [04/Dec/2026 08:06:57] "GET /index.html HTTP/1.1" 200 -
+PASS E2E-0ae70e19-1 upload e cálculo sem erro de página 
+PASS E2E-0ae70e19-2 proposta comercial bloqueada sem aprovação (nunca VERDE automático) 
+PASS E2E-0ae70e19-3 dossiê e parecer em PDF trazem o mesmo bruto e o mesmo hash da tela 
+PASS E2E-0ae70e19-4 nível da tela = nível do núcleo 
+PASS E2E-0ae70e19-5 previdência estimada: dossiê e parecer dizem que é estimativa 
+PASS E2E-0ae70e19-6 painel → competências → previdência por competência (valor = Σ valor × alíquota da competência), ainda não validada 
+PASS E2E-0ae70e19-7 depois do registro: proposta continua bloqueada 
+127.0.0.1 - - [04/Dec/2026 08:07:04] "GET /index.html HTTP/1.1" 200 -
+PASS E2E-3e6a61a9-1 upload e cálculo sem erro de página 
+PASS E2E-3e6a61a9-2 proposta comercial bloqueada sem aprovação (nunca VERDE automático) 
+PASS E2E-3e6a61a9-3 dossiê e parecer em PDF trazem o mesmo bruto e o mesmo hash da tela 
+PASS E2E-3e6a61a9-4 nível da tela = nível do núcleo 
+127.0.0.1 - - [04/Dec/2026 08:07:09] "GET /index.html HTTP/1.1" 200 -
+PASS E2E-dfdece5b-1 upload e cálculo sem erro de página 
+PASS E2E-dfdece5b-2 proposta comercial bloqueada sem aprovação (nunca VERDE automático) 
+PASS E2E-dfdece5b-3 dossiê e parecer em PDF trazem o mesmo bruto e o mesmo hash da tela 
+PASS E2E-dfdece5b-4 nível da tela = nível do núcleo 
+127.0.0.1 - - [04/Dec/2026 08:07:12] "GET /index.html HTTP/1.1" 200 -
+PASS E2E-2f60cde8-1 upload e cálculo sem erro de página 
+PASS E2E-2f60cde8-2 proposta comercial bloqueada sem aprovação (nunca VERDE automático) 
+PASS E2E-2f60cde8-3 dossiê e parecer em PDF trazem o mesmo bruto e o mesmo hash da tela 
+PASS E2E-2f60cde8-4 nível da tela = nível do núcleo 
+127.0.0.1 - - [04/Dec/2026 08:07:15] "GET /index.html HTTP/1.1" 200 -
+PASS E2E-5d4d85b8-1 upload e cálculo sem erro de página 
+PASS E2E-5d4d85b8-2 proposta comercial bloqueada sem aprovação (nunca VERDE automático) 
+PASS E2E-5d4d85b8-3 dossiê e parecer em PDF trazem o mesmo bruto e o mesmo hash da tela 
+PASS E2E-5d4d85b8-4 nível da tela = nível do núcleo 
+PASS E2E-5d4d85b8-5 previdência estimada: dossiê e parecer dizem que é estimativa 
+PASS E2E-5d4d85b8-6 painel → competências incompletas (sem provento original ou fora do título): continua estimativa, com registro 
+PASS E2E-5d4d85b8-7 depois do registro: proposta continua bloqueada 
+26/26 aprovados

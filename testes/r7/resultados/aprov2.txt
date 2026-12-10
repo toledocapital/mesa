@@ -1,0 +1,16 @@
+127.0.0.1 - - [04/Dec/2026 08:03:59] "GET /index.html HTTP/1.1" 200 -
+erros de página []
+0. leitura do GERFIN, sem trânsito 
+    {"nivel": "AMARELO", "status": "equipe", "fin": "C", "jur": "PENDENTE", "prev": [230000, "CONFIRMADO_DOCUMENTO"], "falhas": ["Honorários contratuais remanescentes: pendente", "Líquido para negociação: pendente"], "op": "BLOQUEADO", "sim": null, "aut": null, "valida": false, "proposta_bloqueada": true, "nivelTela": "AMARELO — REVISÃO NECESSÁRIA"}
+1. advogado digita o trânsito, sem justificativa 
+    {"nivel": "AMARELO", "status": "equipe", "fin": "C", "jur": "APTO", "prev": [230000, "CONFIRMADO_DOCUMENTO"], "falhas": ["Honorários contratuais remanescentes: pendente", "Líquido para negociação: pendente", "Informação validada pelo advogado sem justificativa: trânsito."], "op": "BLOQUEADO", "sim": null, "aut": null, "valida": false, "proposta_bloqueada": true, "nivelTela": "AMARELO — REVISÃO NECESSÁRIA"}
+2. justificativa e documento registrados 
+    {"nivel": "AMARELO", "status": "equipe", "fin": "C", "jur": "APTO", "prev": [230000, "CONFIRMADO_DOCUMENTO"], "falhas": ["Honorários contratuais remanescentes: pendente", "Líquido para negociação: pendente"], "op": "BLOQUEADO", "sim": null, "aut": null, "valida": false, "proposta_bloqueada": true, "nivelTela": "AMARELO — REVISÃO NECESSÁRIA"}
+3. aprovação gravada com o hash 
+    {"nivel": "AMARELO", "status": "equipe", "fin": "C", "jur": "APTO", "prev": [230000, "CONFIRMADO_DOCUMENTO"], "falhas": ["Honorários contratuais remanescentes: pendente", "Líquido para negociação: pendente"], "op": "BLOQUEADO", "sim": null, "aut": null, "valida": true, "proposta_bloqueada": true, "nivelTela": "AMARELO — REVISÃO NECESSÁRIA"}
+4. justificativa editada depois da aprovação 
+    {"nivel": "AMARELO", "status": "encaminhar", "fin": "C", "jur": "APTO", "prev": [230000, "CONFIRMADO_DOCUMENTO"], "falhas": ["Honorários contratuais remanescentes: pendente", "Líquido para negociação: pendente"], "op": "BLOQUEADO", "sim": null, "aut": null, "valida": false, "proposta_bloqueada": true, "nivelTela": "AMARELO — REVISÃO NECESSÁRIA"}
+5. advogado altera a previdência (documento diz 2.300,00), sem resolver 
+    {"nivel": "AMARELO", "status": "encaminhar", "fin": "C", "jur": "PENDENTE", "prev": [200000, "DIVERGENTE"], "falhas": ["Previdência: divergente", "Líquido do requisitório: divergente", "Honorários contratuais remanescentes: pendente", "Líquido para negociação: pendente", "Informação validada pelo advogado sem justificativa: previdência.", "Divergência não resolvida — previdência: documento oficial 2.300,00 × validado
+6. justifica e resolve a divergência expressamente 
+    {"nivel": "AMARELO", "status": "encaminhar", "fin": "C", "jur": "APTO", "prev": [200000, "VALIDADO_ADVOGADO"], "falhas": ["Honorários contratuais remanescentes: pendente", "Líquido para negociação: pendente"], "op": "BLOQUEADO", "sim": null, "aut": null, "valida": false, "proposta_bloqueada": true, "nivelTela": "AMARELO — REVISÃO NECESSÁRIA"}
