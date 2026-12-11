@@ -2507,6 +2507,22 @@ function calc(){
     if(cI && cI.valor==null && !ultimo.irPendente){ ultimo.irNota = "PENDENTE"; ultimo.irRegra = (cI.nota || "Sem valor no documento.") + " A Mesa não troca o valor do documento por estimativa."; } }
   else { ultimo.preco = null; ultimo.precoAutorizado = false; }
   ultimo.gate = portao(ultimo); window.__ultimo = ultimo; window.__leitura = leitura;
+  // hooks de teste (acessíveis pelo Playwright nos scripts de teste)
+  window.__dbg = () => ({ultimo, leitura, src, ficha: (() => { const f = {}; document.querySelectorAll('#fichaForm [id]').forEach(e => { if(e.type==='checkbox') f[e.id]=e.checked; else f[e.id]=e.value; }); return f; })(), flagsLidos});
+  window.__set = (k,v) => { if(k==='isExample') isExample = v; };
+  window.__calc = () => calc();
+  window.__especie = (s) => especieBeneficio(s);
+  window.__rp = (ente, tipo, bruto, nm, comps, dataPag, opt) => regraPrev(ente, tipo, bruto, nm, comps, dataPag, opt);
+  window.__irRRA = (base, nm, ano) => irRRA(base, nm, ano);
+  window.__anoRec = (f, L) => anoRecebimento(f, L);
+  window.__banco = () => BANCO_LEGIS;
+  window.__PREV = () => PREV_LEI;
+  window.__IRF = () => IR_FAIXAS;
+  window.__fin = (u) => { const r = linhasFin(u || ultimo); r.base = r.F.liqNeg; r.baseAut = r.F.baseAutorizada; return r; };
+  window.__regraAprovada = (id) => regraAprovada(id);
+  window.__cuc = (pgs) => lerMemoriaCUC(pgs);
+  window.__concCUC = (cuc, ente, tipo) => conciliarCUC(cuc, ente, tipo);
+  window.__lerComp = (s) => lerValoresCompetencia(s);
   try { ultimo.conferencia = conferirValores(); } catch(e) { ultimo.conferencia = {_resumo:{texto:"Erro: "+(e&&e.message||e)}}; }
   if(ultimo.snap && ultimo.conferencia){ for(const k of ["prev","ir"]){ const it = ultimo.conferencia[k], cs = ultimo.snap.campos[k];
     if(it && cs && M2.DOC_OK.has(cs.estado) && (it.status==="ALERTA" || it.status==="DIVERGE")){ it.status = "AUDITORIA"; it.nota = `Recálculo pela lei com regra ainda não aprovada, só para auditoria: não substitui o valor do documento (${M2.ROTULO[cs.estado]}). ` + String(it.nota||"").replace(/\s*O tribunal pode reter mais[^.]*\./i,""); } } }
@@ -3119,11 +3135,53 @@ function lerEstruturado(pgs){
     if(O.prev==null && O.prevDed!=null) O.prev = O.prevDed;
     if(O.ir==null && O.irDed!=null) O.ir = O.irDed;
     if(O.saude==null && O.saudeDed!=null) O.saude = O.saudeDed;
-    if(O.honor==null){ const hv = grab(T, /VALOR\s+DE\s+HONOR[ÁA]RIOS\s*:\s*R\$\s*([\d.]+,\d{2})/i) || grab(T, /HONOR[ÁA]RIOS\s+CONTRATUAIS\s*\(\s*R\$\s*([\d.]+,\d{2})\s*\)/i); if(hv && num(hv)>0) O.honor = num(hv); }
+    if(O.honor==null){ const hv = grab(T, /VALOR\s+DE\s+HONOR[ÁA]RIOS\s*:\s*R\$\s*([\d.]+,\d{2})/i) || grab(T, /HONOR[ÁA]RIOS\s+CONTRATUAIS\s*\(\s*R\$\s*([\d.]+,\d{2})\s*\)/i) || grab(T, /(?:com\s+reserva|reserva\s+(?:de|em\s+favor))\s+(?:de\s+)?R\$\s*([\d.]+,\d{2})/i) || grab(T, /(?:destaque|dedu[çc][ãa]o)\s+de\s+(?:honor[áa]rios\s+(?:contratuais\s+)?(?:de|no\s+valor\s+de)\s+)?R\$\s*([\d.]+,\d{2})/i); if(hv && num(hv)>0) O.honor = num(hv); }
     O.temPrevIR = /VALOR\s+PREV|VALOR\s+I\.?\s*R\b|Dedu[çc][ãa]o\s+(?:Previdenci|IRRF)|IMPOSTO\s+DE\s+RENDA|PSS/i.test(T);
     if(O.honor==null && O.honPctOf && num(O.honPctOf)>0 && O.bruto>0) O.honor = Math.round(O.bruto*num(O.honPctOf))/100;
     if(O.honor==null && O.aposReserva!=null && O.bruto>0) O.honor = Math.round((O.bruto - O.aposReserva)*100)/100;
     O.semIncidencia = /\bSem\s+Inc\b/i.test(T);
+  }
+  // Ofício requisitório numerado (Projudi/TJGO — ações acidentárias e RPVs estaduais enviadas ao INSS)
+  // Formato: "REQUISIÇÃO DE PEQUENO VALOR" + "OFÍCIO REQUISITÓRIO" + itens "1- VALOR DA REQUISIÇÃO: R$"
+  if(!out.oficio){
+    const candNum = [];
+    pgs.forEach((p,i)=>{ if(/REQUISI[ÇC][ÃA]O\s+DE\s+PEQUENO\s+VALOR/i.test(p) && /OF[ÍI]CIO\s+REQUISIT[ÓO]RIO/i.test(p) && /1-\s*VALOR\s+DA\s+REQUISI[ÇC][ÃA]O\s*:/i.test(p)){
+      const isSuc = /referente\s+a\s+honor[áa]rios\s+sucumbenciais/i.test(p);
+      if(isSuc){ out.rpvSucumbencial = (out.rpvSucumbencial||0)+1; out.sucPaginas = (out.sucPaginas||[]).concat([i]); }
+      else candNum.push(i);
+    } });
+    if(candNum.length){
+      const i = candNum[candNum.length-1], idx = grupo(i), T = idx.map(j=>pgs[j]).join("\n"), n = s => s ? num(s) : null;
+      const gN = re => grab(T, re);
+      out.reqsOficio = out.reqsOficio || [];
+      candNum.forEach(ci => { const mv = movOf(pgs[ci]), Tc = grupo(ci).map(j=>pgs[j]).join("\n");
+        if(!out.reqsOficio.some(r=>r.mov===mv)) out.reqsOficio.push({id:"ofn-"+(mv||ci), mov:mv, pag:ci+1, tipo:"principal",
+          bruto: n(grab(Tc, /1-\s*VALOR\s+DA\s+REQUISI[ÇC][ÃA]O\s*:\s*R\$\s*([\d.]+,\d{2})/i)),
+          credor: grab(Tc, /10-\s*BENEFICI[ÁA]RIO\s*:\s*([A-ZÀ-Úa-zà-ú' .-]{4,80}?)\s*,?\s+CPF/i),
+          origem:"ofício requisitório numerado"}); });
+      out.oficio = {
+        paginas: idx, mov: movOf(pgs[i]),
+        bruto: n(gN(/1-\s*VALOR\s+DA\s+REQUISI[ÇC][ÃA]O\s*:\s*R\$\s*([\d.]+,\d{2})/i)),
+        liquido: null,
+        credor: gN(/10-\s*BENEFICI[ÁA]RIO\s*:\s*([A-ZÀ-Úa-zà-ú' .-]{4,80}?)\s*,?\s+CPF/i),
+        executado: gN(/8-\s*DEVEDOR\s*:\s*([^\n]{3,80}?)(?:\n|$)/i),
+        transito: gN(/6-\s*DATA\s+DO\s+TR[ÂA]NSITO\s+EM\s+JULGADO\s*:\s*(\d{2}\/\d{2}\/\d{4})/i),
+        expedicao: grab(T, /Documento\s+Assinado\s+e\s+Publicado\s+Digitalmente\s+em\s+(\d{2}\/\d{2}\/\d{4})/i),
+        natureza: gN(/(?:7|11)-\s*NATUREZA\s+D[AO]\s+(?:OBRIGA[ÇC][ÃA]O|CR[ÉE]DITO)\s*:\s*(Alimentar[^\n]{0,40}|Comum|Tribut[áa]ri[oa])/i),
+        assunto: gN(/7-\s*NATUREZA\s+DA\s+OBRIGA[ÇC][ÃA]O\s*:\s*([^\n]{3,80})/i),
+        mesesRRA: null,
+        precatorio: /OF[ÍI]CIO\s+PRECAT[ÓO]RIO/i.test(T),
+        modelo: "oficio-requisitorio-numerado",
+        mov: movOf(pgs[i])
+      };
+      const O = out.oficio;
+      // Item 13: "VALOR: R$ 87.325,80 e acréscimos legais, com reserva de R$29.178,00"
+      const item13 = gN(/13-\s*VALOR\s*:\s*R\$\s*([\d.]+,\d{2})/i);
+      const reserva = n(grab(T, /com\s+reserva\s+de\s+R\$\s*([\d.]+,\d{2})/i));
+      if(reserva > 0) O.honor = reserva;
+      O.temPrevIR = false; // este formato não traz campos de previdência/IR
+      O.semIncidencia = false;
+    }
   }
   // Requisição de pagamento ao TRF (Justiça Federal ou competência delegada da Justiça Estadual)
   { const reqs = [];
@@ -3143,6 +3201,7 @@ function lerEstruturado(pgs){
         valCor: num(g(/Valor\s+do\s+exerc[íi]cio\s+corrente\s*:?\s*R\$\s*([\d.]+,\d{2})/i)||""),
         deducoes: num(g(/Valor\s+(?:das?\s+)?dedu[çc][õo]es\s+da\s+base\s+de\s+c[áa]lculo\s*:?\s*R\$\s*([\d.]+,\d{2})/i)||"") || 0,
         assunto: g(/\(Assunto\)\s*:\s*([^\n]{5,140})/i),
+        especie: g(/Esp[ée]cie\s*:\s*([^\n]{3,60})/i),
         precatorio: /precat[óo]rio\s*-\s*PRC|\bPrecat[óo]rio\b\s*\n/i.test(p) && !/Requisi[çc][ãa]o\s+de\s+Pequeno\s+Valor\s*-\s*RPV/i.test(p),
         trf: /TRIBUNAL\s+REGIONAL\s+FEDERAL/i.test(p),
         sucumb: /Honor[áa]rio\s+sucumbencial|HONOR[ÁA]RIOS\s+ADVOCAT[ÍI]CIOS\s*-\s*SUCUMB/i.test(p),
@@ -3864,7 +3923,7 @@ function analisarTexto(){
   leitura.reqTRF = E.reqTRF || null;
   // Benefício: só pela espécie/assunto da requisição, do cálculo ou do dispositivo da sentença (nunca por ementa citada)
   { const dispo = (all.match(/implantar\s+o\s+benef[íi]cio\s+(?:de\s+)?([A-Za-zÀ-ú\- ]{5,60}?)(?:\s+ao\b|,|\.)/i)||[])[1] || "";
-    const fonteBen = [(E.reqTRF && E.reqTRF.assunto)||"", O.assunto||"", (E.calcPrev && E.calcPrev.especie)||"", dispo].join(" | ");
+    const fonteBen = [(E.reqTRF && E.reqTRF.assunto)||"", (E.reqTRF && E.reqTRF.especie)||"", O.assunto||"", (E.calcPrev && E.calcPrev.especie)||"", dispo].join(" | ");
     const EB = especieBeneficio(fonteBen);   // rodada 7: identificação da espécie isolada numa função testável (IR10)
     leitura.beneficioEspecies = EB.especies; leitura.beneficioMisto = EB.misto; leitura.beneficio = EB.beneficio; leitura.beneficioIsento = EB.isento; }
   { const m = all.match(/Data\s+do\s+ajuizamento(?:\s+da\s+a[çc][ãa]o)?\s*:\s*(\d{2})\/(\d{2})\/(\d{4})/i); leitura.ajuizamento = m ? `${m[3]}-${m[2]}-${m[1]}` : null; }
@@ -3989,6 +4048,22 @@ function analisarTexto(){
 
   // Mesa 2.0: eventos estruturados (requisições, cessão, pagamentos, planilha, óbito)
   try{ leitura.ev2 = eventos2(paginas, E, leitura.titulo, ficha, escaneado); }catch(e){ leitura.ev2 = {inconclusivo:["Leitura estruturada falhou: "+(e&&e.message||e)], pendencias:[], avisos:[], impedimentos:[]}; }
+  /* C1 fix-extracao-p0: quando requisicoes2 identificou a requisição vigente do cedente,
+     e o valor dela difere do bruto do ofício genérico (que pode ser a homologação global),
+     adotar o bruto da requisição vigente. Isso corrige o caso em que o cálculo global
+     (principal + sucumbência) é usado no lugar da RPV individual do cedente. */
+  if(leitura.ev2 && leitura.ev2.requisicoes && leitura.ev2.requisicoes.resultado){
+    const rr = leitura.ev2.requisicoes.resultado;
+    if(rr.vigentes.length===1 && rr.bruto>0){
+      const brutoFicha = num(ficha.bruto);
+      if(brutoFicha>0 && Math.abs(brutoFicha - rr.bruto/100) > 0.05){
+        leitura.brutoCorrigido = {de: brutoFicha, para: rr.bruto/100, motivo: "requisição individual vigente do cedente difere do valor do ofício genérico"};
+        ficha.bruto = numInput(rr.bruto/100); src.bruto = "requisicao";
+      }
+    } else if(rr.vigentes.length===1 && rr.bruto>0 && !num(ficha.bruto)){
+      ficha.bruto = numInput(rr.bruto/100); src.bruto = "requisicao";
+    }
+  }
   const cessParcial = !!(leitura.ev2 && leitura.ev2.cessao && leitura.ev2.cessao.parcial);
   // Sinais
   const prio = (O.prioridade || E.prioridadeCapa || "");
