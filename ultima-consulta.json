@@ -1,5 +1,5 @@
 {
- "data": "2026-12-11T08:26:04-03:00",
+ "data": "2026-12-12T07:56:24-03:00",
  "versao_fontes": "2026-12-03-r6",
  "resultados": [
   {
@@ -17,7 +17,7 @@
    "hash": "4ea9a9d393df7775035361511c47fbbbb85e32c6a365d902048960354be817e9",
    "tamanho": 223359,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-10T08:34:42-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-11T08:26:04-03:00"
   },
   {
    "fonte": "rfb-tabela-2026",
@@ -32,7 +32,7 @@
    "hash": "ee964cb9b4c67d11c83f9b5306fe131018f00da82b0f1c216422a55ceb771e23",
    "tamanho": 20687,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-10T08:34:42-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-11T08:26:04-03:00"
   },
   {
    "fonte": "rfb-tabela-2027",
@@ -59,7 +59,7 @@
    "hash": "f2165c2f97fb9a34b951cb74507085998fdb5fff76c5079db97651f199ea117d",
    "tamanho": 39379,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-10T08:34:42-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-11T08:26:04-03:00"
   },
   {
    "fonte": "gyn-lc312",
@@ -75,7 +75,7 @@
    "hash": "ff6f8bc73e70a0858d1812e81b384319536979c398cb841f3743b32313084964",
    "tamanho": 162767,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-10T08:34:42-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-11T08:26:04-03:00"
   },
   {
    "fonte": "gyn-lei8095",
@@ -89,7 +89,7 @@
    "hash": "54b18b8cd468362b1c97914023fa740d887a847cbfa0695ba4833071a7031518",
    "tamanho": 168120,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-10T08:34:42-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-11T08:26:04-03:00"
   },
   {
    "fonte": "gyn-lc378",
@@ -103,7 +103,7 @@
    "hash": "a3e27de54ded91525529d41b36b7778feb5038d75bb289a34953c1f7b08453b9",
    "tamanho": 5454,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-10T08:34:42-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-11T08:26:04-03:00"
   },
   {
    "fonte": "go-lc161",
@@ -118,7 +118,7 @@
    "hash": "e427b58c7994650086aa37815aea4d099621e2b7fff3da69364bce9d022bcef0",
    "tamanho": 153698,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-10T08:34:42-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-11T08:26:04-03:00"
   },
   {
    "fonte": "go-lc77",
@@ -134,7 +134,7 @@
    "hash": "d13a42a7f8846d0effdc07048d5bfa97be7507a90cb2323150ef6b7939b8c190",
    "tamanho": 201213,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-10T08:34:42-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-11T08:26:04-03:00"
   },
   {
    "fonte": "lei8541-camara",
@@ -148,7 +148,7 @@
    "hash": "a1a208fd6f1a2f43db6976c82e310f9c08d7104e62f468765c9b4967e06a128c",
    "tamanho": 42590,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-10T08:34:42-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-11T08:26:04-03:00"
   },
   {
    "fonte": "cjf-res983-dou",
@@ -164,7 +164,7 @@
    "hash": "219fec432227d84fe4ba28cba1a833360cbb9ff0229493e02266509325ac8448",
    "tamanho": 82721,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-10T08:34:42-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-11T08:26:04-03:00"
   },
   {
    "fonte": "go-lei21880",
@@ -178,7 +178,7 @@
    "hash": "28d9d4726c9af602d28fe6789cb3bf83df5d745566928311c5aeed4bade98ecb",
    "tamanho": 35883,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-10T08:34:42-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-11T08:26:04-03:00"
   }
  ],
  "resumo": {
