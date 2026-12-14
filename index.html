@@ -166,6 +166,29 @@ section.card{background:var(--surface);border:1px solid var(--line);border-radiu
 .btn:focus-visible,.mini:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .toast{font-size:12.5px;color:var(--muted);margin-top:10px;min-height:1.4em}
+/* IA — botão e painel de auditoria */
+.btn.ia{background:linear-gradient(135deg,#2F5597 0%,#415A77 100%);color:#fff;border:none;position:relative;overflow:hidden}
+.btn.ia:hover{filter:brightness(1.1)}.btn.ia[disabled]{opacity:.5}
+.btn.ia .ico{margin-right:6px;font-size:16px}
+.ia-status{font-size:12.5px;color:var(--muted);margin-top:8px;min-height:1.4em}
+.ia-panel{margin-top:18px;border:1.5px solid var(--info);border-radius:8px;overflow:hidden;background:var(--surface)}
+.ia-panel .ia-head{background:var(--info-bg);padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ia-panel .ia-head b{font-family:var(--display);font-size:20px}
+.ia-panel .ia-head .pill{margin-left:auto}
+.ia-body{padding:16px}
+.ia-body table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px}
+.ia-body th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+.ia-body td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ia-body td.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.ia-body .diverg{background:var(--warn-bg);border-radius:4px;padding:10px 12px;margin:8px 0;font-size:13px}
+.ia-body .diverg b{color:var(--warn)}
+.ia-body .risco{background:var(--bad-bg);border-radius:4px;padding:10px 12px;margin:8px 0;font-size:13px}
+.ia-body .risco b{color:var(--bad)}
+.ia-body .ok-nota{background:var(--ok-bg);border-radius:4px;padding:10px 12px;margin:8px 0;font-size:13px}
+.ia-body .ok-nota b{color:var(--ok)}
+.ia-meta{font-size:11px;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.ia-spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--info);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
 textarea.clip{width:100%;min-height:140px;font-family:var(--mono);font-size:11.5px;background:var(--field);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:10px}
 .hist{width:100%;border-collapse:collapse;font-size:13px}
 .hist th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
@@ -393,7 +416,10 @@ footer{color:var(--muted);font-size:11.5px;padding-block:22px 30px}
         <div id="confResumo" style="font-weight:600;padding:6px 0"></div>
         <div id="confGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:8px"></div>
       </div>
+      <div id="iaPanel" class="ia-panel" hidden></div>
+      <div class="ia-status" id="iaStatus"></div>
       <div class="actions">
+        <button class="btn ia" id="btnIA" title="Enviar os trechos relevantes do processo para a IA auditar o crédito"><span class="ico">⚡</span>ANALISAR CRÉDITO COM IA</button>
         <button class="btn gold" id="btnPdf">Baixar parecer em PDF</button>
         <button class="btn ghost" id="btnSend">Enviar para o advogado</button>
         <button class="btn ghost" id="btnDossie" title="Arquivo de texto com o título, o cálculo e as brigas do processo, para conferência">Baixar dossiê do título</button>
@@ -1242,7 +1268,7 @@ const PREV_LEI = {
 };
 /* Rodada 7: uma regra só serve para uso comercial (valor validado) com os quatro níveis — fundamento conferido, fórmula validada,
    integração documental validada e autorização comercial do Dr. Paulo. "aprovada" sozinho não basta. */
-const BUILD_MESA = {id:"r7-hom3fix-2026-12-10", base:"c2ea68a", branch:"mesa-2.0-p0"};   // atualizar a cada entrega de teste
+const BUILD_MESA = {id:"ia-integration-2026-12-14", base:"6d6fe74", branch:"ia-integration"};   // atualizar a cada entrega de teste
 function rotuloBuild(){ return `Mesa 2.0 P0 · build ${BUILD_MESA.id} (sobre ${BUILD_MESA.base}, ${BUILD_MESA.branch}) · banco legislativo ${BANCO_LEGIS.versao}`; }
 const NIVEIS_VALIDACAO = ["fundamento_conferido","formula_validada","integracao_documental","autorizada_comercial"];
 function nivelRegra(id){ const r = BANCO_LEGIS.regras[id], v = (r && r.validacao) || {}; return NIVEIS_VALIDACAO.reduce((o,k)=>(o[k] = v[k]===true, o), {}); }
@@ -4747,8 +4773,408 @@ async function iniciar(){
     err=>{ clearTimeout(timer); $("hist").innerHTML = `<tr><td colspan="7" class="empty">Não consegui carregar a fila (${esc(err && (err.code||err.message) || "erro")}).</td></tr>`; });
 }
 
+/* ================= Módulo IA — Auditoria por Claude API ================= */
+const IA_CONFIG = {
+  workerUrl: "https://mesa-proxy.paulotolledoadv.workers.dev",
+  modelo: "claude-sonnet-5-5",    // administrador pode alterar
+  maxTokensResposta: 8192,
+  tokenEquipe: "",                 // preenchido pela colaboradora no primeiro uso
+};
+
+// Persistência local do token (nunca expõe a API key — só o token da equipe)
+try { IA_CONFIG.tokenEquipe = localStorage.getItem("mesa_ia_token") || ""; } catch(e){}
+
+function iaConfigurada(){ return IA_CONFIG.tokenEquipe.length > 3; }
+
+function iaPedirToken(){
+  const t = prompt("Token da equipe para a IA (fornecido pelo Dr. Paulo):");
+  if(t && t.trim().length > 3){
+    IA_CONFIG.tokenEquipe = t.trim();
+    try { localStorage.setItem("mesa_ia_token", IA_CONFIG.tokenEquipe); } catch(e){}
+    return true;
+  }
+  return false;
+}
+
+// Extrair trechos relevantes do PDF para enviar à IA (economia de tokens)
+function iaExtrairTrechos(){
+  if(!leitura || !leitura.texto) return null;
+  const pgs = leitura.paginas || [];
+  const texto = leitura.texto || "";
+  const trechos = {};
+
+  // 1. Sentença / acórdão / decisão final
+  const pgsSentenca = [];
+  pgs.forEach((p, i) => {
+    const t = (p||"").toLowerCase();
+    if(t.includes("sentença") || t.includes("acórdão") || t.includes("acordão") ||
+       t.includes("julgo procedente") || t.includes("julgo parcialmente") ||
+       t.includes("julgo improcedente") || t.includes("homologo o acordo") ||
+       t.includes("homologação") || t.includes("dispositivo") ||
+       t.includes("posto isso") || t.includes("ante o exposto") ||
+       t.includes("do exposto")) pgsSentenca.push(i);
+  });
+  if(pgsSentenca.length > 0){
+    trechos.sentenca = pgsSentenca.slice(0, 20).map(i => `[Página ${i+1}]\n${(pgs[i]||"").substring(0, 4000)}`).join("\n\n---\n\n");
+  }
+
+  // 2. Memória de cálculo / planilha
+  const pgsCalculo = [];
+  pgs.forEach((p, i) => {
+    const t = (p||"").toLowerCase();
+    if(t.includes("memória de cálculo") || t.includes("memoria de calculo") ||
+       t.includes("planilha") || t.includes("demonstrativo") ||
+       t.includes("competência") && (t.includes("diferença") || t.includes("valor")) ||
+       t.includes("cálculo de liquidação") || t.includes("cálculos de liquidação")) pgsCalculo.push(i);
+  });
+  if(pgsCalculo.length > 0){
+    trechos.calculo = pgsCalculo.slice(0, 15).map(i => `[Página ${i+1}]\n${(pgs[i]||"").substring(0, 4000)}`).join("\n\n---\n\n");
+  }
+
+  // 3. Ofício requisitório / RPV / Precatório
+  const pgsReq = [];
+  pgs.forEach((p, i) => {
+    const t = (p||"").toLowerCase();
+    if(t.includes("ofício requisitório") || t.includes("requisição de pequeno valor") ||
+       t.includes("rpv") || t.includes("precatório") || t.includes("valor da requisição") ||
+       t.includes("valor bruto") || t.includes("valor líquido") ||
+       t.includes("ccarpv") || t.includes("gerfin")) pgsReq.push(i);
+  });
+  if(pgsReq.length > 0){
+    trechos.requisitorio = pgsReq.slice(0, 10).map(i => `[Página ${i+1}]\n${(pgs[i]||"").substring(0, 4000)}`).join("\n\n---\n\n");
+  }
+
+  // 4. Trânsito em julgado e decisões sobre impugnação
+  const pgsTransito = [];
+  pgs.forEach((p, i) => {
+    const t = (p||"").toLowerCase();
+    if(t.includes("trânsito em julgado") || t.includes("transitou") || t.includes("certidão de trânsito") ||
+       t.includes("impugnação") || t.includes("excesso de execução") || t.includes("embargos")) pgsTransito.push(i);
+  });
+  if(pgsTransito.length > 0){
+    trechos.transito = pgsTransito.slice(0, 8).map(i => `[Página ${i+1}]\n${(pgs[i]||"").substring(0, 3000)}`).join("\n\n---\n\n");
+  }
+
+  // 5. Acordo (se houver)
+  const pgsAcordo = [];
+  pgs.forEach((p, i) => {
+    const t = (p||"").toLowerCase();
+    if(t.includes("acordo") && (t.includes("homologo") || t.includes("homologação") || t.includes("firmado") || t.includes("celebrado") || t.includes("transação"))) pgsAcordo.push(i);
+  });
+  if(pgsAcordo.length > 0){
+    trechos.acordo = pgsAcordo.slice(0, 5).map(i => `[Página ${i+1}]\n${(pgs[i]||"").substring(0, 3000)}`).join("\n\n---\n\n");
+  }
+
+  // Dados já extraídos pela Mesa (estruturados)
+  trechos.dadosMesa = {
+    processo: ficha.processo,
+    credor: ficha.credor,
+    ente: ficha.ente,
+    bruto: ficha.bruto,
+    principal: ficha.principal,
+    transito: ficha.transito,
+    expedicao: ficha.expedicao,
+    natureza: ficha.natureza,
+    credorTipo: ficha.credorTipo,
+    rra: ficha.rra,
+    fase: ficha.fase,
+    honorarios: ficha.honVal,
+    honorariosModo: ficha.honModo,
+  };
+  if(leitura.ev2) trechos.dadosMesa.requisicoes = leitura.ev2.requisicoes;
+  if(leitura.estruturado) trechos.dadosMesa.estruturado = leitura.estruturado;
+
+  return trechos;
+}
+
+// Montar o system prompt para a auditoria
+function iaMontarSystemPrompt(){
+  return `Você é um auditor jurídico-financeiro especializado em execução contra a Fazenda Pública no TJGO.
+
+OBJETIVO: Analisar um crédito judicial (RPV ou precatório) ANTES da aquisição por cessão. Comparar o título executivo com os cálculos homologados e identificar divergências.
+
+INSTRUÇÕES:
+1. Interprete a decisão transitada em julgado: o que foi efetivamente concedido (verbas, períodos, percentuais, reflexos).
+2. Compare com a memória de cálculo: confira períodos, competências, valores, percentuais, bases de cálculo, juros e correção.
+3. Identifique divergências concretas: excessos de execução, competências indevidas, percentuais errados, verbas não concedidas na sentença.
+4. Verifique se houve acordo que afasta juros ou correção — e se a planilha incluiu esses acréscimos mesmo assim.
+5. Identifique a natureza da verba (remuneratória, indenizatória, mista) para fins de IR e previdência.
+6. NÃO calcule valores — a Mesa tem motor matemático próprio. Apenas identifique DADOS e DIVERGÊNCIAS.
+7. Se não conseguir determinar algo, diga expressamente o que falta.
+8. NÃO invente informações. Se um dado não está nos autos, diga que não está.
+
+RESPONDA EXCLUSIVAMENTE em JSON válido, com esta estrutura:
+{
+  "titulo_executivo": {
+    "tipo_decisao": "sentença | acórdão | acordo homologado",
+    "resumo": "resumo objetivo do que foi concedido",
+    "verbas_concedidas": ["lista das verbas"],
+    "periodo_condenacao": {"de": "MM/AAAA", "ate": "MM/AAAA"},
+    "percentuais": "se houver (ex: 28,86% sobre a remuneração)",
+    "reflexos": ["13º, férias+1/3, etc"],
+    "acordo": {"existe": true/false, "sem_juros": true/false, "sem_correcao": true/false, "trecho": ""},
+    "prescricao": "se mencionada"
+  },
+  "calculo_homologado": {
+    "valor_bruto": 0.00,
+    "competencias_identificadas": "resumo",
+    "juros_correcao_incluidos": true/false,
+    "valor_juros_correcao": 0.00
+  },
+  "divergencias": [
+    {
+      "tipo": "excesso | competencia_indevida | percentual_errado | verba_nao_concedida | juros_indevidos | outro",
+      "descricao": "descrição objetiva",
+      "impacto_estimado": "se possível estimar em R$",
+      "pagina": "referência à página dos autos",
+      "fundamentacao": "base legal ou trecho da decisão"
+    }
+  ],
+  "natureza_verba": {
+    "classificacao": "remuneratoria | indenizatoria | mista | tributaria",
+    "detalhes": "explicação",
+    "ir_incide": true/false,
+    "previdencia_incide": true/false,
+    "observacao_ir": "",
+    "observacao_prev": ""
+  },
+  "credor": {
+    "nome": "",
+    "vinculo": "servidor efetivo | aposentado | pensionista | temporario | contratado | particular",
+    "ingresso_pre_2017": true/false/null,
+    "observacao": ""
+  },
+  "riscos_aquisicao": [
+    {
+      "nivel": "alto | medio | baixo",
+      "descricao": "",
+      "valor_em_risco": 0.00
+    }
+  ],
+  "dados_nao_encontrados": ["lista do que não foi possível determinar"],
+  "confianca": "alta | media | baixa",
+  "observacoes": ""
+}`;
+}
+
+// Chamar o Worker
+async function iaChamarAPI(trechos){
+  const userMsg = `Analise o crédito judicial abaixo. Os trechos foram extraídos do PDF integral dos autos pelo sistema local.
+
+## DADOS JÁ EXTRAÍDOS PELA MESA (estruturados)
+${JSON.stringify(trechos.dadosMesa, null, 2)}
+
+## SENTENÇA / ACÓRDÃO / DECISÃO
+${trechos.sentenca || "(não identificada nos autos)"}
+
+## MEMÓRIA DE CÁLCULO
+${trechos.calculo || "(não identificada nos autos)"}
+
+## OFÍCIO REQUISITÓRIO
+${trechos.requisitorio || "(não identificado nos autos)"}
+
+## TRÂNSITO EM JULGADO E IMPUGNAÇÕES
+${trechos.transito || "(não identificados)"}
+
+## ACORDO (se houver)
+${trechos.acordo || "(não identificado)"}
+
+Responda APENAS com o JSON estruturado conforme as instruções. Sem texto antes ou depois do JSON.`;
+
+  const resp = await fetch(IA_CONFIG.workerUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Team-Token": IA_CONFIG.tokenEquipe,
+    },
+    body: JSON.stringify({
+      model: IA_CONFIG.modelo,
+      max_tokens: IA_CONFIG.maxTokensResposta,
+      system: iaMontarSystemPrompt(),
+      messages: [{ role: "user", content: userMsg }],
+    }),
+  });
+
+  if(!resp.ok){
+    const err = await resp.json().catch(()=>({erro:"Erro de rede"}));
+    throw new Error(err.erro || err.error?.message || `HTTP ${resp.status}`);
+  }
+
+  const data = await resp.json();
+  if(data.error) throw new Error(data.error.message || JSON.stringify(data.error));
+
+  // Extrair o JSON da resposta do Claude
+  const textoResp = (data.content && data.content[0] && data.content[0].text) || "";
+  let resultado;
+  try {
+    // Tentar parse direto
+    resultado = JSON.parse(textoResp);
+  } catch(e1){
+    // Tentar extrair JSON de dentro de markdown
+    const m = textoResp.match(/```(?:json)?\s*([\s\S]*?)```/);
+    if(m) resultado = JSON.parse(m[1]);
+    else throw new Error("A IA não retornou JSON válido.");
+  }
+
+  // Metadados de uso
+  resultado._meta = data._mesa || {
+    modelo: IA_CONFIG.modelo,
+    input_tokens: data.usage?.input_tokens || 0,
+    output_tokens: data.usage?.output_tokens || 0,
+    custo_estimado_usd: 0,
+    timestamp: new Date().toISOString(),
+  };
+
+  return resultado;
+}
+
+// Renderizar o painel de resultado da IA
+function iaRenderizar(r){
+  const p = $("iaPanel");
+  const brl = v => typeof v === "number" ? "R$ " + v.toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2}) : (v || "—");
+
+  let html = `<div class="ia-head"><b>Auditoria por IA</b>`;
+  html += `<span class="pill ${r.confianca==='alta'?'ok':r.confianca==='media'?'warn':'bad'}">Confiança: ${r.confianca||'?'}</span></div>`;
+  html += `<div class="ia-body">`;
+
+  // Título executivo
+  if(r.titulo_executivo){
+    const te = r.titulo_executivo;
+    html += `<h3 class="eyebrow" style="margin:0 0 8px">Título executivo</h3>`;
+    html += `<p style="font-size:13px;margin:0 0 8px"><b>${te.tipo_decisao||""}</b> — ${te.resumo||""}</p>`;
+    if(te.verbas_concedidas && te.verbas_concedidas.length){
+      html += `<p style="font-size:13px;margin:0 0 4px"><b>Verbas:</b> ${te.verbas_concedidas.join(", ")}</p>`;
+    }
+    if(te.periodo_condenacao){
+      html += `<p style="font-size:13px;margin:0 0 4px"><b>Período:</b> ${te.periodo_condenacao.de||"?"} a ${te.periodo_condenacao.ate||"?"}</p>`;
+    }
+    if(te.percentuais) html += `<p style="font-size:13px;margin:0 0 4px"><b>Percentuais:</b> ${te.percentuais}</p>`;
+    if(te.acordo && te.acordo.existe){
+      html += `<div class="diverg"><b>⚠ Acordo identificado</b>`;
+      if(te.acordo.sem_juros) html += ` — sem juros`;
+      if(te.acordo.sem_correcao) html += ` — sem correção monetária`;
+      if(te.acordo.trecho) html += `<br><span style="font-size:12px">${te.acordo.trecho}</span>`;
+      html += `</div>`;
+    }
+  }
+
+  // Divergências
+  if(r.divergencias && r.divergencias.length > 0){
+    html += `<h3 class="eyebrow" style="margin:14px 0 8px">Divergências encontradas (${r.divergencias.length})</h3>`;
+    r.divergencias.forEach(d => {
+      html += `<div class="diverg"><b>⚠ ${d.tipo}: </b>${d.descricao}`;
+      if(d.impacto_estimado) html += `<br><b>Impacto:</b> ${d.impacto_estimado}`;
+      if(d.pagina) html += ` · <span style="font-size:12px">Página ${d.pagina}</span>`;
+      if(d.fundamentacao) html += `<br><span style="font-size:12px">${d.fundamentacao}</span>`;
+      html += `</div>`;
+    });
+  } else {
+    html += `<div class="ok-nota"><b>✓ Nenhuma divergência identificada</b> entre o título executivo e os cálculos.</div>`;
+  }
+
+  // Natureza da verba
+  if(r.natureza_verba){
+    const nv = r.natureza_verba;
+    html += `<h3 class="eyebrow" style="margin:14px 0 8px">Natureza da verba</h3>`;
+    html += `<table><tbody>`;
+    html += `<tr><td>Classificação</td><td class="v">${nv.classificacao||"?"}</td></tr>`;
+    html += `<tr><td>Incidência de IR</td><td class="v">${nv.ir_incide===true?"SIM":nv.ir_incide===false?"NÃO":"?"}</td></tr>`;
+    html += `<tr><td>Incidência de previdência</td><td class="v">${nv.previdencia_incide===true?"SIM":nv.previdencia_incide===false?"NÃO":"?"}</td></tr>`;
+    if(nv.observacao_ir) html += `<tr><td colspan="2" style="font-size:12px;color:var(--muted)">${nv.observacao_ir}</td></tr>`;
+    if(nv.observacao_prev) html += `<tr><td colspan="2" style="font-size:12px;color:var(--muted)">${nv.observacao_prev}</td></tr>`;
+    html += `</tbody></table>`;
+  }
+
+  // Riscos
+  if(r.riscos_aquisicao && r.riscos_aquisicao.length > 0){
+    html += `<h3 class="eyebrow" style="margin:14px 0 8px">Riscos da aquisição</h3>`;
+    r.riscos_aquisicao.forEach(ri => {
+      const cls = ri.nivel==="alto" ? "risco" : ri.nivel==="medio" ? "diverg" : "ok-nota";
+      html += `<div class="${cls}"><b>${ri.nivel?.toUpperCase()}: </b>${ri.descricao}`;
+      if(ri.valor_em_risco) html += ` — ${brl(ri.valor_em_risco)} em risco`;
+      html += `</div>`;
+    });
+  }
+
+  // Dados não encontrados
+  if(r.dados_nao_encontrados && r.dados_nao_encontrados.length > 0){
+    html += `<h3 class="eyebrow" style="margin:14px 0 8px">Dados não encontrados</h3>`;
+    html += `<ul style="font-size:13px;margin:0;padding-left:18px">`;
+    r.dados_nao_encontrados.forEach(d => html += `<li>${d}</li>`);
+    html += `</ul>`;
+  }
+
+  // Credor
+  if(r.credor){
+    html += `<h3 class="eyebrow" style="margin:14px 0 8px">Credor</h3>`;
+    html += `<p style="font-size:13px;margin:0"><b>${r.credor.nome||"?"}</b> — ${r.credor.vinculo||"?"}</p>`;
+    if(r.credor.observacao) html += `<p style="font-size:12px;color:var(--muted);margin:4px 0 0">${r.credor.observacao}</p>`;
+  }
+
+  // Meta
+  if(r._meta){
+    html += `<div class="ia-meta">`;
+    html += `Modelo: ${r._meta.modelo} · `;
+    html += `Tokens: ${(r._meta.input_tokens||0).toLocaleString()} entrada + ${(r._meta.output_tokens||0).toLocaleString()} saída · `;
+    html += `Custo estimado: US$ ${r._meta.custo_estimado_usd || "?"}`;
+    html += `</div>`;
+  }
+
+  html += `</div>`;
+  p.innerHTML = html;
+  p.hidden = false;
+
+  // Guardar resultado para uso no parecer
+  window.__iaResultado = r;
+}
+
+// Handler do botão
+async function iaAnalisar(){
+  const btn = $("btnIA");
+  const st = $("iaStatus");
+
+  // Token da equipe
+  if(!iaConfigurada()){
+    if(!iaPedirToken()) return;
+  }
+
+  // Verificar se tem PDF carregado
+  if(!leitura || !leitura.paginas || leitura.paginas.length === 0){
+    st.textContent = "⚠ Carregue o PDF do processo antes de analisar com IA.";
+    return;
+  }
+
+  // Extrair trechos
+  btn.disabled = true;
+  st.innerHTML = '<span class="ia-spinner"></span>Extraindo trechos relevantes…';
+  const trechos = iaExtrairTrechos();
+  if(!trechos || (!trechos.sentenca && !trechos.requisitorio)){
+    st.textContent = "⚠ Não foi possível identificar sentença ou requisitório no PDF. Verifique se é o PDF integral dos autos.";
+    btn.disabled = false;
+    return;
+  }
+
+  // Chamar API
+  st.innerHTML = '<span class="ia-spinner"></span>Enviando à IA para auditoria (Sonnet 5.5)… isso pode levar 30-60 segundos.';
+  try {
+    const resultado = await iaChamarAPI(trechos);
+    iaRenderizar(resultado);
+    st.textContent = "✓ Auditoria concluída. Veja o resultado acima.";
+  } catch(err){
+    st.textContent = `⚠ Erro: ${err.message}`;
+    if(err.message.includes("Token inválido")){
+      IA_CONFIG.tokenEquipe = "";
+      try { localStorage.removeItem("mesa_ia_token"); } catch(e){}
+      st.textContent += " — Token da equipe incorreto. Tente novamente.";
+    }
+    $("iaPanel").hidden = true;
+  }
+  btn.disabled = false;
+}
+
 /* ================= Eventos ================= */
 const drop = $("drop"), file = $("file");
+$("btnIA").addEventListener("click", iaAnalisar);
 drop.addEventListener("click", ()=>file.click());
 drop.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); file.click(); } });
 file.addEventListener("change", ()=>{ if(file.files[0]) lerPDF(file.files[0]); file.value = ""; });
