@@ -1,5 +1,5 @@
 {
- "data": "2026-12-15T08:31:05-03:00",
+ "data": "2026-12-16T07:40:39-03:00",
  "versao_fontes": "2026-12-03-r6",
  "resultados": [
   {
@@ -17,7 +17,7 @@
    "hash": "4ea9a9d393df7775035361511c47fbbbb85e32c6a365d902048960354be817e9",
    "tamanho": 223359,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-14T08:47:50-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-15T08:31:05-03:00"
   },
   {
    "fonte": "rfb-tabela-2026",
@@ -31,9 +31,8 @@
    "http": 200,
    "hash": "04d8317ee226b91c44a67e000a0dfe764b0fb145a5ccd4758b7ef34b16394182",
    "tamanho": 20669,
-   "estado": "ALTERAÇÃO IDENTIFICADA",
-   "alteracao": "texto alterado desde 2026-12-14T08:47:50-03:00",
-   "trecho": " Publicações Acordos de Cooperação Apresentações Documentos eBooks Estudos Tributários e Aduaneiros Cartilhas e Folhetos Guias e Roteiros Manuais Materiais Didáticos Modelos de Documentos Passo a Passos Perguntas e Respostas Relatórios Representações Fiscais Revistas Redes Sociais Vídeos Concurso Pú"
+   "estado": "SEM ALTERAÇÃO",
+   "alteracao": "texto igual ao da consulta de 2026-12-15T08:31:05-03:00"
   },
   {
    "fonte": "rfb-tabela-2027",
@@ -59,9 +58,8 @@
    "http": 200,
    "hash": "079e4e63d64b114e8492e2539ac477d5d579672878b325f7e15b75655d3ed329",
    "tamanho": 39461,
-   "estado": "ALTERAÇÃO IDENTIFICADA",
-   "alteracao": "texto alterado desde 2026-12-14T08:47:50-03:00",
-   "trecho": "ralizas Unidades Descentralizadas Superintendência Regional Sudeste I - SRSE I (21.150) Superintendência Regional Sudeste II - SRSE II (11.150) Superintendência Regional Sudeste III - SRSE III (17.150) Superintendência Regional Sul - SRSUL (20.150) Superintendência Regional Nordeste - SRNE (15.150) "
+   "estado": "SEM ALTERAÇÃO",
+   "alteracao": "texto igual ao da consulta de 2026-12-15T08:31:05-03:00"
   },
   {
    "fonte": "gyn-lc312",
@@ -77,7 +75,7 @@
    "hash": "ff6f8bc73e70a0858d1812e81b384319536979c398cb841f3743b32313084964",
    "tamanho": 162767,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-14T08:47:50-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-15T08:31:05-03:00"
   },
   {
    "fonte": "gyn-lei8095",
@@ -91,7 +89,7 @@
    "hash": "54b18b8cd468362b1c97914023fa740d887a847cbfa0695ba4833071a7031518",
    "tamanho": 168120,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-14T08:47:50-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-15T08:31:05-03:00"
   },
   {
    "fonte": "gyn-lc378",
@@ -105,7 +103,7 @@
    "hash": "a3e27de54ded91525529d41b36b7778feb5038d75bb289a34953c1f7b08453b9",
    "tamanho": 5454,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-14T08:47:50-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-15T08:31:05-03:00"
   },
   {
    "fonte": "go-lc161",
@@ -120,7 +118,7 @@
    "hash": "e427b58c7994650086aa37815aea4d099621e2b7fff3da69364bce9d022bcef0",
    "tamanho": 153698,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-14T08:47:50-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-15T08:31:05-03:00"
   },
   {
    "fonte": "go-lc77",
@@ -136,7 +134,7 @@
    "hash": "d13a42a7f8846d0effdc07048d5bfa97be7507a90cb2323150ef6b7939b8c190",
    "tamanho": 201213,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-14T08:47:50-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-15T08:31:05-03:00"
   },
   {
    "fonte": "lei8541-camara",
@@ -150,7 +148,7 @@
    "hash": "a1a208fd6f1a2f43db6976c82e310f9c08d7104e62f468765c9b4967e06a128c",
    "tamanho": 42590,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-14T08:47:50-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-15T08:31:05-03:00"
   },
   {
    "fonte": "cjf-res983-dou",
@@ -166,7 +164,7 @@
    "hash": "219fec432227d84fe4ba28cba1a833360cbb9ff0229493e02266509325ac8448",
    "tamanho": 82721,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-14T08:47:50-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-15T08:31:05-03:00"
   },
   {
    "fonte": "go-lei21880",
@@ -180,11 +178,10 @@
    "hash": "28d9d4726c9af602d28fe6789cb3bf83df5d745566928311c5aeed4bade98ecb",
    "tamanho": 35883,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-14T08:47:50-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-15T08:31:05-03:00"
   }
  ],
  "resumo": {
-  "SEM ALTERAÇÃO": 10,
-  "ALTERAÇÃO IDENTIFICADA": 2
+  "SEM ALTERAÇÃO": 12
  }
 }
