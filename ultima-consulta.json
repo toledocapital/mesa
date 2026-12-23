@@ -1,5 +1,5 @@
 {
- "data": "2026-12-22T07:39:44-03:00",
+ "data": "2026-12-23T07:41:01-03:00",
  "versao_fontes": "2026-12-03-r6",
  "resultados": [
   {
@@ -17,7 +17,7 @@
    "hash": "4ea9a9d393df7775035361511c47fbbbb85e32c6a365d902048960354be817e9",
    "tamanho": 223359,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-21T07:43:53-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-22T07:39:44-03:00"
   },
   {
    "fonte": "rfb-tabela-2026",
@@ -31,9 +31,8 @@
    "http": 200,
    "hash": "f44a8752a44312b2790860ebd88e486a0f1a6db11cd97843229f875b6a2e2067",
    "tamanho": 20995,
-   "estado": "ALTERAÇÃO IDENTIFICADA",
-   "alteracao": "texto alterado desde 2026-12-21T07:43:53-03:00",
-   "trecho": "Eletrônica (NFS-e) Escolher Regime de Apuração de IBS e CBS Utilizar créditos de PIS/Pasep e Cofins para compensar a CBS Apresentar Manifestação Técnica de Conformidade sobre IBS e CBS na Receita Federal • Serviços para Conveniados e Parceiros Estados e Municípios Rede Arrecadadora Casa da Moeda Out"
+   "estado": "SEM ALTERAÇÃO",
+   "alteracao": "texto igual ao da consulta de 2026-12-22T07:39:44-03:00"
   },
   {
    "fonte": "rfb-tabela-2027",
@@ -60,7 +59,7 @@
    "hash": "079e4e63d64b114e8492e2539ac477d5d579672878b325f7e15b75655d3ed329",
    "tamanho": 39461,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-21T07:43:53-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-22T07:39:44-03:00"
   },
   {
    "fonte": "gyn-lc312",
@@ -76,7 +75,7 @@
    "hash": "ff6f8bc73e70a0858d1812e81b384319536979c398cb841f3743b32313084964",
    "tamanho": 162767,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-21T07:43:53-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-22T07:39:44-03:00"
   },
   {
    "fonte": "gyn-lei8095",
@@ -90,7 +89,7 @@
    "hash": "54b18b8cd468362b1c97914023fa740d887a847cbfa0695ba4833071a7031518",
    "tamanho": 168120,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-21T07:43:53-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-22T07:39:44-03:00"
   },
   {
    "fonte": "gyn-lc378",
@@ -104,7 +103,7 @@
    "hash": "a3e27de54ded91525529d41b36b7778feb5038d75bb289a34953c1f7b08453b9",
    "tamanho": 5454,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-21T07:43:53-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-22T07:39:44-03:00"
   },
   {
    "fonte": "go-lc161",
@@ -119,7 +118,7 @@
    "hash": "e427b58c7994650086aa37815aea4d099621e2b7fff3da69364bce9d022bcef0",
    "tamanho": 153698,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-20T07:25:12-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-22T07:39:44-03:00"
   },
   {
    "fonte": "go-lc77",
@@ -135,7 +134,7 @@
    "hash": "d13a42a7f8846d0effdc07048d5bfa97be7507a90cb2323150ef6b7939b8c190",
    "tamanho": 201213,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-20T07:25:12-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-22T07:39:44-03:00"
   },
   {
    "fonte": "lei8541-camara",
@@ -149,7 +148,7 @@
    "hash": "a1a208fd6f1a2f43db6976c82e310f9c08d7104e62f468765c9b4967e06a128c",
    "tamanho": 42590,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-21T07:43:53-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-22T07:39:44-03:00"
   },
   {
    "fonte": "cjf-res983-dou",
@@ -177,12 +176,11 @@
    "hash": "28d9d4726c9af602d28fe6789cb3bf83df5d745566928311c5aeed4bade98ecb",
    "tamanho": 35883,
    "estado": "SEM ALTERAÇÃO",
-   "alteracao": "texto igual ao da consulta de 2026-12-20T07:25:12-03:00"
+   "alteracao": "texto igual ao da consulta de 2026-12-22T07:39:44-03:00"
   }
  ],
  "resumo": {
-  "SEM ALTERAÇÃO": 10,
-  "ALTERAÇÃO IDENTIFICADA": 1,
+  "SEM ALTERAÇÃO": 11,
   "FONTE INDISPONÍVEL": 1
  }
 }
